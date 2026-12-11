@@ -13,7 +13,7 @@ Das reicht für erstaunlich viele Teile. Der Code ist kurz, gut lesbar und perfe
 
 > **In NIT-CAD:** 📖 Anleitung → OpenSCAD → **▶ Beispiel laden und berechnen**
 
-![Reiter OpenSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/scad_modell.png?v=1.1.3)
+![Reiter OpenSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/scad_modell.png?v=1.2.0)
 
 ## Wie das Beispiel gebaut ist
 
@@ -61,7 +61,7 @@ Aus jeder Zeile wie `dicke = 2.33; // [1.5:0.01:4] Dicke in mm` wird ein Regler.
 kleinster Wert, Schrittweite und größter Wert, danach folgt die Beschreibung. Das ist dieselbe Schreibweise wie
 im OpenSCAD-„Customizer“ und auf Thingiverse.
 
-![Schieberegler aus den OpenSCAD-Parametern](../../app/anleitung/img/scad_regler.png?v=1.1.3)
+![Schieberegler aus den OpenSCAD-Parametern](../../app/anleitung/img/scad_regler.png?v=1.2.0)
 
 Ausprobieren: Was passiert, wenn *rand* größer als der halbe Durchmesser wird? Warum?
 

@@ -6,6 +6,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.2.0] – 2026-12-11
+
 ### Hinzugefügt
 
 - **Installer für Windows** (`NIT-CAD-Setup-<version>.exe`): Python und alle Pakete sind enthalten. Installation
@@ -135,7 +137,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.3...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.0...v1.1.2
 [1.1.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.0.0...v1.1.0
