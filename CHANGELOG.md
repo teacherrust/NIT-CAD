@@ -6,6 +6,18 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.1.3] – 2026-12-11
+
+Erste veröffentlichte Version mit den Änderungen aus 1.1.2: neues Logo mit Schriftzug CAD, Dunkelmodus,
+Coach-Vorlage entfernt.
+
+### Behoben
+
+- Auf GitHub zeigten README und Anleitung teils noch die alten Bilder mit dem Stern im Logo, weil der Browser sie
+  zwischengespeichert hatte. Die Bildadressen tragen jetzt die Version (`?v=1.1.3`), so lädt jeder Browser die
+  aktuellen Bilder.
+- Das Versions-Abzeichen im README zeigte noch 1.0.0.
+
 ## [1.1.2] – 2026-12-11
 
 ### Hinzugefügt
@@ -96,7 +108,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.2...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.0...v1.1.2
 [1.1.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/teacherrust/NIT-CAD/releases/tag/v1.0.0

@@ -11,7 +11,7 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 > Dieselbe Anleitung steht in NIT-CAD unter **📖 Anleitung**. Dort laden Knöpfe die Beispiele direkt in den
 > richtigen Reiter.
 
-![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png)
+![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.1.3)
 
 | Nr. | Bereich | Wozu? |
 |---|---|---|
@@ -39,7 +39,7 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
    Auto-Übernahme eingeschaltet, reicht auch das Kopieren. FreeCAD- und PythonSCAD-Code wird erst nach einem Klick
    auf **▶ Ausführen** gerechnet (siehe [Sicherheit](sicherheit.md)).
 
-   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png)
+   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.1.3)
 
 5. **Ansehen, Maße ändern, verbessern.**
    - Im Reiter **Parameter** stehen Schieberegler für alle Maße.

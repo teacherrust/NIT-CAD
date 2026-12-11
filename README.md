@@ -1,6 +1,6 @@
-![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png)
+![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png?v=1.1.3)
 
-[![Version 1.0.0](https://img.shields.io/badge/Version-1.0.0-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Version 1.1.3](https://img.shields.io/badge/Version-1.1.3-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 
 # NIT-CAD
 
@@ -10,7 +10,7 @@ Die Schülerinnen und Schüler beschreiben ihr Bauteil, die KI schreibt den Code
 einem 3D-Körper. Maße ändert man mit Schiebereglern. Das Ergebnis lässt sich als STL drucken, als STEP
 weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf Festigkeit prüfen.
 
-![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png)
+![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png?v=1.1.3)
 
 ## Inhalt
 
@@ -96,7 +96,7 @@ Knopf jedes Beispiel direkt. Auf GitHub:
 | [Sicherheit](docs/anleitung/sicherheit.md) | Warum KI-Code eine Freigabe braucht |
 | [Für Lehrkräfte](docs/anleitung/lehrkraefte.md) | Unterrichtsideen, Dialogpartner, Schulrechner, Datenschutz |
 
-![Die Anleitung in NIT-CAD](docs/bild_anleitung.png)
+![Die Anleitung in NIT-CAD](docs/bild_anleitung.png?v=1.1.3)
 
 ## FEM für die Oberstufe
 
@@ -112,7 +112,7 @@ Geprüft am einseitig eingespannten Biegebalken (100 × 10 × 10 mm, Stahl, 100 
 0,191 mm, die Rechnung von Hand 60,0 N/mm² und 0,1905 mm.
 → **[FEM-Anleitung mit Theorie und Aufgaben](docs/anleitung/fem.md)**
 
-![FEM am Einkaufswagenchip](docs/bild_fem.png)
+![FEM am Einkaufswagenchip](docs/bild_fem.png?v=1.1.3)
 
 ## Sicherheit
 

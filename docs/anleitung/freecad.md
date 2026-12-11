@@ -12,7 +12,7 @@ Kantenrundungen, der Export als **STEP** (für Onshape und andere CAD-Programme)
 
 > **In NIT-CAD:** 📖 Anleitung → FreeCAD → **▶ Beispiel laden und berechnen**
 
-![Reiter FreeCAD mit dem Einkaufswagenchip](../../app/anleitung/img/freecad_modell.png)
+![Reiter FreeCAD mit dem Einkaufswagenchip](../../app/anleitung/img/freecad_modell.png?v=1.1.3)
 
 ## Schritt für Schritt
 
@@ -38,7 +38,7 @@ Klicke im Chat unter dem Code auf **▶ In CAD übernehmen**. Der Code steht jet
 ein FreeCAD-Skript echtes Python ist, rechnet NIT-CAD es noch nicht sofort. Zuerst erscheint die **gelbe
 Leiste**:
 
-![Gelbe Leiste: Code erst prüfen, dann ausführen](../../app/anleitung/img/freecad_pruefen.png)
+![Gelbe Leiste: Code erst prüfen, dann ausführen](../../app/anleitung/img/freecad_pruefen.png?v=1.1.3)
 
 - Schau kurz über den Code. Steht oben nur `import FreeCAD` und `import Part`, und danach kommen Zahlen und
   Körper? Dann klicke auf **▶ Ausführen**.
@@ -52,7 +52,7 @@ Zahl ein Regler, wenn sie im Code einen Kommentar wie `# [20:0.05:30]` hat. Die 
 Wert, Schrittweite, größter Wert. Nach dem Verschieben rechnet NIT-CAD sofort neu, und die Zeile im Code ändert
 sich mit.
 
-![Reiter Parameter mit Schiebereglern](../../app/anleitung/img/freecad_regler.png)
+![Reiter Parameter mit Schiebereglern](../../app/anleitung/img/freecad_regler.png?v=1.1.3)
 
 ### 5. Weiterentwickeln
 
