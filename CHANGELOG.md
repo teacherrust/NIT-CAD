@@ -6,6 +6,19 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.1.2] – 2026-12-11
+
+### Geändert
+
+- **Logo:** Statt des Funkens steht jetzt groß der Schriftzug **CAD** unter den Buchstaben; die Maßlinie ist nach
+  oben rechts gewandert. Der Schriftzug liegt als Umriss im SVG und sieht deshalb auch ohne die Schrift Segoe UI
+  überall gleich aus. Symbole, Banner und Bilder der Anleitung sind neu erzeugt.
+
+### Entfernt
+
+- Die Vorlage **Coach – selbst programmieren lernen (OpenSCAD)**. Unter 🎓 Lehrkräfte bleiben die fünf
+  Konstruktionspartner für FreeCAD, SolidCraft, PythonSCAD, OpenSCAD und Onshape.
+
 ## [1.1.0] – 2026-12-11
 
 ### Hinzugefügt
@@ -75,6 +88,7 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.0...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.0...v1.1.2
 [1.1.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/teacherrust/NIT-CAD/releases/tag/v1.0.0

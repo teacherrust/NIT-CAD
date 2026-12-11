@@ -120,16 +120,6 @@ VORLAGEN = [
         "Beschreib dein Bauteil: Wofür ist es gedacht, welche Form hat es und wie groß soll es ungefähr sein "
         "(in mm)?",
         link="https://app.ais-chat.schule/characters/c089f04e-0145-4cc4-9ebe-6b23236d37c7"),
-    _vorlage(
-        "Coach – selbst programmieren lernen (OpenSCAD)",
-        "Kim – dein CAD-Coach (OpenSCAD selbst programmieren)",
-        "Kim ist Ausbilderin für Konstruktion. Sie gibt dir ein funktionierendes Startmodell für dein Bauteil. "
-        "Danach programmierst du selbst weiter: Kim hilft mit Tipps, kleinen Beispielen und Rückfragen. Schick "
-        "ihr deinen Code mit „Aktuellen Code senden“, dann bekommst du eine Rückmeldung. Die fertige Lösung gibt "
-        "es erst, wenn du es selbst versucht hast.",
-        "coach_openscad",
-        "Hallo, ich bin Kim, dein CAD-Coach! Was möchtest du bauen? Beschreib dein Bauteil – ich gebe dir ein "
-        "Startmodell, und dann programmierst du Schritt für Schritt selbst weiter."),
 ]
 
 

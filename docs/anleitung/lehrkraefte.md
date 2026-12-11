@@ -16,7 +16,7 @@
 
 ## AIS.chat-Dialogpartner
 
-Unter **🎓 Lehrkräfte** (links unten) gibt es sechs Vorlagen:
+Unter **🎓 Lehrkräfte** (links unten) gibt es fünf Vorlagen:
 
 | Vorlage | Wofür |
 |---|---|
@@ -25,7 +25,6 @@ Unter **🎓 Lehrkräfte** (links unten) gibt es sechs Vorlagen:
 | Konstruktionspartner – PythonSCAD | Informatik: Variablen, Schleifen und Funktionen |
 | Konstruktionspartner – OpenSCAD | einfacher Einstieg ab Klasse 7; die KI schreibt, die Klasse passt mit Reglern an |
 | Konstruktionspartner – Onshape | FeatureScript, Feature-Historie, Arbeit im Industrie-CAD |
-| Coach – OpenSCAD | die Klasse programmiert selbst, die KI gibt nur Hinweise |
 
 ### Fertige Dialogpartner in AIS.chat
 

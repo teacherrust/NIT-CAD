@@ -1,6 +1,6 @@
 """Version, Autor und Lizenz von NIT-CAD."""
 
-VERSION = "1.1.0"
+VERSION = "1.1.2"
 AUTOR = "Volker Rust"
 LIZENZ = "MIT"
 JAHR = "2026"

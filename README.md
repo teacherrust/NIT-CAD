@@ -128,8 +128,9 @@ Die Prüfung ist eine Hilfe, keine Sandbox. Der eigentliche Schutz ist die Freig
 
 ## Für Lehrkräfte
 
-Unter **🎓 Lehrkräfte** liegen sechs Vorlagen für AIS.chat-Dialogpartner: je einer für FreeCAD, SolidCraft,
-PythonSCAD, OpenSCAD und Onshape sowie ein Coach, der nur Hinweise gibt. Jedes Feld lässt sich einzeln kopieren.
+Unter **🎓 Lehrkräfte** liegen fünf Vorlagen für AIS.chat-Dialogpartner: je einer für FreeCAD, SolidCraft,
+PythonSCAD, OpenSCAD und Onshape. Jedes Feld lässt sich einzeln kopieren; die fertigen Dialogpartner öffnen sich
+direkt in AIS.chat.
 → **[Unterrichtsideen, Dialogpartner, Schulrechner](docs/anleitung/lehrkraefte.md)**
 
 ## Für Entwicklerinnen und Entwickler
