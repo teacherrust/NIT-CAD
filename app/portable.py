@@ -27,7 +27,7 @@ from pathlib import Path
 import requests
 from PySide6.QtCore import QObject, Signal
 
-from config import IS_MAC, IS_WIN, NO_WINDOW, TOOL_NAMES, portable_dirs
+from config import FROZEN, IS_MAC, IS_WIN, NO_WINDOW, TOOL_NAMES, portable_dirs
 from version import VERSION
 
 REPOS = {"openscad": "openscad/openscad", "pythonscad": "pythonscad/pythonscad", "freecad": "FreeCAD/FreeCAD",
@@ -169,6 +169,8 @@ def _extract_7z(archive: Path, dest: Path, log):
     try:
         import py7zr  # noqa: F401
     except ImportError:
+        if FROZEN:      # installierte Version: py7zr gehört dazu; fehlt es, lässt es sich nicht nachladen
+            raise PortableError("Das Archiv lässt sich nicht entpacken. Bitte FreeCAD von der Webseite installieren.")
         log("Installiere das Entpack-Modul py7zr …")
         subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "py7zr"], check=True,
                        creationflags=NO_WINDOW)

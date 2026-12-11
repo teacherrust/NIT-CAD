@@ -1,0 +1,48 @@
+# Automatische Tests bei jedem Push und Pull Request – auf Windows, Linux und macOS.
+# Ohne CAD-Programme und ohne Internet: geprüft werden Spracherkennung, Regler, Sicherheitsprüfung,
+# SolidCraft-Skripte, Einstellungen, Updates, Abgabe-Paket und ein Start des ganzen Fensters (--selbsttest).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QTWEBENGINE_DISABLE_SANDBOX: "1"
+      QTWEBENGINE_CHROMIUM_FLAGS: "--disable-gpu"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Bibliotheken für Qt (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 \
+            libxcb-cursor0 libnss3 libasound2t64 libfontconfig1 libdbus-1-3 libxcomposite1 libxdamage1 \
+            libxrandr2 libxtst6 libxkbfile1
+      - name: Pakete installieren
+        run: python -m pip install -r requirements-dev.txt
+      - name: Tests
+        run: python -m pytest -v
+      - name: Starter-Skript prüfen (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: bash -n start.sh && bash -n start.command

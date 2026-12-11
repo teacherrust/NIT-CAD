@@ -22,21 +22,25 @@ from PySide6.QtGui import (QAction, QDesktopServices, QFont, QGuiApplication, QI
 from PySide6.QtWebEngineWidgets import QWebEngineView  # noqa: F401  (vor QApplication laden)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-                               QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
-                               QStackedWidget, QTabBar, QTabWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
+                               QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressDialog, QPushButton,
+                               QSplitter, QStackedWidget, QTabBar, QTabWidget, QToolBar, QToolButton, QVBoxLayout,
+                               QWidget)
 
+import abgabe
 import lehrer_vorlagen
 import prompts
 import sicherheit
 import solidcraft
 import theme
 import umzug
+import updater
 from version import AUTOR, JAHR, LIZENZ, VERSION
+from abgabe_dialog import AbgabeDialog
 from browser_panel import BrowserPanel
 from chat_panel import ChatPanel
 from codeutil import detect_mode, extract_code
-from config import (IS_MAC, IS_WIN, NO_WINDOW, TOOL_KINDS, TOOL_NAMES, ToolInfo, find_tool, load_config,
-                    portable_dirs, save_config)
+from config import (APP_DIR, IS_MAC, IS_WIN, NO_WINDOW, ROOT, TOOL_KINDS, TOOL_NAMES, ToolInfo, find_tool,
+                    load_config, portable_dirs, save_config)
 from hilfe_dialog import DownloadOfferDialog, HilfeDialog
 from portable import RELEASE_PAGES, PortableInstaller, asset_pattern
 from editor import CodeEditor
@@ -51,7 +55,6 @@ from renderer import Renderer, RenderResult
 from viewer import Viewer
 
 APP = "NIT-CAD"
-APP_DIR = Path(__file__).resolve().parent
 ICON = APP_DIR / "icons" / "nitcad_256.png"
 # Beispiele aus der Anleitung (nitcad:beispiel/<name>): Name → (Reiter, Datei in app/beispiele)
 BEISPIELE = {"freecad": ("freecad", "chip_freecad.py"), "solidcraft": ("solidcraft", "chip_solidcraft.json"),
@@ -138,6 +141,23 @@ class SettingsDialog(QDialog):
                                  "Ist dabei etwas schlecht lesbar, den Haken entfernen.")
         ll.addRow(self.web_dark)
         lay.addWidget(look)
+
+        # --- Updates
+        upd = QGroupBox("Updates")
+        ul = QHBoxLayout(upd)
+        self.updates = QComboBox()
+        for key, text in (("fragen", "Neue Version melden und fragen (empfohlen)"),
+                          ("automatisch", "Automatisch laden und beim Schließen einspielen"),
+                          ("aus", "Nicht nach Updates suchen")):
+            self.updates.addItem(text, key)
+        self.updates.setCurrentIndex(max(0, self.updates.findData(cfg.get("updates", "fragen"))))
+        self.updates.setToolTip("NIT-CAD schaut höchstens einmal am Tag auf GitHub nach einer neuen Version.")
+        b_now = QPushButton("Jetzt suchen")
+        b_now.clicked.connect(win.check_updates_now)
+        ul.addWidget(QLabel(f"Version {VERSION}:"))
+        ul.addWidget(self.updates, 1)
+        ul.addWidget(b_now)
+        lay.addWidget(upd)
 
         # --- Sicherheit (für Lehrkräfte)
         sec = QGroupBox("Sicherheit (für Lehrkräfte – die Voreinstellung ist die sichere)")
@@ -282,6 +302,7 @@ class MainWindow(QMainWindow):
     def __init__(self, cfg: dict):
         super().__init__()
         self.cfg = cfg
+        self.selbsttest = bool(cfg.get("_selbsttest"))
         docs = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
         self.work_dir = Path(cfg.get("work_dir") or Path(docs) / APP)
         self.work_dir.mkdir(parents=True, exist_ok=True)
@@ -300,13 +321,17 @@ class MainWindow(QMainWindow):
         self.onshape = OnshapeRenderer(self.onshape_store, self.render_dir, self)
         self.tools = (ToolInfo("openscad"), ToolInfo("pythonscad"), ToolInfo("freecad"), ToolInfo("solidcraft"))
         self.installer = PortableInstaller(self.data_dir, self)
+        self.updater = updater.Updater(self.data_dir, self)
+        self._update_ready: tuple[updater.Update, Path] | None = None   # beim Schließen einspielen
+        self._update_now = False             # nach dem Laden sofort einspielen (sonst beim Schließen)
+        self._update_progress: QProgressDialog | None = None
         self._help: HilfeDialog | None = None
         self._renders: dict[str, RenderResult] = {}
         self._ignore_clip = ""
         self._param_edit = False
         self._switching = False
         self._tools_ready = False
-        self._offer_checked = False
+        self._offer_checked = self.selbsttest     # im Selbsttest keine Rückfragen
 
         self._build_ui()
         theme.T.changed.connect(self._on_theme)
@@ -317,6 +342,9 @@ class MainWindow(QMainWindow):
         self._restore()
         self._detect_tools()
         self.chat.set_home(cfg.get("chat_url", ""))
+        if not self.selbsttest:
+            self.updater.cleanup()
+            QTimer.singleShot(8000, self._auto_update_check)
 
     # ------------------------------------------------------------------ Hilfen
     @property
@@ -634,6 +662,8 @@ class MainWindow(QMainWindow):
         self.act_step = fm.addAction("STEP exportieren (für andere CAD-Programme) …", lambda: self.export("step"))
         self.act_fcstd = fm.addAction("FreeCAD-Datei (FCStd) speichern …", lambda: self.export("fcstd"))
         fm.addSeparator()
+        fm.addAction("📦 Abgabe-Paket erstellen …", lambda: self.create_submission())
+        fm.addSeparator()
         fm.addAction("Arbeitsordner öffnen",
                      lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.work_dir))))
         self.addActions(fm.actions())  # Strg+N/O/S im ganzen Fenster
@@ -678,6 +708,7 @@ class MainWindow(QMainWindow):
         m.addAction("Fehlermeldung senden", self.send_error)
         m.addAction("Aktuellen Code senden (nach Parameter-Änderung)", self.send_code)
         m.addAction("Bild der 3D-Ansicht senden", self.send_image)
+        m.addAction("Erklär mir das: markierte Zeilen erklären lassen", lambda: self.editor.request_explain())
         m.addSeparator()
         m.addAction(f"Start-Anweisung für {self.mode.title}", lambda: self.send_text(prompts.START[self.mode_key]))
         other = m.addMenu("Start-Anweisung für …")
@@ -704,6 +735,11 @@ class MainWindow(QMainWindow):
         self.onshape.calls_changed.connect(lambda d, t: self._update_onshape_label())
         self.installer.progress.connect(self._on_portable_progress)
         self.installer.finished.connect(self._on_portable_finished)
+        self.updater.checked.connect(self._on_update_checked)
+        self.updater.progress.connect(self._on_update_progress)
+        self.updater.downloaded.connect(self._on_update_downloaded)
+        self.updater.failed.connect(self._on_update_failed)
+        self.editor.explain.connect(self.send_explain)
         self.viewer.loaded.connect(self._on_model_loaded)
         self.viewer.failed.connect(lambda m: self._status(f"3D-Ansicht: {m}", 8000))
         self.chat.code_received.connect(lambda code: self.load_code(code, "Chat"))
@@ -1236,6 +1272,11 @@ class MainWindow(QMainWindow):
         if code.strip():
             self.send_text(prompts.code_report(code, self.mode_key, self.st.stats.get("size")))
 
+    def send_explain(self, snippet: str, first: int, last: int, focus: str = ""):
+        """„Erklär mir das“: markierte Zeilen mit der Bitte um eine einfache Erklärung in den Chat."""
+        self.set_side("chat")
+        self.send_text(prompts.explain_report(snippet, self.mode_key, first, last, focus))
+
     def send_image(self):
         def got(img):
             if img.isNull():
@@ -1492,6 +1533,212 @@ class MainWindow(QMainWindow):
             return
         self._status(f"Exportiert: {path}", 6000)
 
+    # ------------------------------------------------------------------ Abgabe-Paket
+    def submission_notes(self) -> list[str]:
+        """Hinweise für die Lehrkraft: passt das Modell zum Code?"""
+        st, code = self.st, self.editor.toPlainText()
+        ok, res = st.last_ok, st.last_result
+        notes = []
+        if st.unconfirmed:
+            notes.append("Der Code wurde noch nicht ausgeführt (Freigabe mit ▶ Ausführen fehlt).")
+        if res and not res.ok and not res.cancelled:
+            notes.append("Der aktuelle Code lässt sich nicht berechnen (Fehlermeldung).")
+        if not ok:
+            notes.append("Es gibt noch kein berechnetes Modell – das Paket enthält nur den Code.")
+        elif ok.code.strip() != code.strip():
+            notes.append("Der Code wurde nach der letzten erfolgreichen Berechnung geändert. Modell und Bild "
+                         "zeigen die letzte berechnete Fassung.")
+        return notes
+
+    def create_submission(self, target: Path | None = None, values: dict | None = None):
+        """Abgabe-Paket (ZIP) für die Lehrkraft. target/values: ohne Rückfragen (Selbsttest)."""
+        m, st = self.mode, self.st
+        code = self.editor.toPlainText()
+        if not code.strip():
+            QMessageBox.information(self, APP, f"Im Reiter {m.title} steht noch kein Code.")
+            return
+        ok = st.last_ok
+        stl = ok.stl_path if ok and ok.stl_path and ok.stl_path.exists() else None
+        step = ok.step_path if ok and ok.step_path and ok.step_path.exists() else None
+        versions = [v for v in self.history.versions if v.lang == self.mode_key]
+        notes = self.submission_notes()
+        if values is None:
+            dlg = AbgabeDialog(self, m.title, bool(stl), bool(step), len(versions), notes)
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return
+            values = dlg.values()
+        a = abgabe.Abgabe(name=values["name"], klasse=values.get("klasse", ""), aufgabe=values.get("aufgabe", ""),
+                          kommentar=values.get("kommentar", ""), reiter=m.title, lang=self.mode_key, code=code,
+                          masse=list(st.stats.get("size") or []) if ok else [],
+                          volumen=float(st.stats.get("volume") or 0) if ok else 0.0, hinweise=notes)
+        if target is None:
+            folder = self.work_dir / "Abgaben"
+            folder.mkdir(parents=True, exist_ok=True)
+            path, _ = QFileDialog.getSaveFileName(self, "Abgabe-Paket speichern", str(folder / abgabe.dateiname(a)),
+                                                  "ZIP-Datei (*.zip)")
+            if not path:
+                return
+            target = Path(path)
+        fassungen = []
+        if values.get("verlauf"):
+            for v in versions:
+                tp = self.history.thumb_path(v)
+                fassungen.append(abgabe.Fassung(v.nr, v.time, v.source, self.history.code_of(v),
+                                                tp.read_bytes() if tp and tp.exists() else None, list(v.size)))
+
+        def finish(png: bytes | None):
+            try:
+                abgabe.erstelle(target, a, stl=stl if values.get("stl") else None,
+                                step=step if values.get("step") else None, bild=png, fassungen=fassungen)
+            except OSError as exc:
+                QMessageBox.warning(self, APP, f"Das Abgabe-Paket konnte nicht gespeichert werden:\n\n{exc}")
+                return
+            self._status(f"Abgabe-Paket gespeichert: {target}", 10000)
+            if self.selbsttest:
+                return
+            box = QMessageBox(self)
+            box.setWindowTitle("Abgabe-Paket")
+            box.setIcon(QMessageBox.Icon.Information)
+            box.setText(f"<b>Abgabe-Paket gespeichert.</b><br><br>{html.escape(str(target))}<br><br>"
+                        "Diese ZIP-Datei jetzt abgeben, zum Beispiel in Moodle hochladen.")
+            b_folder = box.addButton("Ordner öffnen", QMessageBox.ButtonRole.ActionRole)
+            box.addButton(QMessageBox.StandardButton.Ok)
+            box.exec()
+            if box.clickedButton() is b_folder:
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(target.parent)))
+
+        if values.get("bild") and ok:
+            self.viewer.snapshot(lambda img: finish(None if img.isNull() else png_bytes(img, 1600, 1200)))
+        else:
+            finish(None)
+
+    # ------------------------------------------------------------------ Updates
+    def _auto_update_check(self):
+        """Beim Start höchstens einmal am Tag nachsehen (im Hintergrund, Fehler bleiben still)."""
+        if self.cfg.get("updates", "fragen") == "aus":
+            return
+        s = QSettings()
+        if time.time() - float(s.value("update_last_check", 0) or 0) < 20 * 3600:
+            return
+        s.setValue("update_last_check", time.time())
+        self.updater.check(manual=False)
+
+    def check_updates_now(self):
+        self._status("Suche nach einer neuen Version …", 0)
+        self.updater.check(manual=True)
+
+    def _on_update_checked(self, upd: updater.Update | None, manual: bool, error: str):
+        self._status("", 1)
+        if upd is None:
+            if manual:
+                QMessageBox.information(self, APP, f"Die Suche nach Updates hat nicht geklappt:\n\n{error}" if error
+                                        else f"Du hast die neueste Version von NIT-CAD ({VERSION}).")
+            return
+        if not manual and QSettings().value("update_skip", "", type=str) == upd.version:
+            return
+        if upd.kind == "git":
+            text = (f"NIT-CAD {upd.version} ist erschienen. Dieser Ordner wurde mit git geholt – "
+                    "zum Aktualisieren im Ordner „git pull“ ausführen.")
+            if manual:
+                QMessageBox.information(self, APP, text)
+            else:
+                self._status(text, 20000)
+            return
+        if self._update_ready and self._update_ready[0].version == upd.version:
+            if manual:
+                QMessageBox.information(self, APP, f"NIT-CAD {upd.version} ist schon geladen und wird beim Schließen "
+                                        "eingespielt.")
+            return
+        needs_admin = upd.kind == "installer" and updater.for_all_users() and not updater.is_admin()
+        if self.cfg.get("updates") == "automatisch" and not manual and not needs_admin:
+            self._update_now = False
+            self._status(f"Lade NIT-CAD {upd.version} im Hintergrund …", 6000)
+            self.updater.fetch(upd)
+            return
+        self._ask_update(upd, needs_admin)
+
+    def _ask_update(self, upd: updater.Update, needs_admin: bool):
+        box = QMessageBox(self)
+        box.setWindowTitle("Update")
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setTextFormat(Qt.TextFormat.RichText)
+        if upd.kind == "installer":
+            how = ("Der Installer wird geladen und spielt die neue Version ein. NIT-CAD startet danach neu.")
+            if needs_admin:
+                how += ("<br><br><b>NIT-CAD ist für alle Benutzer installiert.</b> Zum Einspielen sind "
+                        "Administratorrechte nötig – sonst bitte die Schul-IT fragen.")
+        else:
+            how = ("Die Programmdateien werden ersetzt; Einstellungen, Verlauf und CAD-Programme bleiben. "
+                   "Eine Sicherung des alten Stands kommt in den Benutzerordner. NIT-CAD startet danach neu.")
+        box.setText(f"<b>NIT-CAD {upd.version} ist erschienen</b> (du hast {VERSION}).<br><br>{how}<br><br>"
+                    f"<a href='{upd.page}'>Was ist neu?</a>")
+        b_now = box.addButton("Jetzt aktualisieren", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("Später", QMessageBox.ButtonRole.RejectRole)
+        b_skip = box.addButton("Diese Version überspringen", QMessageBox.ButtonRole.DestructiveRole)
+        box.exec()
+        if box.clickedButton() is b_skip:
+            QSettings().setValue("update_skip", upd.version)
+        elif box.clickedButton() is b_now:
+            self._update_now = True
+            self._update_progress = QProgressDialog(f"Lade NIT-CAD {upd.version} …", "Abbrechen", 0, 100, self)
+            self._update_progress.setWindowTitle("Update")
+            self._update_progress.setMinimumDuration(0)
+            self._update_progress.canceled.connect(self.updater.cancel)
+            self._update_progress.show()
+            self.updater.fetch(upd)
+
+    def _close_update_progress(self):
+        if self._update_progress:
+            self._update_progress.canceled.disconnect(self.updater.cancel)
+            self._update_progress.close()
+            self._update_progress = None
+
+    def _on_update_progress(self, pct: int, text: str):
+        if self._update_progress:
+            self._update_progress.setValue(pct)
+            self._update_progress.setLabelText(text)
+
+    def _on_update_failed(self, msg: str):
+        self._close_update_progress()
+        if self._update_now:
+            QMessageBox.warning(self, APP, f"Das Update konnte nicht geladen werden:\n\n{msg}")
+        else:
+            self._status(f"Update konnte nicht geladen werden: {msg}", 10000)
+
+    def _on_update_downloaded(self, upd: updater.Update, path: str):
+        self._close_update_progress()
+        self._update_ready = (upd, Path(path))
+        if not self._update_now:
+            self._status(f"NIT-CAD {upd.version} ist geladen und wird beim Schließen eingespielt.", 15000)
+            return
+        if not self._install_update(restart=True):
+            return
+        self._update_ready = None
+        self.close()
+
+    def _install_update(self, restart: bool) -> bool:
+        """Geladenes Update einspielen: Installer starten bzw. Dateien ersetzen."""
+        upd, path = self._update_ready
+        try:
+            if upd.kind == "installer":
+                updater.run_installer(path, start_after=restart)
+            else:
+                backup = self.data_dir / "update-sicherung" / VERSION
+                updater.apply_source(path, ROOT, backup)
+                if restart:
+                    updater.restart()
+        except Exception as exc:       # Dateien gesperrt, kein Platz … – NIT-CAD läuft weiter
+            if restart:
+                QMessageBox.warning(self, APP, f"Das Update konnte nicht eingespielt werden:\n\n{exc}")
+            return False
+        return True
+
+    def _apply_ready_update(self):
+        """Beim Schließen: ein im Hintergrund geladenes Update einspielen (ohne Neustart)."""
+        if self._update_ready:
+            self._install_update(restart=False)
+            self._update_ready = None
+
     # ------------------------------------------------------------------ Einstellungen / Sitzung
     def open_settings(self):
         dlg = SettingsDialog(self)
@@ -1511,6 +1758,7 @@ class MainWindow(QMainWindow):
         self.cfg["solidcraft_allow_files"] = dlg.sc_files.isChecked()
         self.cfg["theme"] = dlg.theme.currentData()
         self.cfg["web_dark"] = dlg.web_dark.isChecked()
+        self.cfg["updates"] = dlg.updates.currentData()
         theme.T.set_mode(self.cfg["theme"], self.cfg["web_dark"])
         self.renderer.solidcraft_allow_files = self.cfg["solidcraft_allow_files"]
         if "_config_error" in self.cfg:
@@ -1595,20 +1843,127 @@ class MainWindow(QMainWindow):
         self.fem.runner.cancel(silent=True)
         self.onshape.cancel()
         self.viewer.shutdown()
+        self._apply_ready_update()
         super().closeEvent(e)
+
+
+SELBSTTEST = "NIT-CAD-Selbsttest"
+
+
+def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
+    """--selbsttest: Fenster aufbauen, die Funktionen ohne CAD-Programme und ohne Internet durchprobieren,
+    mit Rückgabewert 0 (in Ordnung) oder 1 (Fehler) beenden. Für die automatischen Tests und den Installer."""
+    errors: list[str] = []
+    hook = sys.excepthook
+
+    def on_error(kind, exc, tb):
+        import traceback
+        errors.append("".join(traceback.format_exception(kind, exc, tb)))
+        hook(kind, exc, tb)
+    sys.excepthook = on_error
+
+    def check(ok: bool, what: str):
+        if not ok:
+            errors.append(f"Prüfung fehlgeschlagen: {what}")
+
+    def steps():
+        try:
+            for key, (mode, name) in BEISPIELE.items():
+                if key == "balken":
+                    continue
+                win.set_mode(mode)
+                win.editor.set_code((APP_DIR / "beispiele" / name).read_text(encoding="utf-8"))
+                win._after_text_change()
+                check(win.mode_key == mode, f"Reiter {mode}")
+                check(len(win.params.params) > 0, f"Regler im Beispiel {name}")
+            win.editor.request_explain()
+            check("Erkläre mir bitte" in QGuiApplication.clipboard().text(), "Erklär mir das")
+            win.create_submission(tmp / "abgabe.zip", {"name": "Selbsttest", "verlauf": True})
+            check((tmp / "abgabe.zip").is_file(), "Abgabe-Paket")
+            dlg = AbgabeDialog(win, win.mode.title, False, False, 0, win.submission_notes())
+            dlg.close()
+            SettingsDialog(win).close()
+            win.show_help()
+            win._help.close()
+            win._on_update_checked(None, False, "")                           # nichts Neues: still
+            win._on_update_checked(updater.Update("v99.0.0", "git"), False, "")   # git-Klon: nur ein Hinweis
+            check("git pull" in win.statusBar().currentMessage(), "Update-Hinweis für git")
+        except Exception:
+            import traceback
+            errors.append(traceback.format_exc())
+
+    done = []
+
+    def finish(note: str = ""):
+        if done:
+            return
+        done.append(True)
+        summary = "Selbsttest OK" + (f" ({note})" if note else "") if not errors else f"Selbsttest: {len(errors)} Fehler"
+        for e in errors:
+            print(e, file=sys.stderr)
+        print(summary)
+        log = os.environ.get("NITCAD_SELBSTTEST_LOG")    # die installierte NIT-CAD.exe hat keine Konsole
+        if log:
+            Path(log).write_text("\n".join([*errors, summary]) + "\n", encoding="utf-8")
+        QSettings().clear()
+        app.exit(1 if errors else 0)
+
+    waited = [0]
+
+    def render_example():
+        """Ist ein CAD-Programm da, ein Beispiel ganz durchrechnen und in der 3D-Ansicht anzeigen."""
+        if not win._tools_ready and waited[0] < 60:
+            waited[0] += 1
+            QTimer.singleShot(500, render_example)
+            return
+        mode = next((m for m in ("freecad", "python", "scad", "solidcraft") if win.mode_available(m)), None)
+        if mode is None:
+            finish("ohne CAD-Programm")
+            return
+        name = next(n for m, n in BEISPIELE.values() if m == mode)
+
+        def loaded(msg: dict):
+            check(len(msg.get("size") or []) == 3, f"3D-Ansicht zeigt das Beispiel {name}")
+            res = win.states[mode].last_ok
+            check(bool(res and res.stl_path and res.stl_path.exists()), f"STL für {name}")
+            if mode == "freecad":
+                check(bool(res and res.step_path and res.step_path.exists()), f"STEP für {name}")
+            QTimer.singleShot(500, lambda: finish(f"{BY_KEY[mode].title} gerechnet und angezeigt"))
+
+        def failed(res):
+            if res.lang == mode and not res.ok:
+                errors.append(f"Beispiel {name} lässt sich nicht berechnen: {res.summary()}")
+                finish()
+
+        win.viewer.loaded.connect(loaded)
+        win.renderer.finished.connect(failed)
+        win.load_code((APP_DIR / "beispiele" / name).read_text(encoding="utf-8"), "Beispiel", mode)
+
+    def timeout():
+        errors.append("Zeitüberschreitung")
+        finish()
+
+    QTimer.singleShot(1500, steps)
+    QTimer.singleShot(3000, render_example)
+    QTimer.singleShot(150_000, timeout)
 
 
 def main():
     for stream in (sys.stdout, sys.stderr):
         if stream is not None and hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
+    selbsttest = "--selbsttest" in sys.argv
+    if selbsttest:
+        import tempfile
+        tmp = Path(tempfile.mkdtemp(prefix="nitcad-selbsttest-"))
+        os.environ["NITCAD_CONFIG"] = str(tmp / "config.json")   # nie die echten Einstellungen
     cfg = load_config()
     if cfg.get("software_webgl"):
         flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
         os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (flags + " --enable-unsafe-swiftshader --ignore-gpu-blocklist").strip()
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
-    QCoreApplication.setOrganizationName(APP)
-    QCoreApplication.setApplicationName(APP)
+    QCoreApplication.setOrganizationName(SELBSTTEST if selbsttest else APP)
+    QCoreApplication.setApplicationName(SELBSTTEST if selbsttest else APP)
     QCoreApplication.setApplicationVersion(VERSION)
     if IS_WIN:   # eigenes Symbol in der Taskleiste statt dem von Python
         try:
@@ -1621,6 +1976,14 @@ def main():
     theme.init(app, cfg.get("theme", "auto"), bool(cfg.get("web_dark", True)))
     if ICON.exists():
         app.setWindowIcon(QIcon(str(ICON)))
+    if selbsttest:
+        cfg.update(_selbsttest=True, chat_url="", work_dir=str(tmp / "arbeit"), updates="aus")
+        win = MainWindow(cfg)
+        win.show()
+        run_selbsttest(app, win, tmp)
+        code = app.exec()
+        shutil.rmtree(tmp, ignore_errors=True)
+        sys.exit(code)
     moved = umzug.migrate(APP, cfg)
     win = MainWindow(cfg)
     if moved:

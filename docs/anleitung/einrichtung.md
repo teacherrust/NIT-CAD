@@ -6,11 +6,24 @@
 
 ## Herunterladen
 
-Auf der GitHub-Seite unter **Releases** die neueste Version wählen und **Source code (zip)** herunterladen.
-Alternativ auf der Startseite **Code → Download ZIP**. Den Ordner an einen beliebigen Ort entpacken: auf die
-Festplatte, einen USB-Stick oder ein Netzlaufwerk.
+Auf der GitHub-Seite unter **[Releases](https://github.com/teacherrust/NIT-CAD/releases)** die neueste Version
+wählen. Es gibt zwei Wege:
+
+| Weg | Für wen | Was nötig ist |
+|---|---|---|
+| **Installer** `NIT-CAD-Setup-<version>.exe` | Windows, vor allem Schulrechner | nichts, Python ist enthalten |
+| **Source code (zip)** | Windows, Linux, macOS, USB-Stick, Netzlaufwerk | Python (siehe unten) |
+
+**Installer:** doppelklicken und wählen, ob NIT-CAD *nur für mich* (ohne Administratorrechte) oder *für alle
+Benutzer* installiert wird. NIT-CAD steht danach im Startmenü. Für die Schul-IT siehe
+[Installer für die Schul-IT](#installer-für-die-schul-it).
+
+**Source code (zip):** Den Ordner an einen beliebigen Ort entpacken, auf die Festplatte, einen USB-Stick oder
+ein Netzlaufwerk. Alternativ auf der Startseite **Code → Download ZIP**.
 
 ## Starten
+
+Mit dem Installer: **NIT-CAD** im Startmenü. Aus dem ZIP-Ordner:
 
 | System | Starter | Hinweis |
 |---|---|---|
@@ -18,13 +31,14 @@ Festplatte, einen USB-Stick oder ein Netzlaufwerk.
 | Linux | im Terminal `bash start.sh` | einmal `chmod +x start.sh`, dann auch per Doppelklick |
 | macOS | `start.command` im Finder doppelklicken | einmal im Terminal `chmod +x start.command start.sh` |
 
-Beim allerersten Start richtet das Skript die Python-Umgebung ein. Das dauert ein paar Minuten. Jedes System
+Beim allerersten Start und nach einem Update richtet das Skript die Python-Umgebung ein. Das dauert ein paar
+Minuten. Jedes System
 bekommt einen eigenen Umgebungsordner (`.venv` unter Windows, `.venv-linux`, `.venv-darwin`). Derselbe
 NIT-CAD-Ordner kann also auf einem USB-Stick oder Netzlaufwerk von allen drei Systemen benutzt werden.
 
 ## Voraussetzungen
 
-- **Python:**
+- **Python** (nur für den ZIP-Ordner, der Installer bringt es mit):
   - Windows: Python 3.13 ([python.org](https://www.python.org/downloads/))
   - Linux und macOS: Python 3.10 oder neuer
 - **Nur Linux, zusätzlich:**
@@ -89,8 +103,66 @@ Unter **⚙ Optionen** (links unten):
 - **Programmpfade**: Leer lassen heißt, NIT-CAD sucht selbst.
 - **Arbeitsordner**: Leer bedeutet `Dokumente\NIT-CAD`.
 - **Darstellung**: *Automatisch* folgt dem Hell- oder Dunkelmodus von Windows (bzw. macOS und Linux), *Hell* und *Dunkel* legen die Farben fest. Im Dunkelmodus dunkelt NIT-CAD auch den KI-Chat und andere Webseiten ab. Ist dabei etwas schlecht lesbar, das Häkchen dafür entfernen.
+- **Updates**: siehe [Updates](#updates).
 - **Sicherheit**: siehe [Sicherheit](sicherheit.md).
 - **Onshape**: siehe unten.
+
+## Updates
+
+NIT-CAD schaut beim Start höchstens einmal am Tag auf GitHub nach, ob es eine neue Version gibt. Unter
+**⚙ Optionen → Updates** gibt es drei Einstellungen:
+
+| Einstellung | Was passiert |
+|---|---|
+| *Neue Version melden und fragen* (Voreinstellung) | Ein Fenster nennt die neue Version, mit Link „Was ist neu?“. Mit **Jetzt aktualisieren** lädt NIT-CAD sie, spielt sie ein und startet neu. |
+| *Automatisch laden und beim Schließen einspielen* | NIT-CAD lädt die neue Version im Hintergrund und spielt sie beim Schließen ein. Der Unterricht wird nicht unterbrochen. |
+| *Nicht nach Updates suchen* | keine Suche. **⚙ Optionen → Updates → Jetzt suchen** geht trotzdem. |
+
+Wie das Update eingespielt wird, hängt davon ab, wie NIT-CAD auf den Rechner kam:
+
+- **Installer, nur für mich:** Der neue Installer läuft still durch. Administratorrechte braucht es nicht.
+- **Installer, für alle Benutzer:** Das braucht Administratorrechte. In Schulen übernimmt das die Schul-IT.
+- **ZIP-Ordner:** Die Programmdateien werden ersetzt. Einstellungen, Verlauf, `tools` und die Python-Umgebung
+  bleiben. Der alte Stand wird vorher in den Benutzerordner gesichert (`update-sicherung`).
+- **Mit git geholt:** NIT-CAD meldet die neue Version nur. Aktualisieren mit `git pull`, damit eigene Änderungen
+  nicht verloren gehen.
+
+## Installer für die Schul-IT
+
+Der Installer kennt die üblichen Schalter von Inno Setup und lässt sich still verteilen:
+
+```
+NIT-CAD-Setup-<version>.exe /VERYSILENT /ALLUSERS /NORESTART
+```
+
+| Schalter | Bedeutung |
+|---|---|
+| `/ALLUSERS` | für alle Benutzer nach `C:\Program Files\NIT-CAD` (Administratorrechte nötig) |
+| `/CURRENTUSER` | nur für das angemeldete Konto nach `%LOCALAPPDATA%\Programs\NIT-CAD`, ohne Administratorrechte |
+| `/DIR="…"` | anderer Programmordner |
+| `/TASKS="desktopicon"` | zusätzlich ein Symbol auf dem Desktop |
+
+Deinstallieren: über *Apps* in den Windows-Einstellungen oder still mit
+`"C:\Program Files\NIT-CAD\unins000.exe" /VERYSILENT`. Ein neuer Installer ersetzt die alte Version.
+
+**Vorgaben für alle Benutzer:** Eine Datei `config.json` neben `NIT-CAD.exe` legt die Voreinstellungen für alle
+Benutzer des Rechners fest. Was jemand selbst unter ⚙ Optionen ändert, geht vor. Beispiel:
+
+```json
+{
+  "chat_url": "https://app.ais-chat.schule",
+  "updates": "aus",
+  "freecad_path": "C:\\Program Files\\FreeCAD 1.1\\bin\\freecadcmd.exe"
+}
+```
+
+Mögliche Einträge (wie unter [Optionen](#optionen)): `chat_url`, `openscad_path`,
+`pythonscad_path`, `freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`),
+`updates` (`fragen`, `automatisch`, `aus`), `python_auto_run`, `solidcraft_allow_files`, `software_webgl`.
+Updates verteilt die Schul-IT dann selbst mit dem jeweils neuen Installer.
+
+**Portable CAD-Programme** für alle: einen Ordner `tools` neben `NIT-CAD.exe` anlegen und dort hineinkopieren,
+was ❓ Hilfe → CAD-Programme auf einem Rechner geladen hat (aus `%LOCALAPPDATA%\NIT-CAD\NIT-CAD\tools`).
 
 ## Onshape-API-Schlüssel
 
@@ -129,8 +201,10 @@ Unter macOS gilt ⌘ statt Strg.
 - `Dokumente\NIT-CAD\FreeCAD`, `…\SolidCraft`: Dateien, die mit „In … öffnen“ geöffnet wurden
 - `Dokumente\NIT-CAD\FEM`: FEM-Analysen, die mit „FEM in FreeCAD öffnen“ geöffnet wurden
 - `Dokumente\NIT-CAD\downloads`: Downloads aus dem Chat. Code-Dateien werden automatisch geöffnet.
-- `tools\`: portable CAD-Programme (neben `start.bat`)
-- Benutzerdaten (Browser-Profil mit Chat-Anmeldung, temporäre Dateien, `onshape.json`):
+- `Dokumente\NIT-CAD\Abgaben`: Abgabe-Pakete
+- `tools\`: portable CAD-Programme (neben `start.bat`; mit dem Installer im Benutzerordner)
+- `config.json`: die Einstellungen (neben `start.bat`; mit dem Installer im Benutzerordner)
+- Benutzerdaten (Browser-Profil mit Chat-Anmeldung, temporäre Dateien, `onshape.json`, Sicherung vor einem Update):
   - Windows: `%LOCALAPPDATA%\NIT-CAD\NIT-CAD`
   - macOS: `~/Library/Application Support/NIT-CAD/NIT-CAD`
   - Linux: `~/.local/share/NIT-CAD/NIT-CAD`

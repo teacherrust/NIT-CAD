@@ -1,0 +1,3 @@
+# Für Entwicklerinnen und Entwickler: automatische Tests (python -m pytest)
+-r requirements.txt
+pytest>=8

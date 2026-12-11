@@ -1,5 +1,13 @@
 """Konfiguration (config.json) und automatische Suche nach den CAD-Programmen.
 
+Wo die Einstellungen liegen:
+  Quelltext (start.bat/start.sh): config.json im Projektordner, wie bisher.
+  Installiert (NIT-CAD.exe):      config.json im Benutzerordner (%LOCALAPPDATA%\\NIT-CAD\\NIT-CAD).
+                                  Eine config.json neben NIT-CAD.exe sind Vorgaben der Schule (z. B. von der
+                                  Schul-IT verteilt); eigene Einstellungen gehen vor, gespeichert wird nur,
+                                  was davon abweicht.
+  Umgebungsvariable NITCAD_CONFIG: eigene Datei (für Tests und den Selbsttest).
+
 Reihenfolge der Suche (je Programm):
   1. in den Einstellungen eingetragener Pfad
   2. auf dem Rechner installiert (Windows, macOS, Linux)
@@ -17,12 +25,38 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = ROOT / "config.json"
+# FROZEN: mit dem Installer eingerichtet (PyInstaller). Dann liegen die Programmdateien in _internal/
+# neben NIT-CAD.exe, und der Programmordner ist oft schreibgeschützt (C:\Program Files).
+FROZEN = bool(getattr(sys, "frozen", False))
+APP_DIR = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent
+ROOT = Path(sys.executable).resolve().parent if FROZEN else APP_DIR.parent
+DOC_ROOT = APP_DIR if FROZEN else ROOT      # README.md, LICENSE, docs/anleitung
 
 IS_WIN = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
 IS_LINUX = not (IS_WIN or IS_MAC)
+
+
+def user_data_dir() -> Path:
+    """Wie QStandardPaths.AppLocalDataLocation für NIT-CAD – aber ohne Qt (wird vor dem Start gebraucht)."""
+    home = Path.home()
+    if IS_WIN:
+        base = Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
+    elif IS_MAC:
+        base = home / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
+    return base / "NIT-CAD" / "NIT-CAD"
+
+
+def config_paths() -> tuple[Path | None, Path]:
+    """(Vorgaben der Schule oder None, eigene Einstellungen)."""
+    env = os.environ.get("NITCAD_CONFIG")
+    if env:
+        return None, Path(env)
+    if FROZEN:
+        return ROOT / "config.json", user_data_dir() / "config.json"
+    return None, ROOT / "config.json"
 
 TOOL_NAMES = {"openscad": "OpenSCAD", "pythonscad": "PythonSCAD", "freecad": "FreeCAD", "solidcraft": "SolidCraft"}
 TOOL_KINDS = ("freecad", "solidcraft", "pythonscad", "openscad")
@@ -50,31 +84,57 @@ DEFAULTS: dict = {
     "pythonscad_extra_args": [],
     # Nur setzen, wenn die 3D-Ansicht auf einem Rechner ohne Grafiktreiber leer bleibt
     "software_webgl": False,
+    # Updates: "fragen" (neue Version melden), "automatisch" (laden und beim Schließen einspielen), "aus"
+    "updates": "fragen",
 }
 
 
+def _read_json(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict):
+        raise ValueError("Die Datei muss ein JSON-Objekt { … } enthalten.")
+    return data
+
+
 def load_config() -> dict:
-    cfg = dict(DEFAULTS)
-    if CONFIG_PATH.exists():
+    """Voreinstellungen ← Vorgaben der Schule ← eigene Einstellungen."""
+    school, own = config_paths()
+    base = dict(DEFAULTS)
+    if school and school.exists():
         try:
-            cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
+            base.update(_read_json(school))
+        except Exception as exc:  # fehlerhafte Vorgaben: ohne sie starten
+            print(f"Vorgaben {school} konnten nicht gelesen werden: {exc}", file=sys.stderr)
+    cfg = dict(base)
+    if own.exists():
+        try:
+            cfg.update(_read_json(own))
         except Exception as exc:  # fehlerhafte Datei nicht überschreiben, nur melden
             print(f"config.json konnte nicht gelesen werden: {exc}", file=sys.stderr)
             cfg["_config_error"] = str(exc)
+    cfg["_base"] = base
     return cfg
 
 
 def save_config(cfg: dict) -> None:
-    data = {k: v for k, v in cfg.items() if not k.startswith("_")}
-    CONFIG_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    """Speichert nur, was von den Voreinstellungen (und Vorgaben der Schule) abweicht."""
+    _school, own = config_paths()
+    base = cfg.get("_base") or DEFAULTS
+    data = {k: v for k, v in cfg.items() if not k.startswith("_") and (k not in base or base[k] != v)}
+    own.parent.mkdir(parents=True, exist_ok=True)
+    own.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def portable_dirs(data_dir: Path | None = None) -> list[Path]:
     """Orte für portable Programme: zuerst neben dem Programm, sonst im Benutzerordner
-    (falls der Programmordner schreibgeschützt ist, z. B. auf einem Schul-Netzlaufwerk)."""
+    (falls der Programmordner schreibgeschützt ist, z. B. auf einem Schul-Netzlaufwerk).
+    Installiert: zuerst der Benutzerordner – ein tools-Ordner neben NIT-CAD.exe (z. B. von der Schul-IT)
+    wird trotzdem gefunden."""
     dirs = [ROOT / "tools"]
     if data_dir:
         dirs.append(Path(data_dir) / "tools")
+        if FROZEN:
+            dirs.reverse()
     return dirs
 
 

@@ -205,3 +205,15 @@ def code_report(code: str, lang: str, size=None) -> str:
         dims = f" Das Modell ist aktuell {size[0]:.1f} × {size[1]:.1f} × {size[2]:.1f} mm groß."
     return (f"Hier ist mein aktueller Stand (ich habe evtl. Parameter verändert).{dims}\n\n"
             f"```{fence}\n{code.rstrip()}\n```\n\n")
+
+
+def explain_report(snippet: str, lang: str, first: int, last: int, focus: str = "") -> str:
+    """„Erklär mir das“: Zeilen aus dem Editor, die die KI einfach erklären soll – ohne neuen Code."""
+    name = NAMES.get(lang, "CAD")
+    fence = FENCES.get(lang, "")
+    where = f"Zeile {first}" if first == last else f"die Zeilen {first} bis {last}"
+    extra = f"\n\nMich interessiert besonders dieser Teil: {focus}" if focus else ""
+    return (f"Erkläre mir bitte {where} aus meinem {name}-Code – einfach und kurz, so dass ich es verstehe:\n\n"
+            f"```{fence}\n{snippet.rstrip()}\n```{extra}\n\n"
+            "Was bewirkt jeder Teil, und was passiert am Modell, wenn ich die Zahlen darin ändere? "
+            "Gib dabei keinen neuen Code aus – ich möchte nur verstehen, was hier steht.")

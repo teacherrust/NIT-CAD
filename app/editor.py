@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import re
 
-from PySide6.QtCore import QRect, QSize, Qt
-from PySide6.QtGui import (QColor, QFont, QFontDatabase, QPainter, QSyntaxHighlighter,
+from PySide6.QtCore import QRect, QSize, Qt, Signal
+from PySide6.QtGui import (QAction, QColor, QFont, QFontDatabase, QPainter, QSyntaxHighlighter,
                            QTextCharFormat, QTextCursor, QTextDocument, QTextFormat)
 from PySide6.QtWidgets import QPlainTextDocumentLayout, QPlainTextEdit, QTextEdit, QWidget
 from shiboken6 import isValid
@@ -154,6 +154,9 @@ class _LineArea(QWidget):
 
 
 class CodeEditor(QPlainTextEdit):
+    # „Erklär mir das“: Zeilen, erste und letzte Zeilennummer (ab 1), markierter Teil einer Zeile
+    explain = Signal(str, int, int, str)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         font = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont)
@@ -296,6 +299,48 @@ class CodeEditor(QPlainTextEdit):
         c.insertText(code)
         c.endEditBlock()
         self.moveCursor(QTextCursor.MoveOperation.Start)
+
+    # -- „Erklär mir das“
+    def lines_for(self, cursor: QTextCursor | None = None) -> tuple[str, int, int, str]:
+        """Ganze Zeilen der Markierung (sonst die Zeile des Cursors). → (Text, erste, letzte, markierter Teil)"""
+        c = cursor or self.textCursor()
+        doc = self.document()
+        if not c.hasSelection():
+            b = c.block()
+            return b.text(), b.blockNumber() + 1, b.blockNumber() + 1, ""
+        start, end = c.selectionStart(), c.selectionEnd()
+        first, last = doc.findBlock(start), doc.findBlock(end)
+        if last.position() == end and last.blockNumber() > first.blockNumber():
+            last = last.previous()          # Markierung endet am Anfang der nächsten Zeile
+        lines, b = [], first
+        while b.isValid() and b.blockNumber() <= last.blockNumber():
+            lines.append(b.text())
+            b = b.next()
+        text = "\n".join(lines)
+        part = c.selectedText().replace("\u2029", "\n").strip()
+        focus = part if first == last and part and part != text.strip() else ""
+        return text, first.blockNumber() + 1, last.blockNumber() + 1, focus
+
+    def request_explain(self, cursor: QTextCursor | None = None):
+        text, first, last, focus = self.lines_for(cursor)
+        if text.strip():
+            self.explain.emit(text, first, last, focus)
+
+    def contextMenuEvent(self, e):
+        menu = self.createStandardContextMenu(e.pos())
+        c = self.textCursor()
+        if not c.hasSelection():
+            c = self.cursorForPosition(e.pos())    # Rechtsklick ohne Markierung: die angeklickte Zeile
+        text, first, last, _focus = self.lines_for(c)
+        if text.strip():
+            where = f"Zeile {first}" if first == last else f"Zeilen {first}–{last}"
+            act = QAction(f"💬 Erklär mir das ({where}) – an den KI-Chat", menu)
+            act.triggered.connect(lambda: self.request_explain(c))
+            top = menu.actions()[0] if menu.actions() else None
+            menu.insertAction(top, act)
+            menu.insertSeparator(top)
+        menu.exec(e.globalPos())
+        menu.deleteLater()
 
     # -- Eingabe: Tab = 4 Leerzeichen, Einrückung beibehalten
     def keyPressEvent(self, e):

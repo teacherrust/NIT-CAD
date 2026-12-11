@@ -6,6 +6,33 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- **Installer für Windows** (`NIT-CAD-Setup-<version>.exe`): Python und alle Pakete sind enthalten. Installation
+  *nur für mich* ohne Administratorrechte oder *für alle Benutzer*. Die Schul-IT kann still verteilen
+  (`/VERYSILENT /ALLUSERS`) und mit einer `config.json` neben `NIT-CAD.exe` Vorgaben für alle Benutzer machen,
+  z. B. die Chat-Adresse oder `"updates": "aus"`.
+- **Updates:** NIT-CAD schaut höchstens einmal am Tag auf GitHub nach einer neuen Version. Unter ⚙ Optionen →
+  Updates gibt es *melden und fragen* (Voreinstellung), *automatisch laden und beim Schließen einspielen* und
+  *aus*. Mit dem Installer läuft der neue Installer still durch. Im ZIP-Ordner werden die Programmdateien
+  ersetzt, nachdem der alte Stand gesichert wurde. Bei einem git-Klon gibt es nur einen Hinweis.
+- **💬 Erklär mir das:** Rechtsklick auf eine Codezeile (oder mehrere markierte) schickt sie mit der Bitte um eine
+  einfache Erklärung an den KI-Chat, ohne dass die KI neuen Code schreibt. Auch über 💬 An Chat.
+- **📦 Abgabe-Paket** (📁 Datei): Code, STL, STEP, ein Bild der 3D-Ansicht und auf Wunsch alle Fassungen aus dem
+  Verlauf mit Name, Klasse und Aufgabe in einer ZIP-Datei, z. B. für Moodle. Die Seite `uebersicht.html` darin
+  zeigt alles auf einen Blick und weist darauf hin, wenn Modell und Code nicht zusammenpassen.
+- **Automatische Tests** (`tests/`, pytest) und **GitHub Actions**: Bei jedem Push laufen die Tests unter
+  Windows, Linux und macOS. Für jede veröffentlichte Version baut GitHub den Installer.
+- **Selbsttest:** `python app/main.py --selbsttest` startet das Fenster mit eigenen Test-Einstellungen, probiert
+  die Funktionen durch und rechnet ein Beispiel, wenn ein CAD-Programm da ist.
+- **Aufgabenliste** `TODO.md` für alle, die an NIT-CAD mitarbeiten.
+
+### Geändert
+
+- `start.bat` richtet die Python-Pakete auch nach einer Änderung von `requirements.txt` neu ein (wie `start.sh`).
+  Beim ersten Start nach diesem Update geschieht das einmal.
+- Gespeichert werden in `config.json` nur noch Einstellungen, die von der Voreinstellung abweichen.
+
 ## [1.1.3] – 2026-12-11
 
 Erste veröffentlichte Version mit den Änderungen aus 1.1.2: neues Logo mit Schriftzug CAD, Dunkelmodus,

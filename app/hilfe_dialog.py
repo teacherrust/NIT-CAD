@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QGridLayout
                                QProgressBar, QPushButton, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
 import theme
-from config import ROOT, TOOL_KINDS, TOOL_NAMES, ToolInfo, portable_dirs
+from config import APP_DIR, DOC_ROOT, TOOL_KINDS, TOOL_NAMES, ToolInfo, portable_dirs
 from version import AUTOR, JAHR, LIZENZ, REPO, VERSION
 from portable import PAGES, approx_size_mb, asset_pattern
 
@@ -139,7 +139,7 @@ class HilfeDialog(QDialog):
         v.addWidget(note)
         row = QHBoxLayout()
         b_tools = QPushButton("Ordner „tools“ öffnen")
-        b_tools.clicked.connect(lambda: _open_folder(portable_dirs()[0]))
+        b_tools.clicked.connect(lambda: _open_folder(portable_dirs(self.win.data_dir)[0]))
         b_search = QPushButton("Neu suchen")
         b_search.setToolTip("Nach einer Installation oder nach dem Einkopieren in „tools“")
         b_search.clicked.connect(self.win.redetect_tools)
@@ -233,15 +233,15 @@ class HilfeDialog(QDialog):
                 _open_folder(path if path.is_dir() else path.parent)
 
         tb.anchorClicked.connect(clicked)
-        show(ROOT / "README.md")
+        show(DOC_ROOT / "README.md")
         return tb
 
     # ------------------------------------------------------------------ Reiter Über NIT-CAD
     def _about_tab(self) -> QWidget:
-        lic = ROOT / "LICENSE"
+        lic = DOC_ROOT / "LICENSE"
         tb = QTextBrowser()
         tb.setOpenExternalLinks(True)
-        icon = ROOT / "app" / "icons" / "nitcad_128.png"
+        icon = APP_DIR / "icons" / "nitcad_128.png"
         tb.setHtml(
             f"<p><img src='{QUrl.fromLocalFile(str(icon)).toString()}' width='96' height='96'></p>"
             f"<h2>NIT-CAD {VERSION}</h2><p><b>Konstruieren mit KI – sofort in 3D</b></p>"

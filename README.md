@@ -4,8 +4,8 @@
 
 # NIT-CAD
 
-**Konstruieren mit KI – sofort in 3D.** NIT-CAD ist eine Desktop-App für den Unterricht in NwT, Technik und
-Informatik, ab Klasse 7. Links stehen echte CAD-Programme mit 3D-Ansicht, rechts der KI-Chat (z. B. AIS.chat).
+**Konstruieren mit KI – sofort in 3D.** NIT-CAD ist eine Desktop-App für den Unterricht in NIT-NwT, Technik und
+Informatik, ab Klasse 8. Es ist eine Schnittstelle zwischen AIS.chat (oder anderen KI-Assistenten) und verschiedenen CAD-Tools. Links stehen echte CAD-Programme mit 3D-Ansicht, rechts der KI-Chat (z. B. AIS.chat).
 Die Schülerinnen und Schüler beschreiben ihr Bauteil, die KI schreibt den Code, und NIT-CAD rechnet ihn sofort zu
 einem 3D-Körper. Maße ändert man mit Schiebereglern. Das Ergebnis lässt sich als STL drucken, als STEP
 weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf Festigkeit prüfen.
@@ -38,14 +38,26 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
   Sprache am Code.
 - **Parameter-Regler** entstehen aus Kommentaren im Code. Jede Fassung landet mit Vorschaubild im **Verlauf**.
 - **Fehlermeldungen** gehen per Klick an den Chat. Die KI verbessert dann ihren Code.
+- **💬 Erklär mir das:** Rechtsklick auf eine Codezeile, und die KI erklärt genau diese Zeile. Verstehen statt nur
+  kopieren.
+- **📦 Abgabe-Paket:** Code, Modell, Bild und Verlauf mit Namen in einer ZIP-Datei, zum Beispiel für Moodle.
+  Die Übersichtsseite darin zeigt der Lehrkraft, wie die Konstruktion entstanden ist.
 - **FEM für die Oberstufe:** Einspannung und Kraft anklicken, Werkstoff wählen, rechnen. Das Ergebnis zeigt
   Spannungen, Verformung und Sicherheit.
 - **Sicherheit:** Python-Code aus dem Chat läuft erst nach Freigabe. Verdächtige Befehle werden markiert.
 - **Vorlagen für Lehrkräfte:** fertige AIS.chat-Dialogpartner, einer je Werkzeug.
 - **Portable CAD-Programme:** Fehlende Programme lädt NIT-CAD auf Wunsch herunter, ohne Installation.
 - **Hell oder dunkel:** NIT-CAD folgt dem Farbschema des Betriebssystems oder bleibt fest hell bzw. dunkel.
+- **Installer und Updates:** Für Windows gibt es einen Installer, auch für die stille Verteilung durch die Schul-IT.
+  NIT-CAD meldet neue Versionen und spielt sie auf Wunsch selbst ein.
 
 ## Schnellstart
+
+**Windows, am einfachsten:** unter [Releases](https://github.com/teacherrust/NIT-CAD/releases) den Installer
+`NIT-CAD-Setup-<version>.exe` laden und doppelklicken. Python ist enthalten, Administratorrechte braucht es nicht.
+Weiter bei Schritt 3. Für die Schul-IT: [stille Installation und Vorgaben](docs/anleitung/einrichtung.md#installer-für-die-schul-it).
+
+**Alle Systeme, aus dem Quelltext:**
 
 1. **Herunterladen:** unter [Releases](https://github.com/teacherrust/NIT-CAD/releases) die neueste Version →
    *Source code (zip)*, und entpacken. Oder mit Git:
@@ -66,7 +78,7 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
 
 **Voraussetzungen:**
 
-- Python 3.13 (Windows) bzw. 3.10 oder neuer (Linux, macOS)
+- Python 3.13 (Windows, nicht beim Installer) bzw. 3.10 oder neuer (Linux, macOS)
 - mindestens eines davon: [FreeCAD](https://www.freecad.org) 1.0 oder neuer (für FEM nötig),
   [SolidCraft](https://solidcraft.io), [PythonSCAD](https://pythonscad.org), [OpenSCAD](https://openscad.org)
   oder ein [Onshape](https://www.onshape.com)-Konto mit API-Schlüssel
@@ -141,7 +153,10 @@ NIT-CAD ist in Python mit [PySide6](https://doc.qt.io/qtforpython-6/) (Qt 6, QtW
 
 ```
 app/
-  main.py              Hauptfenster, Leiste, Reiter, Sicherheitsfreigabe
+  main.py              Hauptfenster, Leiste, Reiter, Sicherheitsfreigabe, Selbsttest (--selbsttest)
+  config.py            Einstellungen (mit Vorgaben der Schule) und Suche nach den CAD-Programmen
+  updater.py           neue Version finden, laden, einspielen (Installer, ZIP-Ordner, git)
+  abgabe.py            Abgabe-Paket (ZIP mit Übersichtsseite); abgabe_dialog.py das Fenster dazu
   version.py           Versionsnummer, Autor, Lizenz
   modes.py             die fünf Reiter, codeutil.py Spracherkennung
   renderer.py          startet OpenSCAD/PythonSCAD/FreeCAD/SolidCraft ohne Oberfläche
@@ -164,10 +179,36 @@ dev/
   anleitung_bilder.py      erzeugt alle Bilder der Anleitung neu
   logo.py                  erzeugt aus app/icons/nitcad.svg die Symbole, nitcad.ico und das Banner
 onshape_test.py            Onshape-Test ohne Oberfläche (≈ 6–8 Aufrufe; --loeschen räumt auf)
+tests/                     automatische Tests (pytest), ohne CAD-Programme und ohne Internet
+installer/                 Installer für Windows: nitcad.spec (PyInstaller), nitcad.iss (Inno Setup), build.py
+.github/workflows/         tests.yml (Windows, Linux, macOS), installer.yml (baut den Installer je Version)
 ```
 
-Fehler und Ideen bitte als [Issue](https://github.com/teacherrust/NIT-CAD/issues) melden. Alle Änderungen
-stehen im [CHANGELOG](CHANGELOG.md).
+**Tests:**
+
+```
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Die Tests laufen bei jedem Push auf GitHub unter Windows, Linux und macOS. `python app/main.py --selbsttest`
+startet das ganze Fenster, probiert die Funktionen durch und beendet sich mit 0 (in Ordnung) oder 1. Ist ein
+CAD-Programm installiert, rechnet der Selbsttest auch ein Beispiel durch.
+
+**Installer** (Windows, mit [Inno Setup 6](https://jrsoftware.org/isdl.php)):
+
+```
+python -m pip install -r requirements-build.txt
+python installer/build.py
+```
+
+Das ergibt `dist/NIT-CAD-Setup-<version>.exe`. Sobald auf GitHub eine Version veröffentlicht wird, baut
+`installer.yml` den Installer und hängt ihn an. Dort findet ihn auch die Update-Suche. Die Version steht in
+`app/version.py` und muss zum Tag passen (`v1.2.0` ↔ `1.2.0`).
+
+**Mitmachen:** Offene Aufgaben stehen in der [Aufgabenliste (TODO.md)](TODO.md). Fehler und Ideen bitte als
+[Issue](https://github.com/teacherrust/NIT-CAD/issues) melden. Alle Änderungen stehen im
+[CHANGELOG](CHANGELOG.md).
 
 ## Lizenz und Danksagung
 

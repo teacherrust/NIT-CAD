@@ -69,14 +69,38 @@ Sie liegen auch als Textdateien im Ordner [app/dialogpartner](../../app/dialogpa
 Ohne Dialogpartner geht es auch: Die Schülerinnen und Schüler schicken mit **💬 An Chat → Start-Anweisung für …**
 eine fertige Anweisung an einen normalen Chat.
 
+## Abgabe-Paket
+
+Mit **📁 Datei → 📦 Abgabe-Paket erstellen** geben Schülerinnen und Schüler ihre Konstruktion ab. Sie tragen
+Name, Klasse, Aufgabe und einen Kommentar ein und wählen, was ins Paket soll. Heraus kommt eine ZIP-Datei,
+z. B. `Abgabe_Lena_Meier_9b_FreeCAD_2026-12-11.zip`, die sie in Moodle oder einer anderen Plattform hochladen.
+Gespeichert wird sie in `Dokumente\NIT-CAD\Abgaben`.
+
+| Datei im Paket | Inhalt |
+|---|---|
+| `uebersicht.html` | Eine Seite für den Browser mit Name, Aufgabe, Maßen, Bild, Code und allen Fassungen aus dem Verlauf. Mit einem Klick auf eine Fassung erscheint ihr Code. Die Bilder stecken in der Seite selbst. |
+| `info.txt` | Die Angaben als Text |
+| `code.py`, `code.scad`, … | der aktuelle Code |
+| `modell.stl`, `modell.step` | das Modell zum Drucken oder Weiterbearbeiten (STEP nur FreeCAD und SolidCraft) |
+| `ansicht.png` | Bild der 3D-Ansicht |
+| `verlauf/` | alle Fassungen mit Vorschaubildern |
+
+Passt das Modell nicht zum Code, steht ein Hinweis in der Übersicht. Das ist etwa der Fall, wenn der Code nach der
+letzten Berechnung geändert wurde oder einen Fehler hat. Der Verlauf zeigt, wie die Konstruktion entstanden ist:
+Wie oft wurde nachgebessert, was kam aus dem Chat, was wurde mit den Reglern geändert?
+
 ## Schulrechner einrichten
 
-- Den NIT-CAD-Ordner auf ein Netzlaufwerk oder auf jeden Rechner kopieren. Siehe [Einrichtung](einrichtung.md).
+- **Windows:** Am einfachsten mit dem Installer `NIT-CAD-Setup-<version>.exe` von der Releases-Seite. Er lässt
+  sich auch still auf viele Rechner verteilen, siehe [Installer für die Schul-IT](einrichtung.md#installer-für-die-schul-it).
+- Alternativ den NIT-CAD-Ordner auf ein Netzlaufwerk oder auf jeden Rechner kopieren. Siehe [Einrichtung](einrichtung.md).
 - Den Ordner `tools` einmal mit den portablen CAD-Programmen füllen (❓ Hilfe → CAD-Programme) und mitkopieren.
   Dann muss im Unterricht nichts geladen werden.
 - Für Onshape einen Schul-Account mit eigenem API-Schlüssel verwenden. Den Aufrufzähler zeigt die Statusleiste
   (2.500 Aufrufe pro Jahr bei Education-Konten).
 - Sicherheitseinstellungen: siehe [Sicherheit](sicherheit.md).
+- Updates: NIT-CAD meldet neue Versionen. Auf verwalteten Rechnern stellt die Schul-IT die Suche mit einer
+  Vorgabe ab, siehe [Updates](einrichtung.md#updates).
 
 ## Datenschutz
 
@@ -85,3 +109,7 @@ eine fertige Anweisung an einen normalen Chat.
   gelten deren Bedingungen.
 - Der Onshape-Reiter schickt den Code an das Onshape-Konto, dem der Schlüssel gehört.
 - Alle anderen Reiter und die FEM rechnen auf dem eigenen Rechner.
+- Die Update-Suche fragt höchstens einmal am Tag bei github.com nach der neuesten Version. Dabei überträgt
+  NIT-CAD nur seine Versionsnummer und, wie bei jedem Aufruf einer Webseite, die IP-Adresse. Abschalten: ⚙ Optionen → Updates → *Nicht nach Updates suchen*.
+- Das Abgabe-Paket entsteht auf dem eigenen Rechner. Hochgeladen wird es nur, wenn die Schülerin oder der Schüler
+  es selbst tut.

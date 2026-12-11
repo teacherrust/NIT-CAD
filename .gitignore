@@ -4,6 +4,10 @@
 __pycache__/
 *.pyc
 
+# Bau des Installers (python installer/build.py)
+build/
+dist/
+
 # Lokale Einstellungen, heruntergeladene CAD-Programme, alte Pakete
 config.json
 tools/

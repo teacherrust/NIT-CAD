@@ -46,11 +46,15 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
    - Größere Änderungen wünschst du dir im Chat, zum Beispiel: „Mach den Griff 2 mm breiter.“
    - Bei einer Fehlermeldung klickst du auf **Fehler an Chat senden**. Die KI bekommt die Meldung und korrigiert
      ihren Code.
+   - **Verstehen statt nur kopieren:** Rechtsklick auf eine Zeile im Code (oder mehrere markieren) →
+     **💬 Erklär mir das**. Die KI erklärt genau diese Zeilen, ohne neuen Code zu schreiben.
 6. **Weitergeben.**
    - **📁 Datei → STL exportieren** für den 3D-Drucker.
    - **STEP** für andere CAD-Programme.
    - **🧩 In FreeCAD öffnen** bzw. **In SolidCraft öffnen**, um mit der Maus weiterzuarbeiten.
    - Jede berechnete Version landet automatisch im **Verlauf**.
+   - **📁 Datei → 📦 Abgabe-Paket erstellen** packt Code, Modell, ein Bild und auf Wunsch den Verlauf mit deinem
+     Namen in eine ZIP-Datei, zum Beispiel für Moodle ([mehr](lehrkraefte.md#abgabe-paket)).
 
 ## Welcher Reiter für was?
 

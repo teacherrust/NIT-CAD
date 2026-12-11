@@ -1,0 +1,55 @@
+# Installer für Windows bauen und an die veröffentlichte Version hängen.
+# Läuft von selbst, sobald auf GitHub eine Version (Release) veröffentlicht wird: Tests, PyInstaller,
+# Selbsttest der fertigen NIT-CAD.exe, Inno Setup. Danach hängen NIT-CAD-Setup-<version>.exe und die
+# Prüfsumme (.sha256) an der Version – dort findet sie auch die Update-Suche von NIT-CAD.
+# Von Hand gestartet (Actions → Installer → Run workflow) landet der Installer nur als Artefakt im Lauf.
+name: Installer
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Version prüfen (Tag passt zu app/version.py)
+        if: github.event_name == 'release'
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path app/version.py -Pattern '^VERSION\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if ("v$v" -ne $env:TAG) { throw "Der Tag $env:TAG passt nicht zu app/version.py ($v)." }
+      - name: Inno Setup installieren
+        run: choco install innosetup --no-progress -y
+      - name: Pakete installieren
+        run: python -m pip install -r requirements-build.txt
+      - name: Installer bauen
+        run: python installer/build.py
+      - name: An die Version hängen
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = (Get-ChildItem dist -Filter "NIT-CAD-Setup-*").FullName
+          gh release upload $env:TAG @files --clobber
+      - name: Als Artefakt aufheben (Lauf von Hand)
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIT-CAD-Setup
+          path: dist/NIT-CAD-Setup-*

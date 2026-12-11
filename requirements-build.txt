@@ -1,0 +1,5 @@
+# Für den Installer (python installer/build.py): Programmpakete, PyInstaller und Tests
+-r requirements-dev.txt
+pyinstaller>=6.10
+# entpackt die portable FreeCAD-Version, falls Windows-tar das nicht kann (installiert kann NIT-CAD nichts nachladen)
+py7zr>=0.22
