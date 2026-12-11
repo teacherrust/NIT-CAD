@@ -2,7 +2,8 @@
 
 Startet NIT-CAD mit eigenen, leeren Test-Einstellungen (nicht deinen echten), spielt die Beispiele durch
 und speichert Bildschirmfotos. Rechts wird statt des echten Chats eine neutrale Beispielseite gezeigt.
-Onshape wird dabei nicht angesprochen (kein Schlüssel in den Test-Einstellungen).
+Onshape wird dabei nicht angesprochen (kein Schlüssel in den Test-Einstellungen). Das Browser-Profil der
+Test-Einstellungen schreibt Qt erst beim Beenden – es wird beim nächsten Lauf entfernt.
 
     python dev/anleitung_bilder.py          (dauert gut eine Minute, das Fenster bitte nicht bedienen)
 """
@@ -327,6 +328,10 @@ def main():
     QCoreApplication.setOrganizationName(ORG)
     QCoreApplication.setApplicationName(ORG)
     app = QApplication(sys.argv)
+    data = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
+    root = data.parent if data.parent.name == ORG else data
+    if root.name == ORG:                                # Reste eines abgebrochenen Laufs
+        shutil.rmtree(root, ignore_errors=True)
     app.setStyle("Fusion")
     app.setWindowIcon(M.QIcon(str(M.ICON)))
     cfg = dict(M.load_config())
@@ -340,7 +345,6 @@ def main():
     a.start()
     app.exec()
     # Test-Einstellungen wieder entfernen
-    data = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
     M.QSettings().clear()
     if sys.platform == "win32":
         import winreg
@@ -349,10 +353,20 @@ def main():
                 winreg.DeleteKey(winreg.HKEY_CURRENT_USER, sub)
             except OSError:
                 pass
-    if ORG in str(data):
-        shutil.rmtree(data, ignore_errors=True)
-        shutil.rmtree(data.parent, ignore_errors=True) if data.parent.name == ORG else None
-    print("Protokoll:", TMP / "log.txt")
+    del win, a
+    app.processEvents()
+    log = (TMP / "log.txt").read_text(encoding="utf-8")
+    remove_test_data()
+    print("Fertig." if "FEHLER" not in log else "Es gab Fehler – siehe Ausgabe oben.")
+
+
+def remove_test_data():
+    """Ordner der Test-Einstellungen (Browser-Profil, Zwischendateien) und den Arbeitsordner löschen."""
+    data = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
+    root = data.parent if data.parent.name == ORG else data
+    if root.name == ORG:                                # nur den eigenen Test-Ordner, nie etwas anderes
+        shutil.rmtree(root, ignore_errors=True)
+    shutil.rmtree(TMP, ignore_errors=True)
 
 
 if __name__ == "__main__":
