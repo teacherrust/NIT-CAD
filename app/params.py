@@ -21,6 +21,8 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout,
                                QLabel, QLineEdit, QScrollArea, QSlider, QVBoxLayout, QWidget)
 
+import theme
+
 NUM = r"-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 VEC = rf"\[\s*{NUM}(?:\s*,\s*{NUM}){{0,3}}\s*\]"
 SCAD_RE = re.compile(
@@ -241,7 +243,7 @@ class ParamPanel(QScrollArea):
         w.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         w.setWordWrap(True)
         w.setContentsMargins(12, 12, 12, 12)
-        w.setStyleSheet("color:#64748b")
+        theme.style(w, "color:$muted2")
         self.setWidget(w)
 
     def update_from_code(self, code: str, lang: str):
@@ -281,7 +283,7 @@ class ParamPanel(QScrollArea):
                 current_group = p.group
                 if p.group:
                     h = QLabel(p.group)
-                    h.setStyleSheet("font-weight:600; color:#334155; margin-top:6px;")
+                    theme.style(h, "font-weight:600; color:$label; margin-top:6px;")
                     outer.addWidget(h)
                 form = QFormLayout()
                 form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
@@ -298,7 +300,7 @@ class ParamPanel(QScrollArea):
             rl.addWidget(editor)
             if p.desc:
                 d = QLabel(p.desc)
-                d.setStyleSheet("color:#64748b; font-size:11px;")
+                theme.style(d, "color:$muted2; font-size:11px;")
                 d.setWordWrap(True)
                 rl.addWidget(d)
             form.addRow(label, row)

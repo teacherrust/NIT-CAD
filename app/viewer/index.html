@@ -30,7 +30,24 @@
   #legend .sc { margin-top: 5px; color: #475569; }
   .axes { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: #475569; }
   .axes b.x { color: #dc2626 } .axes b.y { color: #16a34a } .axes b.z { color: #2563eb }
+  /* Dunkelmodus (data-theme="dark", gesetzt von NIT-CAD) */
+  html[data-theme="dark"], html[data-theme="dark"] body { background: #1a2232; }
+  html[data-theme="dark"] .bar button { border-color: #3b4a61; background: rgba(30,41,59,.92); color: #e2e8f0; }
+  html[data-theme="dark"] .bar button:hover { background: #273449; border-color: #64748b; }
+  html[data-theme="dark"] .bar button.on { background: #1e3a8a; border-color: #3b82f6; }
+  html[data-theme="dark"] #info { color: #e2e8f0; background: rgba(15,23,42,.85); }
+  html[data-theme="dark"] #msg { color: #94a3b8; }
+  html[data-theme="dark"] #banner.busy { background: #3b2a0a; color: #fde68a; border-color: #b45309; }
+  html[data-theme="dark"] #banner.err { background: #3f1414; color: #fecaca; border-color: #b91c1c; }
+  html[data-theme="dark"] #legend { color: #e2e8f0; background: rgba(15,23,42,.9); border-color: #334155; }
+  html[data-theme="dark"] #legend .grad { border-color: #64748b; }
+  html[data-theme="dark"] #legend .sc, html[data-theme="dark"] .axes { color: #94a3b8; }
+  html[data-theme="dark"] .axes b.x { color: #f87171 } html[data-theme="dark"] .axes b.y { color: #4ade80 }
+  html[data-theme="dark"] .axes b.z { color: #60a5fa }
 </style>
+<script>   // Farbschema schon vor dem ersten Bild setzen (kein helles Aufblitzen)
+  if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+</script>
 <script type="importmap">
   { "imports": { "three": "./vendor/three.module.js" } }
 </script>

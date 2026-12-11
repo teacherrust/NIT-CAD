@@ -13,6 +13,7 @@ from PySide6.QtCore import QUrl, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QProgressBar, QToolButton, QVBoxLayout, QWidget
 
+import theme
 from chat_panel import ChatPage
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
@@ -72,8 +73,8 @@ class BrowserPanel(QWidget):
         self.progress = QProgressBar()
         self.progress.setMaximumHeight(3)
         self.progress.setTextVisible(False)
-        self.progress.setStyleSheet("QProgressBar{border:none;background:transparent}"
-                                    "QProgressBar::chunk{background:#2563eb}")
+        theme.style(self.progress, "QProgressBar{border:none;background:transparent}"
+                                   "QProgressBar::chunk{background:$accent}")
         self.progress.hide()
 
         lay = QVBoxLayout(self)

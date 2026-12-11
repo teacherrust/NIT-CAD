@@ -39,6 +39,10 @@ DEFAULTS: dict = {
     "work_dir": "",
     # Code aus der Zwischenablage automatisch übernehmen
     "auto_clipboard": True,
+    # Farben: "auto" (wie das Betriebssystem), "light" (hell) oder "dark" (dunkel)
+    "theme": "auto",
+    # im Dunkelmodus auch KI-Chat und Webseiten abdunkeln
+    "web_dark": True,
     # Abbruch einer Berechnung nach x Sekunden
     "render_timeout_s": 120,
     # Zusätzliche Kommandozeilen-Argumente

@@ -19,7 +19,8 @@ renderer.setPixelRatio(window.devicePixelRatio);
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xeef1f5);
+let dark = document.documentElement.dataset.theme === 'dark';   // Dunkelmodus (setTheme)
+scene.background = new THREE.Color(dark ? 0x1a2232 : 0xeef1f5);
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 1e6);
 camera.up.set(0, 0, 1);
 camera.position.set(120, -160, 110);
@@ -118,9 +119,11 @@ function buildGrid() {
     g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
     return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
   };
-  gridGroup.add(mk(minor, 0x94a3b8, 0.35), mk(major, 0x64748b, 0.6));
+  if (dark) gridGroup.add(mk(minor, 0x64748b, 0.45), mk(major, 0x94a3b8, 0.5));
+  else gridGroup.add(mk(minor, 0x94a3b8, 0.35), mk(major, 0x64748b, 0.6));
   const axLen = half * 0.5;
-  const axes = [[0xdc2626, [axLen, 0, 0]], [0x16a34a, [0, axLen, 0]], [0x2563eb, [0, 0, axLen]]];
+  const axes = dark ? [[0xf87171, [axLen, 0, 0]], [0x4ade80, [0, axLen, 0]], [0x60a5fa, [0, 0, axLen]]]
+    : [[0xdc2626, [axLen, 0, 0]], [0x16a34a, [0, axLen, 0]], [0x2563eb, [0, 0, axLen]]];
   for (const [color, end] of axes) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, ...end], 3));
@@ -538,6 +541,13 @@ document.getElementById('bGrid').addEventListener('click', e => {
   if (gridGroup) gridGroup.visible = showGrid;
 });
 
+function setTheme(d) {
+  dark = !!d;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  scene.background.set(dark ? 0x1a2232 : 0xeef1f5);
+  buildGrid();
+}
+
 function resize() {
   const w = host.clientWidth, h = host.clientHeight;
   renderer.setSize(w, h, false);
@@ -557,5 +567,5 @@ renderer.setAnimationLoop(() => {
 });
 
 window.viewer = { loadModel, setView, setBanner, snapshot, clear, showModel, loadFaces, setFaceStates, setPick,
-  loadFem, setFem, _scene: scene };
+  loadFem, setFem, setTheme, _scene: scene };
 post('ready');

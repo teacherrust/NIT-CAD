@@ -8,6 +8,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [1.1.2] – 2026-12-11
 
+### Hinzugefügt
+
+- **Dunkelmodus:** Unter ⚙ Optionen → Darstellung gibt es *Automatisch* (wie das Betriebssystem), *Hell* und
+  *Dunkel*; die Umstellung wirkt sofort. Im Dunkelmodus sind Leisten, Code-Editor mit eigenen Code-Farben,
+  3D-Ansicht, FEM, Anleitung und Fenster für Lehrkräfte dunkel. KI-Chat und andere Webseiten dunkelt der
+  eingebaute Browser selbst ab (abschaltbar). Bisher sah NIT-CAD auf Rechnern mit dunklem Windows halb hell,
+  halb dunkel aus; die Voreinstellung *Automatisch* behebt das.
+
 ### Geändert
 
 - **Logo:** Statt des Funkens steht jetzt groß der Schriftzug **CAD** unter den Buchstaben; die Maßlinie ist nach

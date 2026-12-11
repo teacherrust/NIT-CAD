@@ -14,9 +14,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QUrl, Signal
-from PySide6.QtGui import QImage
+from PySide6.QtGui import QColor, QImage
 from PySide6.QtWebEngineCore import QWebEnginePage
 from PySide6.QtWebEngineWidgets import QWebEngineView
+
+import theme
 
 VIEWER_DIR = Path(__file__).resolve().parent / "viewer"
 
@@ -90,7 +92,8 @@ class Viewer(QWebEngineView):
         page.message.connect(self._on_message)
         self.setPage(page)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
-        self.load(QUrl(self.server.url("/index.html")))
+        page.setBackgroundColor(QColor(theme.c("viewer_bg")))
+        self.load(QUrl(self.server.url("/index.html" + ("?theme=dark" if theme.is_dark() else ""))))
 
     # -- Nachrichten aus JavaScript
     def _on_message(self, msg: dict):
@@ -135,6 +138,10 @@ class Viewer(QWebEngineView):
 
     def clear(self):
         self._js("viewer.clear()")
+
+    def set_theme(self, dark: bool):
+        self.page().setBackgroundColor(QColor(theme.c("viewer_bg")))
+        self._js(f"viewer.setTheme({str(bool(dark)).lower()})")
 
     # -- FEM
     def show_model(self):

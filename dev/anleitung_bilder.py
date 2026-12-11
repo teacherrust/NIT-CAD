@@ -341,10 +341,11 @@ def main():
     if root.name == ORG:                                # Reste eines abgebrochenen Laufs
         shutil.rmtree(root, ignore_errors=True)
     app.setStyle("Fusion")
+    M.theme.init(app, "light")                          # Bilder der Anleitung immer hell
     app.setWindowIcon(M.QIcon(str(M.ICON)))
     cfg = dict(M.load_config())
     cfg.update(work_dir=str(TMP / "arbeit"), chat_url=QUrl.fromLocalFile(str(fake_chat())).toString(),
-               python_auto_run=False, solidcraft_allow_files=False, auto_clipboard=False)
+               python_auto_run=False, solidcraft_allow_files=False, auto_clipboard=False, theme="light")
     win = M.MainWindow(cfg)
     win.resize(1600, 940)
     win.show()

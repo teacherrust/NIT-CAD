@@ -17,11 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from PySide6.QtCore import (QBuffer, QByteArray, QCoreApplication, QIODevice, QSettings, QSize,
                             QStandardPaths, Qt, QTimer, QUrl, Signal)
-from PySide6.QtGui import (QAction, QColor, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence,
+from PySide6.QtGui import (QAction, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence,
                            QPainter, QPixmap, QShortcut, QTextCursor, QTextDocument)
 from PySide6.QtWebEngineWidgets import QWebEngineView  # noqa: F401  (vor QApplication laden)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
-                               QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+                               QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
                                QStackedWidget, QTabBar, QTabWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
@@ -29,6 +29,7 @@ import lehrer_vorlagen
 import prompts
 import sicherheit
 import solidcraft
+import theme
 import umzug
 from version import AUTOR, JAHR, LIZENZ, VERSION
 from browser_panel import BrowserPanel
@@ -122,6 +123,22 @@ class SettingsDialog(QDialog):
         form.addRow("Arbeitsordner:", self.work)
         lay.addLayout(form)
 
+        # --- Darstellung
+        look = QGroupBox("Darstellung")
+        ll = QFormLayout(look)
+        self.theme = QComboBox()
+        system = "Windows" if IS_WIN else ("macOS" if IS_MAC else "das System")
+        for key, text in (("auto", f"Automatisch (wie {system})"), ("light", "Hell"), ("dark", "Dunkel")):
+            self.theme.addItem(text, key)
+        self.theme.setCurrentIndex(max(0, self.theme.findData(cfg.get("theme", "auto"))))
+        ll.addRow("Farben:", self.theme)
+        self.web_dark = QCheckBox("Im Dunkelmodus auch KI-Chat und Webseiten abdunkeln")
+        self.web_dark.setChecked(bool(cfg.get("web_dark", True)))
+        self.web_dark.setToolTip("Der eingebaute Browser dunkelt Webseiten ohne eigenen Dunkelmodus selbst ab. "
+                                 "Ist dabei etwas schlecht lesbar, den Haken entfernen.")
+        ll.addRow(self.web_dark)
+        lay.addWidget(look)
+
         # --- Sicherheit (für Lehrkräfte)
         sec = QGroupBox("Sicherheit (für Lehrkräfte – die Voreinstellung ist die sichere)")
         sl = QVBoxLayout(sec)
@@ -133,7 +150,7 @@ class SettingsDialog(QDialog):
             "Moment zum Hinschauen, und die Prüfung markiert auffällige Befehle rot. Die SolidCraft-Datei-Befehle "
             "braucht eine Konstruktion nie, denn Speichern und Exportieren erledigt NIT-CAD selbst.")
         warum.setWordWrap(True)
-        warum.setStyleSheet("color:#475569;")
+        theme.style(warum, "color:$muted;")
         sl.addWidget(warum)
         self.py_auto = QCheckBox("PythonSCAD und FreeCAD: Code aus Chat und Browser sofort ausführen "
                                  "(sonst erst nach Klick auf ▶ Ausführen)")
@@ -292,6 +309,7 @@ class MainWindow(QMainWindow):
         self._offer_checked = False
 
         self._build_ui()
+        theme.T.changed.connect(self._on_theme)
         self.states = {m.key: ModeState(self.editor.new_document(m.syntax)) for m in MODES}
         self.mode_key = MODES[0].key
         self.editor.use_document(self.states[self.mode_key].doc)
@@ -323,11 +341,12 @@ class MainWindow(QMainWindow):
         self.mode_bar = QTabBar()
         self.mode_bar.setExpanding(False)
         self.mode_bar.setDocumentMode(True)
-        self.mode_bar.setStyleSheet(
-            "QTabBar::tab { padding:6px 16px; font-size:13px; font-weight:600; border:1px solid #d1d5db;"
-            " border-bottom:none; background:#f1f5f9; margin-right:2px; border-top-left-radius:6px;"
+        theme.style(
+            self.mode_bar,
+            "QTabBar::tab { padding:6px 16px; font-size:13px; font-weight:600; border:1px solid $tab_border;"
+            " border-bottom:none; background:$tab_bg; margin-right:2px; border-top-left-radius:6px;"
             " border-top-right-radius:6px; }"
-            "QTabBar::tab:selected { background:#ffffff; color:#1d4ed8; }")
+            "QTabBar::tab:selected { background:$tab_sel_bg; color:$tab_sel_text; }")
         for m in MODES:
             self.mode_bar.addTab(m.title)
 
@@ -355,32 +374,33 @@ class MainWindow(QMainWindow):
 
         # gelbe Leiste: fremder Python-Code wartet auf Freigabe
         self.check_bar = QWidget()
-        self.check_bar.setStyleSheet("background:#fef3c7; border-bottom:1px solid #f59e0b;")
+        theme.style(self.check_bar, "background:$warn_bg; border-bottom:1px solid $warn_line;")
         cb = QHBoxLayout(self.check_bar)
         cb.setContentsMargins(8, 4, 8, 4)
         self.check_label = QLabel()
         self.check_label.setWordWrap(True)
-        self.check_label.setStyleSheet("color:#78350f; border:none;")
+        theme.style(self.check_label, "color:$warn_text; border:none;")
         btn_run = QPushButton("▶ Ausführen")
         btn_run.setToolTip("Code freigeben und berechnen (F5)")
-        btn_run.setStyleSheet("background:#fff; border:1px solid #d97706; padding:3px 12px; font-weight:600;")
+        theme.style(btn_run, "background:$btn_bg; color:$text; border:1px solid $warn_btn; padding:3px 12px;"
+                             " font-weight:600;")
         btn_run.clicked.connect(lambda: self.render_now("Editor"))
         cb.addWidget(self.check_label, 1)
         cb.addWidget(btn_run)
         self.check_bar.hide()
 
         self.error_bar = QWidget()
-        self.error_bar.setStyleSheet("background:#fee2e2; border-top:1px solid #f87171;")
+        theme.style(self.error_bar, "background:$err_bg; border-top:1px solid $err_line;")
         eb = QHBoxLayout(self.error_bar)
         eb.setContentsMargins(8, 4, 8, 4)
         self.error_label = QLabel()
         self.error_label.setWordWrap(True)
-        self.error_label.setStyleSheet("color:#7f1d1d; border:none;")
+        theme.style(self.error_label, "color:$err_text; border:none;")
         self.error_label.setCursor(Qt.CursorShape.PointingHandCursor)
         self.error_label.setToolTip("Klicken: zur Fehlerzeile springen")
         self.error_label.mousePressEvent = lambda e: self._goto_error()
         btn_err = QPushButton("Fehler an Chat senden")
-        btn_err.setStyleSheet("background:#fff; border:1px solid #f87171; padding:3px 10px;")
+        theme.style(btn_err, "background:$btn_bg; color:$text; border:1px solid $err_line; padding:3px 10px;")
         btn_err.clicked.connect(self.send_error)
         eb.addWidget(self.error_label, 1)
         eb.addWidget(btn_err)
@@ -418,7 +438,7 @@ class MainWindow(QMainWindow):
         self.cb_live = QCheckBox("Live")
         self.cb_live.setToolTip("Beim Tippen im Editor automatisch neu berechnen")
         for cb in (self.cb_auto, self.cb_live):
-            cb.setStyleSheet("QCheckBox { color:#334155; spacing:5px; padding:0 4px 4px 4px; }")
+            theme.style(cb, "QCheckBox { color:$label; spacing:5px; padding:0 4px 4px 4px; }")
             tl.addWidget(cb, 0, Qt.AlignmentFlag.AlignVCenter)
         ll.addWidget(toolbar)
         ll.addWidget(top)
@@ -448,11 +468,11 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
         self.onshape_label = QLabel()
-        self.onshape_label.setStyleSheet("color:#64748b; padding-right:8px;")
+        theme.style(self.onshape_label, "color:$muted2; padding-right:8px;")
         self.onshape_label.setToolTip("Onshape-API-Aufrufe von NIT-CAD (Education: 2.500 pro Jahr)")
         self.statusBar().addPermanentWidget(self.onshape_label)
         self.tool_label = QLabel("Suche CAD-Programme …")
-        self.tool_label.setStyleSheet("color:#64748b; padding-right:8px;")
+        theme.style(self.tool_label, "color:$muted2; padding-right:8px;")
         self.statusBar().addPermanentWidget(self.tool_label)
 
     SIDES = [("chat", "💬", "KI-Chat", "Der KI-Chat (AIS.chat) – Code mit ▶ In CAD übernehmen holen"),
@@ -577,20 +597,21 @@ class MainWindow(QMainWindow):
         tb = QToolBar()
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-        tb.setStyleSheet(
-            "QToolBar { background:#f8fafc; border:none; border-bottom:1px solid #e2e8f0;"
+        theme.style(
+            tb,
+            "QToolBar { background:$bar_bg; border:none; border-bottom:1px solid $line;"
             " padding:3px 6px; spacing:3px; }"
-            "QToolBar::separator { width:1px; background:#e2e8f0; margin:5px 6px; }"
+            "QToolBar::separator { width:1px; background:$line; margin:5px 6px; }"
             "QToolBar QToolButton { padding:4px 10px; border:1px solid transparent; border-radius:6px;"
-            " color:#1e293b; }"
-            "QToolBar QToolButton:hover { background:#e2e8f0; }"
-            "QToolBar QToolButton:pressed, QToolBar QToolButton:open { background:#cbd5e1; }"
-            "QToolBar QToolButton:disabled { color:#94a3b8; }"
+            " color:$text; }"
+            "QToolBar QToolButton:hover { background:$hover; }"
+            "QToolBar QToolButton:pressed, QToolBar QToolButton:open { background:$pressed; }"
+            "QToolBar QToolButton:disabled { color:$dim; }"
             "QToolBar QToolButton::menu-indicator { image:none; width:0px; }"
-            "QToolBar QToolButton#berechnen { background:#2563eb; color:#ffffff; font-weight:600; }"
-            "QToolBar QToolButton#berechnen:hover { background:#1d4ed8; }"
-            "QToolBar QToolButton#berechnen:pressed { background:#1e40af; }"
-            "QToolBar QCheckBox { color:#334155; spacing:5px; padding:0 6px; }")
+            "QToolBar QToolButton#berechnen { background:$accent; color:#ffffff; font-weight:600; }"
+            "QToolBar QToolButton#berechnen:hover { background:$accent_hover; }"
+            "QToolBar QToolButton#berechnen:pressed { background:$accent_pressed; }"
+            "QToolBar QCheckBox { color:$label; spacing:5px; padding:0 6px; }")
 
         def menu_button(text: str, tip: str = "") -> tuple[QToolButton, QMenu]:
             btn = QToolButton()
@@ -807,7 +828,7 @@ class MainWindow(QMainWindow):
     def _update_mode_tabs(self):
         for i, m in enumerate(MODES):
             ok = self.mode_available(m.key)
-            self.mode_bar.setTabTextColor(i, QColor("#0f172a") if ok else QColor("#94a3b8"))
+            self.mode_bar.setTabTextColor(i, theme.qc("tab_ok") if ok else theme.qc("tab_off"))
             tip = {"scad": "OpenSCAD-Code (.scad) – rechnet mit OpenSCAD oder PythonSCAD",
                    "python": "PythonSCAD: OpenSCAD mit Python-Syntax",
                    "freecad": "FreeCAD-Python-Skript (Part) – liefert auch STEP und FCStd",
@@ -968,12 +989,12 @@ class MainWindow(QMainWindow):
                 "<b>⚠ Vorsicht: Dieser Code enthält Befehle, die eine Konstruktion nicht braucht.</b> "
                 "Nur ausführen, wenn klar ist, was sie tun – sonst die KI um Code ohne diese Befehle bitten.<br>"
                 + items + more)
-            self.check_bar.setStyleSheet("background:#fee2e2; border-bottom:1px solid #f87171;")
+            theme.style(self.check_bar, "background:$err_bg; border-bottom:1px solid $err_line;")
         else:
             self.check_label.setText(
                 "<b>Neuer Python-Code – noch nicht ausgeführt.</b> Python-Code kann auf deine Dateien zugreifen, "
                 "deshalb führt NIT-CAD ihn erst aus, wenn du ihn kurz durchgesehen hast: <b>▶ Ausführen</b> (F5).")
-            self.check_bar.setStyleSheet("background:#fef3c7; border-bottom:1px solid #f59e0b;")
+            theme.style(self.check_bar, "background:$warn_bg; border-bottom:1px solid $warn_line;")
         self.check_bar.show()
 
     def paste_from_clipboard(self):
@@ -1488,6 +1509,9 @@ class MainWindow(QMainWindow):
         self.cfg["auto_clipboard"] = self.cb_auto.isChecked()
         self.cfg["python_auto_run"] = dlg.py_auto.isChecked()
         self.cfg["solidcraft_allow_files"] = dlg.sc_files.isChecked()
+        self.cfg["theme"] = dlg.theme.currentData()
+        self.cfg["web_dark"] = dlg.web_dark.isChecked()
+        theme.T.set_mode(self.cfg["theme"], self.cfg["web_dark"])
         self.renderer.solidcraft_allow_files = self.cfg["solidcraft_allow_files"]
         if "_config_error" in self.cfg:
             QMessageBox.warning(self, APP, "config.json ist fehlerhaft und wird nicht überschrieben.")
@@ -1499,6 +1523,13 @@ class MainWindow(QMainWindow):
         self.tool_label.setText("Suche CAD-Programme …")
         self._update_mode_tabs()
         self._detect_tools()
+
+    def _on_theme(self, dark: bool):
+        """Hell/Dunkel umgeschaltet: alles nachfärben, was nicht über theme.style läuft."""
+        self._update_mode_tabs()
+        self.editor.apply_theme()
+        self.viewer.set_theme(dark)
+        self.fem.apply_theme()
 
     def _save_session(self):
         data = {"mode": self.mode_key,
@@ -1587,6 +1618,7 @@ def main():
             pass
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
+    theme.init(app, cfg.get("theme", "auto"), bool(cfg.get("web_dark", True)))
     if ICON.exists():
         app.setWindowIcon(QIcon(str(ICON)))
     moved = umzug.migrate(APP, cfg)

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBo
                                QMessageBox, QPushButton, QRadioButton, QScrollArea, QSlider, QStackedWidget,
                                QVBoxLayout, QWidget)
 
+import theme
 from config import IS_WIN
 from fem import FEM_MODES, NETZE, RICHTUNGEN, WERKSTOFFE, FemRunner
 
@@ -99,7 +100,7 @@ class FemPanel(QWidget):
         g.addWidget(b_clear, r, 3)
         r += 1
         self.sel_label = QLabel()
-        self.sel_label.setStyleSheet("color:#475569")
+        theme.style(self.sel_label, "color:$muted")
         g.addWidget(self.sel_label, r, 1, 1, 3)
         r += 1
 
@@ -124,7 +125,7 @@ class FemPanel(QWidget):
             self.mat.addItem(w.name)
         self.mat.currentIndexChanged.connect(self._update_mat_label)
         self.mat_label = QLabel()
-        self.mat_label.setStyleSheet("color:#475569")
+        theme.style(self.mat_label, "color:$muted")
         self.mat_label.setWordWrap(True)
         g.addWidget(self.mat, r, 1)
         g.addWidget(self.mat_label, r, 2, 1, 2)
@@ -150,7 +151,7 @@ class FemPanel(QWidget):
         self.result.setWordWrap(True)
         self.result.setTextFormat(Qt.TextFormat.RichText)
         self.result.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.result.setStyleSheet("background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:6px;")
+        theme.style(self.result, "background:$panel_bg; border:1px solid $panel_border; border-radius:6px; padding:6px;")
         g.addWidget(self.result, r, 0, 1, 4)
         r += 1
 
@@ -270,8 +271,8 @@ class FemPanel(QWidget):
         model = self._model()
         fresh = bool(model and st.step == str(model.step_path))
         nf, nl = len(st.fixed), len(st.load)
-        txt = f"<span style='color:#1d4ed8'>■</span> Einspannung: {nf} Fläche{'n' if nf != 1 else ''} &nbsp; " \
-              f"<span style='color:#dc2626'>■</span> Kraft: {nl} Fläche{'n' if nl != 1 else ''}"
+        txt = f"<span style='color:{theme.c('blue')}'>■</span> Einspannung: {nf} Fläche{'n' if nf != 1 else ''}" \
+              f" &nbsp; <span style='color:{theme.c('red2')}'>■</span> Kraft: {nl} Fläche{'n' if nl != 1 else ''}"
         if (nf or nl) and model and not fresh:
             txt += " &nbsp;<i>(Modell geändert – wird beim Rechnen neu zugeordnet)</i>"
         self.sel_label.setText(txt)
@@ -289,6 +290,16 @@ class FemPanel(QWidget):
             else:
                 self.result.setText("Einspannung (blau) und Kraftfläche (rot) im 3D-Bild anklicken, Kraft und "
                                     "Werkstoff einstellen, dann „▶ FEM berechnen“.")
+
+    def apply_theme(self):
+        """Hell/Dunkel umgeschaltet: die farbigen Texte neu schreiben."""
+        st = self.st
+        if st is None:
+            return
+        self._refresh()
+        model = self._model()
+        if st.result and model and st.result_step == str(model.step_path):
+            self.result.setText(self._summary_html(st.result))
 
     def _update_mat_label(self):
         w = WERKSTOFFE[self.mat.currentIndex()]
@@ -457,7 +468,7 @@ class FemPanel(QWidget):
             return
         self.win.viewer.set_banner("", "")
         if not ok:
-            self.result.setText(f"<span style='color:#b91c1c'><b>FEM fehlgeschlagen:</b> {msg}</span>")
+            self.result.setText(f"<span style='color:{theme.c('red')}'><b>FEM fehlgeschlagen:</b> {msg}</span>")
             return
         fcstd = self.runner.work / f"fem_{self.key}.FCStd"
         data["fcstd"] = str(fcstd) if fcstd.exists() else ""
@@ -513,10 +524,10 @@ class FemPanel(QWidget):
         S = w.R / smax if smax > 0 else float("inf")
         need = 2.0 if "3D-Druck" in w.name or "Holz" in w.name else 1.5
         if S >= need:
-            return S, "#15803d", f"✔ ausreichend (empfohlen S ≥ {de(need, 1)})"
+            return S, theme.c("green"), f"✔ ausreichend (empfohlen S ≥ {de(need, 1)})"
         if S >= 1:
-            return S, "#c2410c", f"⚠ knapp – empfohlen S ≥ {de(need, 1)}"
-        return S, "#b91c1c", "✖ das Teil versagt (bleibende Verformung oder Bruch)"
+            return S, theme.c("orange"), f"⚠ knapp – empfohlen S ≥ {de(need, 1)}"
+        return S, theme.c("red"), "✖ das Teil versagt (bleibende Verformung oder Bruch)"
 
     def _summary_html(self, data) -> str:
         s = data["summary"]
@@ -537,7 +548,7 @@ class FemPanel(QWidget):
                 f"<b>Sicherheit</b> S = {w.R_name} / σ<sub>v,max</sub> = {de(w.R, 0)} / {de(s['vm_max'])} = "
                 f"<b style='color:{col}'>{de(S, 1) if S < 1000 else '> 1000'}</b> "
                 f"<span style='color:{col}'>{verdict}</span><br>"
-                f"<span style='color:#64748b'>Werkstoff {w.name} · Kraft {de(self.force.value(), 1)} N · "
+                f"<span style='color:{theme.c('muted2')}'>Werkstoff {w.name} · Kraft {de(self.force.value(), 1)} N · "
                 f"Masse {de(s.get('mass_g', 0), 1)} g · Netz {nodes} Knoten, {elems} Elemente "
                 f"(Größe {de(s['element_size'], 1)} mm) · {de(data.get('seconds_total', s['seconds']), 1)} s</span>"
                 + peak)

@@ -18,6 +18,8 @@ from PySide6.QtWebEngineCore import QWebEnginePage
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QToolButton, QVBoxLayout, QWidget
 
+import theme
+
 GUIDE_DIR = Path(__file__).resolve().parent / "anleitung"
 
 # Seite, Knopftext
@@ -68,6 +70,8 @@ class GuidePanel(QWidget):
         page.action.connect(self._on_action)
         page.external.connect(self.external)
         self.view.setPage(page)
+        theme.apply_to_page(page)
+        theme.T.changed.connect(self._on_theme)
 
         bar = QHBoxLayout()
         bar.setContentsMargins(4, 4, 4, 2)
@@ -78,8 +82,8 @@ class GuidePanel(QWidget):
             b.setText(text)
             b.setCheckable(True)
             b.setAutoRaise(True)
-            b.setStyleSheet("QToolButton{padding:3px 8px;} QToolButton:checked{background:#dbeafe;"
-                            "border:1px solid #93c5fd;border-radius:4px;}")
+            theme.style(b, "QToolButton{padding:3px 8px;} QToolButton:checked{background:$chip_bg;"
+                           "border:1px solid $chip_border;border-radius:4px;}")
             b.clicked.connect(lambda _=False, k=key: self.show_page(k))
             bar.addWidget(b)
             self.buttons[key] = b
@@ -95,6 +99,9 @@ class GuidePanel(QWidget):
         lay.addLayout(bar)
         lay.addWidget(self.view, 1)
         self.current = ""
+
+    def _on_theme(self, _dark: bool):
+        theme.apply_to_page(self.view.page())
 
     def show_page(self, key: str, anchor: str = ""):
         f = GUIDE_DIR / f"{key}.html"

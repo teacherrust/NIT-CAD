@@ -88,6 +88,7 @@ Unter **⚙ Optionen** (links unten):
 - **KI-Chat-Adresse**: vorgegeben ist `https://app.ais-chat.schule`. Die Anmeldung im Chat bleibt gespeichert.
 - **Programmpfade**: Leer lassen heißt, NIT-CAD sucht selbst.
 - **Arbeitsordner**: Leer bedeutet `Dokumente\NIT-CAD`.
+- **Darstellung**: *Automatisch* folgt dem Hell- oder Dunkelmodus von Windows (bzw. macOS und Linux), *Hell* und *Dunkel* legen die Farben fest. Im Dunkelmodus dunkelt NIT-CAD auch den KI-Chat und andere Webseiten ab. Ist dabei etwas schlecht lesbar, das Häkchen dafür entfernen.
 - **Sicherheit**: siehe [Sicherheit](sicherheit.md).
 - **Onshape**: siehe unten.
 

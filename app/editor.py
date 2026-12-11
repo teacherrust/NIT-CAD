@@ -7,6 +7,9 @@ from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import (QColor, QFont, QFontDatabase, QPainter, QSyntaxHighlighter,
                            QTextCharFormat, QTextCursor, QTextDocument, QTextFormat)
 from PySide6.QtWidgets import QPlainTextDocumentLayout, QPlainTextEdit, QTextEdit, QWidget
+from shiboken6 import isValid
+
+import theme
 
 
 def _fmt(color: str, bold: bool = False, italic: bool = False) -> QTextCharFormat:
@@ -48,12 +51,17 @@ class Highlighter(QSyntaxHighlighter):
     def __init__(self, doc):
         super().__init__(doc)
         self.lang = "scad"
-        self.f_kw = _fmt("#7c3aed", bold=True)
-        self.f_bi = _fmt("#1d4ed8")
-        self.f_num = _fmt("#b45309")
-        self.f_str = _fmt("#15803d")
-        self.f_com = _fmt("#6b7280", italic=True)
-        self.f_var = _fmt("#be185d")
+        self.set_colors()
+
+    def set_colors(self):
+        """Farben aus dem aktuellen Farbschema (hell/dunkel)."""
+        c = theme.c
+        self.f_kw = _fmt(c("code_kw"), bold=True)
+        self.f_bi = _fmt(c("code_bi"))
+        self.f_num = _fmt(c("code_num"))
+        self.f_str = _fmt(c("code_str"))
+        self.f_com = _fmt(c("code_com"), italic=True)
+        self.f_var = _fmt(c("code_var"))
 
     def set_lang(self, lang: str):
         if lang != self.lang:
@@ -190,6 +198,17 @@ class CodeEditor(QPlainTextEdit):
         self._update_selections()
         self._area.update()
 
+    def apply_theme(self):
+        """Hell/Dunkel umgeschaltet: Syntaxfarben und Markierungen neu setzen."""
+        for key, hl in list(self._highlighters.items()):
+            if not isValid(hl):              # das Startdokument hat Qt beim Wechsel des Dokuments gelöscht
+                del self._highlighters[key]
+                continue
+            hl.set_colors()
+            hl.rehighlight()
+        self._update_selections()
+        self._area.update()
+
     # -- Zeilennummern
     def line_area_width(self) -> int:
         digits = max(3, len(str(self.blockCount())))
@@ -211,7 +230,7 @@ class CodeEditor(QPlainTextEdit):
 
     def paint_line_area(self, event):
         p = QPainter(self._area)
-        p.fillRect(event.rect(), QColor("#f3f4f6"))
+        p.fillRect(event.rect(), theme.qc("gutter_bg"))
         block = self.firstVisibleBlock()
         num = block.blockNumber()
         top = round(self.blockBoundingGeometry(block).translated(self.contentOffset()).top())
@@ -221,13 +240,13 @@ class CodeEditor(QPlainTextEdit):
             if block.isVisible() and bottom >= event.rect().top():
                 line = num + 1
                 if line in self.error_lines:
-                    p.fillRect(0, top, self._area.width(), h, QColor("#fecaca"))
-                    p.setPen(QColor("#b91c1c"))
+                    p.fillRect(0, top, self._area.width(), h, theme.qc("gutter_err_bg"))
+                    p.setPen(theme.qc("gutter_err_text"))
                 elif line in self.warning_lines:
-                    p.fillRect(0, top, self._area.width(), h, QColor("#fef08a"))
-                    p.setPen(QColor("#854d0e"))
+                    p.fillRect(0, top, self._area.width(), h, theme.qc("gutter_warn_bg"))
+                    p.setPen(theme.qc("gutter_warn_text"))
                 else:
-                    p.setPen(QColor("#9ca3af"))
+                    p.setPen(theme.qc("gutter_text"))
                 p.drawText(0, top, self._area.width() - 6, h, Qt.AlignmentFlag.AlignRight, str(line))
             block = block.next()
             top = bottom
@@ -244,12 +263,12 @@ class CodeEditor(QPlainTextEdit):
     def _update_selections(self):
         sels = []
         cur = QTextEdit.ExtraSelection()
-        cur.format.setBackground(QColor("#f1f5f9"))
+        cur.format.setBackground(theme.qc("cur_line"))
         cur.format.setProperty(QTextFormat.Property.FullWidthSelection, True)
         cur.cursor = self.textCursor()
         cur.cursor.clearSelection()
         sels.append(cur)
-        for lines, color in ((self.warning_lines, "#fef9c3"), (self.error_lines, "#fee2e2")):
+        for lines, color in ((self.warning_lines, theme.c("line_warn")), (self.error_lines, theme.c("line_err"))):
             for ln in lines:
                 block = self.document().findBlockByNumber(ln - 1)
                 if not block.isValid():

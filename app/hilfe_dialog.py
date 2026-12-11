@@ -8,6 +8,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel,
                                QProgressBar, QPushButton, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
+import theme
 from config import ROOT, TOOL_KINDS, TOOL_NAMES, ToolInfo, portable_dirs
 from version import AUTOR, JAHR, LIZENZ, REPO, VERSION
 from portable import PAGES, approx_size_mb, asset_pattern
@@ -134,7 +135,7 @@ class HilfeDialog(QDialog):
         note = QLabel(HINWEIS_PORTABEL + "<br><br>OpenSCAD und PythonSCAD stehen unter der GPL, FreeCAD unter "
                       "der LGPL, SolidCraft unter MIT/Apache-2.0; sie werden unverändert von den Projektseiten geladen.")
         note.setWordWrap(True)
-        note.setStyleSheet("color:#475569")
+        theme.style(note, "color:$muted")
         v.addWidget(note)
         row = QHBoxLayout()
         b_tools = QPushButton("Ordner „tools“ öffnen")
@@ -157,7 +158,7 @@ class HilfeDialog(QDialog):
             if t.ok:
                 where = {"installiert": "installiert", "portabel": "portable Version",
                          "eingestellt": "Pfad aus den Einstellungen"}.get(t.source, t.source)
-                row["status"].setText(f"✔ {t.label} – {where}<br><span style='color:#64748b'>{t.path}</span>")
+                row["status"].setText(f"✔ {t.label} – {where}<br><span style='color:{theme.c("muted2")}'>{t.path}</span>")
             elif not self.win._tools_ready:
                 row["status"].setText("… wird gesucht")
             else:

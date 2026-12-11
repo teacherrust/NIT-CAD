@@ -18,6 +18,8 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMessageBox, QToolButton,
                                QVBoxLayout, QWidget)
 
+import theme
+
 BUTTON_JS = r"""
 (() => {
   if (window.__nitcad) return;
@@ -91,7 +93,7 @@ FOCUS_INPUT_JS = r"""
 })();
 """
 
-NO_URL_HTML = """<!DOCTYPE html><html><body style="font-family:Segoe UI,sans-serif;color:#334155;
+NO_URL_HTML = """<!DOCTYPE html><html><body style="font-family:Segoe UI,sans-serif;color:$label;background:$web_bg;
 padding:40px;line-height:1.6"><h2>KI-Chat</h2>
 <p>Es ist noch keine Adresse für den KI-Chat eingetragen.</p>
 <p>Links unten auf <b>⚙ Einstellungen</b> klicken und die Adresse (URL) des Chats eintragen,
@@ -111,6 +113,11 @@ class ChatPage(QWebEnginePage):
         s.setAttribute(QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True)
         if hasattr(self, "permissionRequested"):
             self.permissionRequested.connect(self._on_permission)
+        theme.apply_to_page(self, force_dark_web=True)       # Dunkelmodus: Chromium dunkelt die Seite ab
+        theme.T.changed.connect(self._on_theme)
+
+    def _on_theme(self, _dark: bool):
+        theme.apply_to_page(self, force_dark_web=True)
 
     def javaScriptConsoleMessage(self, level, text, line, source):
         if text.startswith(self._token):
@@ -210,7 +217,7 @@ class ChatPanel(QWidget):
         tb("⟳", "Neu laden", self.view.reload)
         tb("⌂", "Startseite des Chats", self.go_home)
         self.title = QLabel("KI-Chat")
-        self.title.setStyleSheet("color:#475569; padding-left:6px;")
+        theme.style(self.title, "color:$muted; padding-left:6px;")
         bar.addWidget(self.title, 1)
         self.view.titleChanged.connect(lambda t: self.title.setText(t[:80]))
 
@@ -229,7 +236,8 @@ class ChatPanel(QWidget):
             url = self.home_url if "://" in self.home_url else "https://" + self.home_url
             self.view.load(QUrl(url))
         else:
-            self.view.setHtml(NO_URL_HTML)
+            self.view.setHtml(NO_URL_HTML.replace("$web_bg", theme.WEB_BG_DARK if theme.is_dark() else "#ffffff")
+                              .replace("$label", theme.c("label")))
 
     def paste_into_input(self, callback=None):
         """Setzt den Cursor ins Chat-Eingabefeld und fügt die Zwischenablage ein."""

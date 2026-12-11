@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QLabel, QPlain
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
 import lehrer_vorlagen as L
+import theme
 
 
 class VorlageDialog(QDialog):
@@ -27,8 +28,8 @@ class VorlageDialog(QDialog):
         outer.addWidget(title)
         info = QLabel(L.ANLEITUNG)
         info.setWordWrap(True)
-        info.setStyleSheet("background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; "
-                           "padding:8px; color:#1e3a8a;")
+        theme.style(info, "background:$info_bg; border:1px solid $info_border; border-radius:6px; "
+                          "padding:8px; color:$info_text;")
         outer.addWidget(info)
         if vorlage.get("link"):
             outer.addWidget(self._link_box(vorlage["link"]))
@@ -62,11 +63,11 @@ class VorlageDialog(QDialog):
         """Fertiger Dialogpartner in AIS.chat: öffnen oder Link kopieren."""
         box = QWidget()
         box.setObjectName("linkbox")
-        box.setStyleSheet("#linkbox { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; }")
+        theme.style(box, "#linkbox { background:$ok_bg; border:1px solid $ok_border; border-radius:6px; }")
         v = QVBoxLayout(box)
         v.setContentsMargins(8, 6, 8, 6)
         head = QHBoxLayout()
-        lab = QLabel(f"<b>Fertiger Dialogpartner in AIS.chat:</b><br><span style='color:#166534'>{url}</span>")
+        lab = QLabel(f"<b>Fertiger Dialogpartner in AIS.chat:</b><br><span style='color:{theme.c("ok_text")}'>{url}</span>")
         lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         lab.setWordWrap(True)
         head.addWidget(lab, 1)
@@ -81,7 +82,7 @@ class VorlageDialog(QDialog):
         v.addLayout(head)
         hint = QLabel(L.LINK_HINWEIS)
         hint.setWordWrap(True)
-        hint.setStyleSheet("color:#166534; font-size:11px;")
+        theme.style(hint, "color:$ok_text; font-size:11px;")
         v.addWidget(hint)
         return box
 
@@ -95,7 +96,7 @@ class VorlageDialog(QDialog):
         limit = L.GRENZEN.get(label)
         count = QLabel(f"{len(text)} / {limit} Zeichen" if limit else f"{len(text)} Zeichen")
         over = bool(limit) and len(text) > limit
-        count.setStyleSheet(f"color:{'#b91c1c' if over else '#94a3b8'}; font-size:11px;")
+        theme.style(count, f"color:{'$red' if over else '$dim'}; font-size:11px;")
         btn = QPushButton("Kopieren")
         btn.setFixedWidth(110)
         btn.clicked.connect(lambda: self._copy(text, btn))
@@ -107,7 +108,7 @@ class VorlageDialog(QDialog):
         box.setReadOnly(True)
         lines = sum(max(1, -(-len(line) // 105)) for line in text.split("\n"))   # umbrochene Zeilen
         box.setFixedHeight(min(340, 16 + 19 * lines))
-        box.setStyleSheet("background:#f8fafc;")
+        theme.style(box, "background:$panel_bg;")
         v.addWidget(box)
         return w
 

@@ -43,6 +43,7 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
 - **Sicherheit:** Python-Code aus dem Chat läuft erst nach Freigabe. Verdächtige Befehle werden markiert.
 - **Vorlagen für Lehrkräfte:** fertige AIS.chat-Dialogpartner, einer je Werkzeug.
 - **Portable CAD-Programme:** Fehlende Programme lädt NIT-CAD auf Wunsch herunter, ohne Installation.
+- **Hell oder dunkel:** NIT-CAD folgt dem Farbschema des Betriebssystems oder bleibt fest hell bzw. dunkel.
 
 ## Schnellstart
 
@@ -150,6 +151,7 @@ app/
   fem.py, fem_panel.py FEM: Werkstoffe, Bedienung, Auswertung
   fem_runner.py        läuft in freecadcmd: Flächen, Gmsh-Netz, CalculiX, Ergebnis als JSON
   sicherheit.py        Prüfung von Python-Code auf auffällige Befehle
+  theme.py             Hell- und Dunkelmodus: Farbtabellen, Palette, Umschalten zur Laufzeit
   chat_panel.py        KI-Chat („In CAD übernehmen“); browser_panel.py, guide_panel.py
   portable.py          portable CAD-Programme laden und prüfen
   viewer/              3D-Ansicht (three.js): Modell, Flächenwahl, FEM-Farben
