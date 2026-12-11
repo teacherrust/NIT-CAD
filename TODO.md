@@ -51,12 +51,18 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 - [ ] **Technische Zeichnung:** Ansichten von vorne, oben und links mit Maßen als PDF (Dreitafelprojektion, passt
   zum technischen Zeichnen im Bildungsplan). FreeCAD kann das ohne Oberfläche mit TechDraw; für STL-Reiter wäre
   eine einfache Projektion in three.js denkbar. *(mittel)*
-- [ ] **Laserschneider-Export (DXF/SVG):** flache Teile als Umriss. OpenSCAD/PythonSCAD: `projection()` und
-  Export als DXF/SVG; FreeCAD: Schnitt bzw. Projektion und `importDXF`. Neuer Menüpunkt unter 📁 Datei.
-  *(mittel)*
-- [ ] **Hilfe für den 3D-Druck:** Modell mit einem Klick im Slicer öffnen (PrusaSlicer, Cura, Bambu Studio …,
-  Suche wie in `app/config.py`), dazu Gewicht und Filamentverbrauch aus dem Volumen. Warnen, wenn das Teil nicht
-  aufs Druckbett passt (Druckbettgröße als Einstellung). *(klein bis mittel)*
+- [x] **Laserschneider-Export (DXF/SVG):** erledigt (`app/laser.py`, Schnitt an einer Stelle). Offen:
+  - [ ] **Umriss als Draufsicht (Schatten)** statt Schnitt, für Teile mit Schrägen: Vereinigung aller
+    projizierten Dreiecke. *(mittel)*
+  - [ ] **Gravur:** Vertiefungen und Schrift als zweite Farbe (blau = gravieren) aus einem zweiten Schnitt knapp
+    unter der Oberseite. *(mittel)*
+  - [ ] **Mit echten Laserprogrammen prüfen** (LightBurn, Trotec Ruby, xTool Creative Space, RDWorks): Größe,
+    Farben, Reihenfolge innen vor außen. *(klein)*
+- [x] **Modell mit einem Klick im Slicer öffnen:** erledigt (`app/slicer.py`, Knopf 🖨 in der 3D-Ansicht). Offen:
+  - [ ] **Slicer unter macOS und Linux ausprobieren** (Namen der `.app`-Pakete, Flatpak-Kennungen, AppImages).
+    Unter Windows geprüft mit Cura, Creality Print und FlashPrint. *(klein)*
+  - [ ] **Hilfe für den 3D-Druck:** Gewicht und Filamentverbrauch aus dem Volumen (Dichte je Material, Füllung),
+    Warnung, wenn das Teil nicht aufs Druckbett passt (Druckbettgröße als Einstellung). *(klein bis mittel)*
 - [ ] **In ein anderes Werkzeug übersetzen:** Ein Menüpunkt unter 💬 An Chat bittet die KI, den Code z. B. von
   OpenSCAD nach FreeCAD zu übertragen. Gut zum Vergleichen der CAD-Sprachen. Ansatz: neuer Textbaustein in
   `app/prompts.py` wie `explain_report`. *(klein)*

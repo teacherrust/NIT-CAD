@@ -61,8 +61,16 @@ def config_paths() -> tuple[Path | None, Path]:
 TOOL_NAMES = {"openscad": "OpenSCAD", "pythonscad": "PythonSCAD", "freecad": "FreeCAD", "solidcraft": "SolidCraft"}
 TOOL_KINDS = ("freecad", "solidcraft", "pythonscad", "openscad")
 
+# Fertige KI-Chat-Adressen für ⚙ Optionen: (Knopf, Adresse, Erklärung). Ein Klick trägt die Adresse ein.
+CHAT_PRESETS = (
+    ("AIS.chat", "https://app.ais-chat.schule",
+     "AIS.chat – Anmeldung mit dem Schul-Login (z. B. VIDIS)"),
+    ("fobizz", "https://app.fobizz.com/go",
+     "Schüler-Login von fobizz – die Lernenden geben den Code aus dem KI-Klassenraum der Lehrkraft ein"),
+)
+
 DEFAULTS: dict = {
-    # Adresse des KI-Chats, der rechts angezeigt wird
+    # Adresse des KI-Chats, der rechts angezeigt wird (fertige Adressen: CHAT_PRESETS)
     "chat_url": "https://app.ais-chat.schule",
     # Leer lassen = automatisch suchen
     "openscad_path": "",
@@ -86,6 +94,11 @@ DEFAULTS: dict = {
     "software_webgl": False,
     # Updates: "fragen" (neue Version melden), "automatisch" (laden und beim Schließen einspielen), "aus"
     "updates": "fragen",
+    # 3D-Druck: Slicer für den Knopf „🖨“. Leer = der erste gefundene. Möglich sind z. B. "prusaslicer", "cura",
+    # "bambustudio", "orcaslicer", "crealityprint", "flashprint" (alle in app/slicer.py), "system" (Standardprogramm
+    # für STL-Dateien) oder "eigenes" (das Programm aus slicer_path)
+    "slicer": "",
+    "slicer_path": "",
 }
 
 

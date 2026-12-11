@@ -99,7 +99,10 @@ schneller als die letzte fertige Version von 2021.
 
 Unter **⚙ Optionen** (links unten):
 
-- **KI-Chat-Adresse**: vorgegeben ist `https://app.ais-chat.schule`. Die Anmeldung im Chat bleibt gespeichert.
+- **KI-Chat-Adresse**: vorgegeben ist `https://app.ais-chat.schule`. Die Knöpfe daneben tragen mit einem Klick
+  eine fertige Adresse ein: **AIS.chat** oder **fobizz**, der Schüler-Login von fobizz
+  (`https://app.fobizz.com/go`). Dort geben die Lernenden den Code aus dem KI-Klassenraum der Lehrkraft ein.
+  Jede andere Adresse geht auch. Die Anmeldung im Chat bleibt gespeichert.
 - **Programmpfade**: Leer lassen heißt, NIT-CAD sucht selbst.
 - **Arbeitsordner**: Leer bedeutet `Dokumente\NIT-CAD`.
 - **Darstellung**: *Automatisch* folgt dem Hell- oder Dunkelmodus von Windows (bzw. macOS und Linux), *Hell* und *Dunkel* legen die Farben fest. Im Dunkelmodus dunkelt NIT-CAD auch den KI-Chat und andere Webseiten ab. Ist dabei etwas schlecht lesbar, das Häkchen dafür entfernen.
@@ -152,7 +155,8 @@ Benutzer des Rechners fest. Was jemand selbst unter ⚙ Optionen ändert, geht v
 {
   "chat_url": "https://app.ais-chat.schule",
   "updates": "aus",
-  "freecad_path": "C:\\Program Files\\FreeCAD 1.1\\bin\\freecadcmd.exe"
+  "freecad_path": "C:\\Program Files\\FreeCAD 1.1\\bin\\freecadcmd.exe",
+  "slicer": "flashprint"
 }
 ```
 
@@ -160,6 +164,15 @@ Mögliche Einträge (wie unter [Optionen](#optionen)): `chat_url`, `openscad_pat
 `pythonscad_path`, `freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`),
 `updates` (`fragen`, `automatisch`, `aus`), `python_auto_run`, `solidcraft_allow_files`, `software_webgl`.
 Updates verteilt die Schul-IT dann selbst mit dem jeweils neuen Installer.
+
+**Slicer für den 3D-Drucker der Schule:** `slicer` legt fest, welcher Slicer am Knopf 🖨 voreingestellt ist. Leer
+heißt: der erste gefundene. Möglich sind `prusaslicer`, `cura`, `bambustudio`, `orcaslicer`, `crealityprint`,
+`flashprint`, `orcaflashforge`, `crealityslicer`, `anycubic`, `elegooslicer`, `qidistudio`, `snapmakerorca`,
+`luban`, `superslicer`, `ideamaker`, `simplify3d`, `mattercontrol`, `chitubox`, `lychee`, außerdem `system` (das
+Standardprogramm für STL-Dateien) und `eigenes` (das Programm aus `slicer_path`, z. B.
+`"slicer_path": "D:\\Programme\\MeinSlicer\\slicer.exe"`). NIT-CAD sucht die Slicer in der Liste der installierten
+Programme und an den üblichen Orten (`C:\Program Files`, `%LOCALAPPDATA%\Programs`; macOS: `/Applications`;
+Linux: Befehle, Flatpak und AppImages).
 
 **Portable CAD-Programme** für alle: einen Ordner `tools` neben `NIT-CAD.exe` anlegen und dort hineinkopieren,
 was ❓ Hilfe → CAD-Programme auf einem Rechner geladen hat (aus `%LOCALAPPDATA%\NIT-CAD\NIT-CAD\tools`).
@@ -202,6 +215,8 @@ Unter macOS gilt ⌘ statt Strg.
 - `Dokumente\NIT-CAD\FEM`: FEM-Analysen, die mit „FEM in FreeCAD öffnen“ geöffnet wurden
 - `Dokumente\NIT-CAD\downloads`: Downloads aus dem Chat. Code-Dateien werden automatisch geöffnet.
 - `Dokumente\NIT-CAD\Abgaben`: Abgabe-Pakete
+- `Dokumente\NIT-CAD\3D-Druck`: Modelle, die mit dem Knopf 🖨 an den Slicer gegeben wurden
+- `Dokumente\NIT-CAD\Laser`: Zeichnungen für den Lasercutter (SVG, DXF)
 - `tools\`: portable CAD-Programme (neben `start.bat`; mit dem Installer im Benutzerordner)
 - `config.json`: die Einstellungen (neben `start.bat`; mit dem Installer im Benutzerordner)
 - Benutzerdaten (Browser-Profil mit Chat-Anmeldung, temporäre Dateien, `onshape.json`, Sicherung vor einem Update):

@@ -13,7 +13,7 @@ Das reicht für erstaunlich viele Teile. Der Code ist kurz, gut lesbar und perfe
 
 > **In NIT-CAD:** 📖 Anleitung → OpenSCAD → **▶ Beispiel laden und berechnen**
 
-![Reiter OpenSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/scad_modell.png?v=1.2.0)
+![Reiter OpenSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/scad_modell.png?v=1.2.1)
 
 ## Wie das Beispiel gebaut ist
 
@@ -61,13 +61,14 @@ Aus jeder Zeile wie `dicke = 2.33; // [1.5:0.01:4] Dicke in mm` wird ein Regler.
 kleinster Wert, Schrittweite und größter Wert, danach folgt die Beschreibung. Das ist dieselbe Schreibweise wie
 im OpenSCAD-„Customizer“ und auf Thingiverse.
 
-![Schieberegler aus den OpenSCAD-Parametern](../../app/anleitung/img/scad_regler.png?v=1.2.0)
+![Schieberegler aus den OpenSCAD-Parametern](../../app/anleitung/img/scad_regler.png?v=1.2.1)
 
 Ausprobieren: Was passiert, wenn *rand* größer als der halbe Durchmesser wird? Warum?
 
 ### 4. Drucken
 
-**📁 Datei → STL exportieren** (oder 3MF) und im Slicer öffnen. Die Initialen sind 0,5 mm tief. Bei einer
+**🖨 An …** unten rechts in der 3D-Ansicht öffnet das Teil direkt im Slicer. Als Datei geht es mit
+**📁 Datei → STL exportieren** (oder 3MF). Die Initialen sind 0,5 mm tief. Bei einer
 Düse von 0,4 mm sind das gut druckbare 2–3 Schichten.
 
 ## Gut zu wissen

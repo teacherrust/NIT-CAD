@@ -6,6 +6,27 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.2.1] – 2026-12-11
+
+### Hinzugefügt
+
+- **🖨 Direkt in den Slicer:** Ist ein Modell berechnet, steht unten rechts in der 3D-Ansicht der Knopf
+  **🖨 An …** (z. B. *An Cura*). Ein Klick speichert das Modell als STL in `Dokumente\NIT-CAD\3D-Druck` und öffnet es
+  im Slicer. NIT-CAD findet PrusaSlicer, UltiMaker Cura, Bambu Studio, OrcaSlicer, Creality Print, FlashPrint,
+  Orca-Flashforge, Creality Slicer, Anycubic Slicer, ElegooSlicer, QIDI Studio, Snapmaker Orca und Luban,
+  SuperSlicer, ideaMaker, Simplify3D, MatterControl, CHITUBOX und Lychee (Windows: Liste der installierten
+  Programme und Programmordner; macOS: /Applications; Linux: Befehle, Flatpak, AppImages). Über den Pfeil am Knopf
+  wählt man einen anderen Slicer, das Standardprogramm für STL oder ein eigenes Programm. Die Schul-IT kann den
+  Slicer in der `config.json` vorgeben (`"slicer": "flashprint"`). Geprüft mit Cura 5.14, Creality Print 7.3 und
+  FlashPrint 5.8.
+- **✂ Für den Lasercutter (SVG, DXF)** (📁 Datei und Pfeil am Knopf 🖨): Das Modell wird an einer wählbaren Stelle
+  durchgeschnitten, von oben, von vorn oder von der Seite. Eine Vorschau zeigt den Umriss mit Maßen, Löchern und
+  Schnittlänge und warnt bei Lücken im Modell. Gespeichert wird als SVG (mm, rote Haarlinien) und/oder DXF (R12,
+  Ebene SCHNEIDEN). Die Löcher stehen vor der Außenkontur, damit der Laser zuerst innen schneidet.
+- **fobizz als KI-Chat:** Unter ⚙ Optionen stehen neben der KI-Chat-Adresse die Knöpfe **AIS.chat** und
+  **fobizz**. Ein Klick trägt die Adresse ein; *fobizz* ist der Schüler-Login `https://app.fobizz.com/go`, auf dem
+  die Lernenden den Code aus dem KI-Klassenraum der Lehrkraft eingeben.
+
 ## [1.2.0] – 2026-12-11
 
 ### Hinzugefügt
@@ -137,7 +158,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.0...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.0...v1.1.2

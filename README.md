@@ -1,6 +1,6 @@
-![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png?v=1.2.0)
+![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png?v=1.2.1)
 
-[![Version 1.2.0](https://img.shields.io/badge/Version-1.2.0-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Version 1.2.1](https://img.shields.io/badge/Version-1.2.1-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 
 # NIT-CAD
 
@@ -10,7 +10,7 @@ Die Schülerinnen und Schüler beschreiben ihr Bauteil, die KI schreibt den Code
 einem 3D-Körper. Maße ändert man mit Schiebereglern. Das Ergebnis lässt sich als STL drucken, als STEP
 weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf Festigkeit prüfen.
 
-![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png?v=1.2.0)
+![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png?v=1.2.1)
 
 ## Inhalt
 
@@ -40,6 +40,10 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
 - **Fehlermeldungen** gehen per Klick an den Chat. Die KI verbessert dann ihren Code.
 - **💬 Erklär mir das:** Rechtsklick auf eine Codezeile, und die KI erklärt genau diese Zeile. Verstehen statt nur
   kopieren.
+- **🖨 Direkt in den Slicer:** Ein Klick öffnet das Modell im Slicer des 3D-Druckers. NIT-CAD findet PrusaSlicer,
+  UltiMaker Cura, Bambu Studio, OrcaSlicer, Creality Print, FlashPrint und viele weitere von selbst.
+- **✂ Lasercutter:** Das Modell wird an einer Stelle durchgeschnitten, der Umriss als SVG oder DXF gespeichert
+  (rote Haarlinien, Maße in mm, Löcher zuerst). Für flache Teile aus Sperrholz, Pappe oder Acryl.
 - **📦 Abgabe-Paket:** Code, Modell, Bild und Verlauf mit Namen in einer ZIP-Datei, zum Beispiel für Moodle.
   Die Übersichtsseite darin zeigt der Lehrkraft, wie die Konstruktion entstanden ist.
 - **FEM für die Oberstufe:** Einspannung und Kraft anklicken, Werkstoff wählen, rechnen. Das Ergebnis zeigt
@@ -108,7 +112,7 @@ Knopf jedes Beispiel direkt. Auf GitHub:
 | [Sicherheit](docs/anleitung/sicherheit.md) | Warum KI-Code eine Freigabe braucht |
 | [Für Lehrkräfte](docs/anleitung/lehrkraefte.md) | Unterrichtsideen, Dialogpartner, Schulrechner, Datenschutz |
 
-![Die Anleitung in NIT-CAD](docs/bild_anleitung.png?v=1.2.0)
+![Die Anleitung in NIT-CAD](docs/bild_anleitung.png?v=1.2.1)
 
 ## FEM für die Oberstufe
 
@@ -124,7 +128,7 @@ Geprüft am einseitig eingespannten Biegebalken (100 × 10 × 10 mm, Stahl, 100 
 0,191 mm, die Rechnung von Hand 60,0 N/mm² und 0,1905 mm.
 → **[FEM-Anleitung mit Theorie und Aufgaben](docs/anleitung/fem.md)**
 
-![FEM am Einkaufswagenchip](docs/bild_fem.png?v=1.2.0)
+![FEM am Einkaufswagenchip](docs/bild_fem.png?v=1.2.1)
 
 ## Sicherheit
 
@@ -157,6 +161,8 @@ app/
   config.py            Einstellungen (mit Vorgaben der Schule) und Suche nach den CAD-Programmen
   updater.py           neue Version finden, laden, einspielen (Installer, ZIP-Ordner, git)
   abgabe.py            Abgabe-Paket (ZIP mit Übersichtsseite); abgabe_dialog.py das Fenster dazu
+  slicer.py            Slicer finden (Registry, Programmordner, /Applications, Flatpak, AppImage) und starten
+  laser.py             Lasercutter: STL durchschneiden, Umriss als SVG/DXF; laser_dialog.py das Fenster dazu
   version.py           Versionsnummer, Autor, Lizenz
   modes.py             die fünf Reiter, codeutil.py Spracherkennung
   renderer.py          startet OpenSCAD/PythonSCAD/FreeCAD/SolidCraft ohne Oberfläche

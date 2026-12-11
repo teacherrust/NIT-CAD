@@ -96,8 +96,9 @@ FOCUS_INPUT_JS = r"""
 NO_URL_HTML = """<!DOCTYPE html><html><body style="font-family:Segoe UI,sans-serif;color:$label;background:$web_bg;
 padding:40px;line-height:1.6"><h2>KI-Chat</h2>
 <p>Es ist noch keine Adresse für den KI-Chat eingetragen.</p>
-<p>Links unten auf <b>⚙ Einstellungen</b> klicken und die Adresse (URL) des Chats eintragen,
-oder in der Datei <code>config.json</code> den Eintrag <code>"chat_url"</code> setzen.</p>
+<p>Links unten auf <b>⚙ Optionen</b> klicken und die Adresse (URL) des Chats eintragen – die Knöpfe
+<b>AIS.chat</b> und <b>fobizz</b> tun das mit einem Klick –, oder in der Datei <code>config.json</code> den
+Eintrag <code>"chat_url"</code> setzen.</p>
 </body></html>"""
 
 

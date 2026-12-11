@@ -17,7 +17,7 @@ Skript über die Onshape-Schnittstelle (API) in ein Onshape-Dokument und zeigt d
 
 | Übernommen, noch nicht gesendet | Nach ▶ Berechnen, von Onshape gerechnet |
 |---|---|
-| ![Reiter Onshape vor dem Senden](../../app/anleitung/img/onshape_reiter.png?v=1.2.0) | ![Von Onshape berechnet](../../app/anleitung/img/onshape_ergebnis.png?v=1.2.0) |
+| ![Reiter Onshape vor dem Senden](../../app/anleitung/img/onshape_reiter.png?v=1.2.1) | ![Von Onshape berechnet](../../app/anleitung/img/onshape_ergebnis.png?v=1.2.1) |
 
 ## Zwei Wege nach Onshape
 

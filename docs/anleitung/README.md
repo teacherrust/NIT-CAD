@@ -11,14 +11,14 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 > Dieselbe Anleitung steht in NIT-CAD unter **📖 Anleitung**. Dort laden Knöpfe die Beispiele direkt in den
 > richtigen Reiter.
 
-![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.2.0)
+![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.2.1)
 
 | Nr. | Bereich | Wozu? |
 |---|---|---|
 | 1 | **Leiste ganz links** | Wählt, was rechts zu sehen ist: 💬 KI-Chat, 🌐 Browser, 📖 Anleitung. Ein zweiter Klick blendet die rechte Seite aus. Unten: 🎓 Lehrkräfte, ❓ Hilfe, ⚙ Optionen. |
-| 2 | **Werkzeugleiste** | 📁 Datei ganz links (Speichern, STL/STEP), daneben ▶ Berechnen, 📋 Einfügen, 💬 An Chat, ☁️ Onshape und 🧩 im CAD-Programm öffnen. |
+| 2 | **Werkzeugleiste** | 📁 Datei ganz links (Speichern, STL/STEP, Lasercutter), daneben ▶ Berechnen, 📋 Einfügen, 💬 An Chat, ☁️ Onshape und 🧩 im CAD-Programm öffnen. |
 | 3 | **Reiter** | Ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape. Jeder Reiter merkt sich seinen eigenen Code. Rechts daneben: **Auto-Übernahme** und **Live**. |
-| 4 | **3D-Ansicht** | Linke Maustaste: drehen · rechte Maustaste: verschieben · Mausrad: zoomen. Unten links stehen die Maße. |
+| 4 | **3D-Ansicht** | Linke Maustaste: drehen · rechte Maustaste: verschieben · Mausrad: zoomen. Unten links stehen die Maße, unten rechts der Knopf **🖨** für den 3D-Drucker. |
 | 5 | **Code · Parameter · Verlauf · Meldungen · FEM** | Der Code, die Schieberegler, alle früheren Versionen, Fehlermeldungen und die Festigkeitsrechnung. |
 | 6 | **Rechte Seite** | Der KI-Chat (AIS.chat), ein Browser oder die Anleitung. |
 
@@ -39,7 +39,7 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
    Auto-Übernahme eingeschaltet, reicht auch das Kopieren. FreeCAD- und PythonSCAD-Code wird erst nach einem Klick
    auf **▶ Ausführen** gerechnet (siehe [Sicherheit](sicherheit.md)).
 
-   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.2.0)
+   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.2.1)
 
 5. **Ansehen, Maße ändern, verbessern.**
    - Im Reiter **Parameter** stehen Schieberegler für alle Maße.
@@ -48,8 +48,11 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
      ihren Code.
    - **Verstehen statt nur kopieren:** Rechtsklick auf eine Zeile im Code (oder mehrere markieren) →
      **💬 Erklär mir das**. Die KI erklärt genau diese Zeilen, ohne neuen Code zu schreiben.
-6. **Weitergeben.**
-   - **📁 Datei → STL exportieren** für den 3D-Drucker.
+6. **Drucken, lasern, weitergeben.**
+   - **🖨 An Cura** (oder ein anderer Slicer) unten rechts in der 3D-Ansicht öffnet das Modell direkt im Slicer
+     deines 3D-Druckers ([mehr](#3d-drucker-und-lasercutter)).
+   - **📁 Datei → ✂ Für den Lasercutter** speichert den Umriss als Zeichnung (SVG oder DXF).
+   - **📁 Datei → STL exportieren** speichert das Modell als Datei.
    - **STEP** für andere CAD-Programme.
    - **🧩 In FreeCAD öffnen** bzw. **In SolidCraft öffnen**, um mit der Maus weiterzuarbeiten.
    - Jede berechnete Version landet automatisch im **Verlauf**.
@@ -65,6 +68,47 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 | [PythonSCAD](pythonscad.md) | Python mit OpenSCAD-Körpern | Informatik: Schleifen, Listen, Funktionen | – | – |
 | [OpenSCAD](openscad.md) | OpenSCAD | Einstieg ab Klasse 7, 3D-Druck | – | – |
 | [Onshape](onshape.md) | FeatureScript | Cloud-CAD, API-Schlüssel nötig | (✔) | – |
+
+## 3D-Drucker und Lasercutter
+
+### 3D-Drucker: mit einem Klick in den Slicer
+
+Ein 3D-Drucker braucht ein Programm, das das Modell in dünne Schichten zerlegt: den **Slicer**. Ist ein Modell
+berechnet, erscheint unten rechts in der 3D-Ansicht der Knopf **🖨 An …**, zum Beispiel **🖨 An Cura**. Ein Klick
+speichert das Modell als STL-Datei im Ordner `3D-Druck` und öffnet es im Slicer. Dort wählst du Drucker, Material
+und Stützen und startest den Druck.
+
+NIT-CAD findet diese Slicer von selbst:
+
+- **PrusaSlicer, UltiMaker Cura, Bambu Studio, OrcaSlicer, Creality Print, FlashPrint** (Flashforge)
+- Orca-Flashforge, Creality Slicer, Anycubic Slicer, ElegooSlicer, QIDI Studio, Snapmaker Orca, Snapmaker Luban,
+  SuperSlicer, ideaMaker, Simplify3D, MatterControl
+- CHITUBOX und Lychee für Harzdrucker
+
+Sind mehrere installiert, wählst du über den **Pfeil ▾** am Knopf, welcher es sein soll. NIT-CAD merkt sich die
+Wahl. Fehlt dein Slicer, nimm **Anderes Programm wählen …** oder **Standardprogramm für STL-Dateien**.
+
+> **Tipp:** Die Maße bleiben erhalten: 1 mm im Modell ist 1 mm im Slicer. Liegt das Teil im Slicer ungünstig,
+> drehe es dort auf seine größte flache Seite.
+
+### Lasercutter: Umriss als SVG oder DXF
+
+Ein Lasercutter schneidet flache Platten aus Sperrholz, Pappe oder Acryl. Er braucht keinen Körper, sondern eine
+Zeichnung mit den Schnittlinien. **📁 Datei → ✂ Für den Lasercutter (SVG, DXF)** (auch im Pfeil-Menü am Knopf 🖨)
+schneidet das Modell dafür an einer Stelle durch, wie mit einem Messer:
+
+- **Blickrichtung:** meist *von oben*. Für ein aufrecht konstruiertes Teil *von vorn* oder *von der Seite*.
+- **Schnitt bei:** am besten in der Mitte der Platte (so ist es voreingestellt). Mit dem Regler verschiebst du die
+  Stelle, die Vorschau zeigt den Umriss sofort.
+- **Format:** **SVG** für die meisten Laserprogramme (LightBurn, Inkscape, xTool, Trotec Ruby), **DXF** für CAD-
+  und ältere Laserprogramme (RDWorks, LaserCAD).
+
+Die Linien sind rot und haarfein, die Maße in Millimetern. Die Löcher stehen in der Datei vor der Außenkontur. So
+schneidet der Laser zuerst innen, und das Teil fällt erst am Ende heraus. Leistung, Geschwindigkeit und Material
+stellst du im Programm des Lasercutters ein.
+
+> **Achtung:** Gelasert wird nur der Umriss an einer Stelle. Gravuren, Vertiefungen und Schrägen gehen dabei
+> verloren. Konstruiere fürs Lasern deshalb ein flaches Teil, so dick wie deine Platte, zum Beispiel 3 mm.
 
 ## Das Beispiel: Einkaufswagenchip
 

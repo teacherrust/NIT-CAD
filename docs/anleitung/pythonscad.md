@@ -12,7 +12,7 @@ Das passt gut zum **Informatikunterricht**, zum Beispiel für ein Namensschild f
 
 > **In NIT-CAD:** 📖 Anleitung → PythonSCAD → **▶ Beispiel laden und berechnen**
 
-![Reiter PythonSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/python_modell.png?v=1.2.0)
+![Reiter PythonSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/python_modell.png?v=1.2.1)
 
 ## Der Kern des Beispiels
 
@@ -43,7 +43,7 @@ Dann:
 Nach **▶ In CAD übernehmen** erscheint die gelbe Leiste. PythonSCAD-Code ist echtes Python und könnte auch
 Dateien löschen oder Programme starten. Deshalb rechnet NIT-CAD ihn erst nach deiner Freigabe.
 
-![Gelbe Prüfleiste im Reiter PythonSCAD](../../app/anleitung/img/python_pruefen.png?v=1.2.0)
+![Gelbe Prüfleiste im Reiter PythonSCAD](../../app/anleitung/img/python_pruefen.png?v=1.2.1)
 
 - Ein Bauteil braucht nur `from openscad import *`, eventuell noch `import math` oder `import random`.
 - Tauchen `import os`, `subprocess`, `open(` oder `eval` auf, wird die Leiste rot. Dann lieber nachfragen.
@@ -62,7 +62,8 @@ Gute Aufträge für den Chat:
 
 ### 4. Weitergeben
 
-**📁 Datei → STL / 3MF exportieren** für den 3D-Druck. PythonSCAD rechnet mit Dreiecksnetzen statt mit echten
+**🖨 An …** unten rechts in der 3D-Ansicht öffnet das Teil direkt im Slicer, **📁 Datei → STL / 3MF
+exportieren** speichert es als Datei. PythonSCAD rechnet mit Dreiecksnetzen statt mit echten
 Flächen. Deshalb gibt es hier kein STEP und keine FEM. Dafür sind die Reiter [FreeCAD](freecad.md) und
 [SolidCraft](solidcraft.md) da.
 

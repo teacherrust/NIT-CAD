@@ -12,7 +12,7 @@ Kantenrundungen, der Export als **STEP** (für Onshape und andere CAD-Programme)
 
 > **In NIT-CAD:** 📖 Anleitung → FreeCAD → **▶ Beispiel laden und berechnen**
 
-![Reiter FreeCAD mit dem Einkaufswagenchip](../../app/anleitung/img/freecad_modell.png?v=1.2.0)
+![Reiter FreeCAD mit dem Einkaufswagenchip](../../app/anleitung/img/freecad_modell.png?v=1.2.1)
 
 ## Schritt für Schritt
 
@@ -38,7 +38,7 @@ Klicke im Chat unter dem Code auf **▶ In CAD übernehmen**. Der Code steht jet
 ein FreeCAD-Skript echtes Python ist, rechnet NIT-CAD es noch nicht sofort. Zuerst erscheint die **gelbe
 Leiste**:
 
-![Gelbe Leiste: Code erst prüfen, dann ausführen](../../app/anleitung/img/freecad_pruefen.png?v=1.2.0)
+![Gelbe Leiste: Code erst prüfen, dann ausführen](../../app/anleitung/img/freecad_pruefen.png?v=1.2.1)
 
 - Schau kurz über den Code. Steht oben nur `import FreeCAD` und `import Part`, und danach kommen Zahlen und
   Körper? Dann klicke auf **▶ Ausführen**.
@@ -52,7 +52,7 @@ Zahl ein Regler, wenn sie im Code einen Kommentar wie `# [20:0.05:30]` hat. Die 
 Wert, Schrittweite, größter Wert. Nach dem Verschieben rechnet NIT-CAD sofort neu, und die Zeile im Code ändert
 sich mit.
 
-![Reiter Parameter mit Schiebereglern](../../app/anleitung/img/freecad_regler.png?v=1.2.0)
+![Reiter Parameter mit Schiebereglern](../../app/anleitung/img/freecad_regler.png?v=1.2.1)
 
 ### 5. Weiterentwickeln
 
@@ -67,7 +67,10 @@ mit den alten Maßen weiter. Kommt eine Fehlermeldung, klicke auf **Fehler an Ch
 
 ### 6. Drucken, weitergeben, prüfen
 
-- **📁 Datei → STL exportieren**: für den 3D-Drucker.
+- **🖨 An …** (unten rechts in der 3D-Ansicht): öffnet das Teil direkt im Slicer für den 3D-Drucker.
+  **📁 Datei → STL exportieren** speichert es als Datei.
+- **📁 Datei → ✂ Für den Lasercutter**: Umriss als SVG oder DXF für flache Teile, siehe
+  [3D-Drucker und Lasercutter](README.md#3d-drucker-und-lasercutter).
 - **📁 Datei → STEP exportieren**: für Onshape, Fusion, SolidWorks … Direkt nach Onshape geht es mit
   **☁ Onshape → Aktuelles Modell nach Onshape senden**.
 - **🧩 In FreeCAD öffnen**: Öffnet das Teil in der FreeCAD-Oberfläche zum Weiterbearbeiten mit der Maus.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from PySide6.QtCore import (QBuffer, QByteArray, QCoreApplication, QIODevice, QSettings, QSize,
                             QStandardPaths, Qt, QTimer, QUrl, Signal)
-from PySide6.QtGui import (QAction, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence,
+from PySide6.QtGui import (QAction, QActionGroup, QDesktopServices, QFont, QGuiApplication, QIcon, QKeySequence,
                            QPainter, QPixmap, QShortcut, QTextCursor, QTextDocument)
 from PySide6.QtWebEngineWidgets import QWebEngineView  # noqa: F401  (vor QApplication laden)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
@@ -27,9 +28,11 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDia
                                QWidget)
 
 import abgabe
+import laser
 import lehrer_vorlagen
 import prompts
 import sicherheit
+import slicer
 import solidcraft
 import theme
 import umzug
@@ -39,9 +42,10 @@ from abgabe_dialog import AbgabeDialog
 from browser_panel import BrowserPanel
 from chat_panel import ChatPanel
 from codeutil import detect_mode, extract_code
-from config import (APP_DIR, IS_MAC, IS_WIN, NO_WINDOW, ROOT, TOOL_KINDS, TOOL_NAMES, ToolInfo, find_tool,
-                    load_config, portable_dirs, save_config)
+from config import (APP_DIR, CHAT_PRESETS, IS_MAC, IS_WIN, NO_WINDOW, ROOT, TOOL_KINDS, TOOL_NAMES, ToolInfo,
+                    find_tool, load_config, portable_dirs, save_config)
 from hilfe_dialog import DownloadOfferDialog, HilfeDialog
+from laser_dialog import LaserDialog
 from portable import RELEASE_PAGES, PortableInstaller, asset_pattern
 from editor import CodeEditor
 from fem_panel import FemPanel
@@ -113,9 +117,18 @@ class SettingsDialog(QDialog):
         lay = QVBoxLayout(self)
 
         form = QFormLayout()
+        chat_row = QWidget()
+        cl = QHBoxLayout(chat_row)
+        cl.setContentsMargins(0, 0, 0, 0)
         self.url = QLineEdit(cfg.get("chat_url", ""))
         self.url.setPlaceholderText("https://… (Adresse des KI-Chats)")
-        form.addRow("KI-Chat-Adresse:", self.url)
+        cl.addWidget(self.url, 1)
+        for name, url, tip in CHAT_PRESETS:   # ein Klick trägt die fertige Adresse ein
+            b = QPushButton(name)
+            b.setToolTip(f"{tip}\n{url}")
+            b.clicked.connect(lambda _=False, u=url: self.url.setText(u))
+            cl.addWidget(b)
+        form.addRow("KI-Chat-Adresse:", chat_row)
         o, p, f, sc = win.tools
         self.scad = self._path_row(form, "OpenSCAD:", cfg.get("openscad_path", ""), o)
         self.pyscad = self._path_row(form, "PythonSCAD:", cfg.get("pythonscad_path", ""), p)
@@ -298,6 +311,7 @@ class SettingsDialog(QDialog):
 
 class MainWindow(QMainWindow):
     tools_found = Signal(object, object, object, object)
+    slicers_found = Signal(object)
 
     def __init__(self, cfg: dict):
         super().__init__()
@@ -320,6 +334,7 @@ class MainWindow(QMainWindow):
         self.onshape_store = OnshapeStore(self.data_dir / "onshape.json")
         self.onshape = OnshapeRenderer(self.onshape_store, self.render_dir, self)
         self.tools = (ToolInfo("openscad"), ToolInfo("pythonscad"), ToolInfo("freecad"), ToolInfo("solidcraft"))
+        self.slicers: list[slicer.Slicer] = []
         self.installer = PortableInstaller(self.data_dir, self)
         self.updater = updater.Updater(self.data_dir, self)
         self._update_ready: tuple[updater.Update, Path] | None = None   # beim Schließen einspielen
@@ -341,6 +356,7 @@ class MainWindow(QMainWindow):
         self._connect()
         self._restore()
         self._detect_tools()
+        self._detect_slicers()
         self.chat.set_home(cfg.get("chat_url", ""))
         if not self.selbsttest:
             self.updater.cleanup()
@@ -380,6 +396,26 @@ class MainWindow(QMainWindow):
 
         # --- linke Seite
         self.viewer = Viewer(self.render_dir)
+        # Knopf unten rechts in der 3D-Ansicht: Modell direkt an den Slicer (Pfeil: Slicer wählen, Lasercutter)
+        self.print_btn = QToolButton()
+        self.print_btn.setObjectName("drucken")
+        self.print_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        self.print_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.print_btn.clicked.connect(lambda: self.send_to_slicer())
+        self.print_menu = QMenu(self.print_btn)
+        self.print_menu.setToolTipsVisible(True)
+        self.print_menu.aboutToShow.connect(self._fill_print_menu)
+        self.print_btn.setMenu(self.print_menu)
+        theme.style(self.print_btn,
+                    "QToolButton#drucken { background:$btn_bg; color:$text; border:1px solid $tab_border;"
+                    " border-radius:8px; padding:5px 30px 5px 12px; font-weight:600; }"
+                    "QToolButton#drucken:hover { background:$hover; }"
+                    "QToolButton#drucken:pressed { background:$pressed; }"
+                    "QToolButton#drucken::menu-button { width:22px; border:none; border-left:1px solid $tab_border;"
+                    " border-top-right-radius:8px; border-bottom-right-radius:8px; }"
+                    "QToolButton#drucken::menu-button:hover { background:$pressed; }")
+        self.print_btn.hide()                  # erst, wenn ein Modell berechnet ist
+        self.viewer.set_corner(self.print_btn)
         self.editor = CodeEditor()
         self.params = ParamPanel()
         self.history_list = QListWidget()
@@ -503,7 +539,7 @@ class MainWindow(QMainWindow):
         theme.style(self.tool_label, "color:$muted2; padding-right:8px;")
         self.statusBar().addPermanentWidget(self.tool_label)
 
-    SIDES = [("chat", "💬", "KI-Chat", "Der KI-Chat (AIS.chat) – Code mit ▶ In CAD übernehmen holen"),
+    SIDES = [("chat", "💬", "KI-Chat", "Der KI-Chat (z. B. AIS.chat oder fobizz) – Code mit ▶ In CAD übernehmen holen"),
              ("browser", "🌐", "Browser", "Ein normaler Browser mit Adresszeile (Strg+L), z. B. für Tutorials"),
              ("guide", "📖", "Anleitung", "Bebilderte Anleitung zu jedem Reiter und zu FEM")]
 
@@ -658,9 +694,11 @@ class MainWindow(QMainWindow):
         fm.addAction("Speichern unter …", self.save_as)
         fm.addSeparator()
         self.act_stl = fm.addAction("STL exportieren (3D-Druck) …", lambda: self.export("stl"))
+        self.act_slicer = fm.addAction("🖨 An den Slicer übergeben (3D-Druck)", lambda: self.send_to_slicer())
         self.act_3mf = fm.addAction("3MF exportieren …", lambda: self.export("3mf"))
         self.act_step = fm.addAction("STEP exportieren (für andere CAD-Programme) …", lambda: self.export("step"))
         self.act_fcstd = fm.addAction("FreeCAD-Datei (FCStd) speichern …", lambda: self.export("fcstd"))
+        fm.addAction("✂ Für den Lasercutter (SVG, DXF) …", lambda: self.open_laser())
         fm.addSeparator()
         fm.addAction("📦 Abgabe-Paket erstellen …", lambda: self.create_submission())
         fm.addSeparator()
@@ -700,6 +738,7 @@ class MainWindow(QMainWindow):
         self.act_freecad.triggered.connect(self.open_in_app)
         tb.addAction(self.act_freecad)
 
+        self._update_print_button()
         return tb
 
     def _fill_chat_menu(self):
@@ -753,6 +792,7 @@ class MainWindow(QMainWindow):
         self.history_list.customContextMenuRequested.connect(self._history_menu)
         self.mode_bar.currentChanged.connect(self._on_mode_tab)
         self.tools_found.connect(self._on_tools)
+        self.slicers_found.connect(self._on_slicers)
         QGuiApplication.clipboard().dataChanged.connect(self._on_clipboard)
 
         self._text_timer = QTimer(self, singleShot=True, interval=300)
@@ -949,6 +989,9 @@ class MainWindow(QMainWindow):
         self.act_step.setEnabled(key in ("freecad", "solidcraft"))
         self.act_fcstd.setEnabled(key == "freecad")
         self.act_freecad.setVisible(key in ("freecad", "solidcraft"))
+        has_model = bool(ok and ok.stl_path and ok.stl_path.exists())
+        self.print_btn.setVisible(has_model)
+        self.viewer.place_corner()
         if key == "solidcraft":
             self.act_freecad.setText("🧩 In SolidCraft öffnen")
             self.act_freecad.setEnabled(bool(ok and self.tool_map()["solidcraft"].gui))
@@ -1379,6 +1422,174 @@ class MainWindow(QMainWindow):
         else:
             subprocess.Popen([gui, str(target)], start_new_session=True)
         self._status(f"FreeCAD wird geöffnet: {target}", 6000)
+
+    # ------------------------------------------------------------------ 3D-Druck (Slicer) und Lasercutter
+    def _detect_slicers(self):
+        def run():
+            try:
+                found = slicer.finde()
+            except Exception:              # die Suche darf den Start nie stören
+                found = []
+            self.slicers_found.emit(found)
+        threading.Thread(target=run, daemon=True).start()
+
+    def _on_slicers(self, found: list):
+        self.slicers = found
+        self._update_print_button()
+
+    def current_slicer(self) -> slicer.Slicer | None:
+        """Slicer für den Knopf „🖨“; None = Standardprogramm für STL-Dateien."""
+        return slicer.standard(self.slicers, self.cfg.get("slicer", ""), self.cfg.get("slicer_path", ""))
+
+    def _update_print_button(self):
+        s = self.current_slicer()
+        if s:
+            self.print_btn.setText("🖨 An " + s.name.replace("UltiMaker ", ""))
+            self.act_slicer.setText(f"🖨 An {s.name} übergeben (3D-Druck)")
+            tip = f"Modell als STL an {s.name} übergeben und dort für den 3D-Drucker vorbereiten"
+        else:
+            self.print_btn.setText("🖨 3D-Druck")
+            self.act_slicer.setText("🖨 Mit dem Standardprogramm für STL öffnen (3D-Druck)")
+            tip = "Modell als STL mit dem Standardprogramm für STL-Dateien öffnen"
+        self.print_btn.setToolTip(tip + ".\nPfeil: anderen Slicer wählen oder für den Lasercutter (SVG, DXF) speichern.")
+        self.viewer.place_corner()
+
+    def _fill_print_menu(self):
+        m = self.print_menu
+        m.clear()
+        m.addSection("Modell an den Slicer übergeben")
+        group = QActionGroup(m)
+        cur = self.current_slicer()
+        cur_key = cur.key if cur else slicer.SYSTEM
+        entries = [(s.key, s.name + (f" {s.version}" if re.fullmatch(r"[\d.]+", s.version or "") else ""), s.pfad)
+                   for s in self.slicers]
+        own = slicer.eigener(self.cfg.get("slicer_path", ""))
+        if own:
+            entries.append((slicer.EIGENES, f"{own.name} (selbst gewählt)", own.pfad))
+        if not self.slicers:
+            m.addAction("Kein Slicer gefunden").setEnabled(False)
+        entries.append((slicer.SYSTEM, "Standardprogramm für STL-Dateien", "Das Programm, das sich beim Doppelklick "
+                                                                          "auf eine STL-Datei öffnet"))
+        for key, text, tip in entries:
+            a = m.addAction(text, lambda k=key: self.send_to_slicer(k))
+            a.setCheckable(True)
+            a.setChecked(key == cur_key)
+            a.setToolTip(tip)
+            group.addAction(a)
+        m.addAction("Anderes Programm wählen …", self.choose_slicer_program)
+        m.addSeparator()
+        m.addAction("Ordner „3D-Druck“ öffnen", lambda: self._open_folder(self.work_dir / "3D-Druck"))
+        m.addAction("Slicer neu suchen", self._detect_slicers)
+        m.addSeparator()
+        m.addAction("✂ Für den Lasercutter (SVG, DXF) …", lambda: self.open_laser())
+
+    def _open_folder(self, folder: Path):
+        folder.mkdir(parents=True, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+
+    def _model_is_current(self, what: str) -> bool:
+        """Passt das berechnete Modell zum Code im Editor? Sonst nachfragen."""
+        st = self.st
+        ok, res = st.last_ok, st.last_result
+        changed = (ok.code.strip() != self.editor.toPlainText().strip() or
+                   bool(res and not res.ok and not res.cancelled))
+        if not changed or self.selbsttest:
+            return True
+        answer = QMessageBox.question(
+            self, APP, "Der Code wurde nach der letzten Berechnung geändert oder enthält einen Fehler.\n\n"
+                       f"Verwendet wird das zuletzt berechnete Modell aus der 3D-Ansicht. Trotzdem {what}?")
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _copy_for(self, src: Path, folder: str, ext: str) -> Path | None:
+        """Datei in einen Unterordner des Arbeitsordners kopieren (Name wie die Konstruktion)."""
+        d = self.work_dir / folder
+        d.mkdir(parents=True, exist_ok=True)
+        target = d / f"{self._export_base()}{ext}"
+        try:
+            shutil.copyfile(src, target)
+        except OSError:                    # z. B. im Slicer noch geöffnet und gesperrt
+            target = d / f"{self._export_base()}_{time.strftime('%H%M%S')}{ext}"
+            try:
+                shutil.copyfile(src, target)
+            except OSError as exc:
+                QMessageBox.warning(self, APP, f"Die Datei konnte nicht gespeichert werden:\n\n{exc}")
+                return None
+        return target
+
+    def _has_model(self) -> bool:
+        ok = self.st.last_ok
+        return bool(ok and ok.stl_path and ok.stl_path.exists())
+
+    def send_to_slicer(self, choice: str | None = None):
+        """Modell als STL in den Slicer geben. choice: Slicer wählen und merken (Menü am Knopf)."""
+        if choice is not None and choice != self.cfg.get("slicer", ""):
+            self.cfg["slicer"] = choice
+            save_config(self.cfg)
+            self._update_print_button()
+        if not self._has_model():
+            if choice is not None:
+                s = self.current_slicer()
+                self._status(f"Eingestellt: {s.name if s else 'Standardprogramm für STL-Dateien'}. "
+                             "Erst ein Modell berechnen.", 6000)
+            else:
+                QMessageBox.information(self, APP, "Es gibt noch kein berechnetes Modell.\n\n"
+                                                   "Erst mit ▶ Berechnen ein Modell erzeugen, dann an den Slicer geben.")
+            return
+        if not self._model_is_current("an den Slicer übergeben"):
+            return
+        target = self._copy_for(self.st.last_ok.stl_path, "3D-Druck", ".stl")
+        if target is None:
+            return
+        s = self.current_slicer()
+        if s is None:
+            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(target))):
+                QMessageBox.warning(self, APP, "Für STL-Dateien ist auf diesem Rechner kein Programm eingestellt.\n\n"
+                                               "Bitte einen Slicer installieren (zum Beispiel PrusaSlicer, UltiMaker "
+                                               "Cura, Bambu Studio, Creality Print oder FlashPrint) oder über den "
+                                               "Pfeil neben dem Knopf „Anderes Programm wählen …“.")
+                return
+            self._status(f"Mit dem Standardprogramm geöffnet: {target}", 10000)
+            return
+        try:
+            slicer.oeffne(s, target)
+        except OSError as exc:
+            QMessageBox.warning(self, APP, f"{s.name} konnte nicht gestartet werden:\n{s.pfad}\n\n{exc}")
+            return
+        self._status(f"{s.name} wird geöffnet: {target}", 10000)
+
+    def choose_slicer_program(self):
+        if IS_WIN:
+            start, filt = os.environ.get("ProgramFiles", "C:\\"), "Programme (*.exe)"
+        elif IS_MAC:
+            start, filt = "/Applications", "Programme (*.app)"
+        else:
+            start, filt = "/usr/bin", "Alle Dateien (*)"
+        path, _ = QFileDialog.getOpenFileName(self, "Slicer-Programm wählen", start, filt)
+        if path:
+            self.cfg["slicer_path"] = path
+            self.send_to_slicer(slicer.EIGENES)
+
+    def open_laser(self, target: Path | None = None) -> list[Path] | None:
+        """Fenster „Für den Lasercutter“. target: ohne Rückfragen als SVG und DXF speichern (Selbsttest)."""
+        if not self._has_model():
+            QMessageBox.information(self, APP, "Es gibt noch kein berechnetes Modell.\n\n"
+                                               "Erst mit ▶ Berechnen ein Modell erzeugen.")
+            return None
+        if target is None and not self._model_is_current("die Zeichnung erstellen"):
+            return None
+        try:
+            dlg = LaserDialog(self, self.st.last_ok.stl_path, self._export_base(), self.work_dir / "Laser")
+        except (OSError, laser.LaserFehler) as exc:
+            QMessageBox.warning(self, APP, f"Das Modell konnte nicht gelesen werden:\n\n{exc}")
+            return None
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        if target is not None:
+            try:
+                return dlg.speichern(target, "beide")
+            finally:
+                dlg.close()
+        dlg.exec()
+        return dlg.gespeichert
 
     def push_to_onshape(self):
         if self.mode_key == "onshape":
@@ -1850,6 +2061,18 @@ class MainWindow(QMainWindow):
 SELBSTTEST = "NIT-CAD-Selbsttest"
 
 
+def _test_stl(path: Path) -> Path:
+    """Quader 20 × 10 × 3 mm als STL – für den Selbsttest ohne CAD-Programm."""
+    p = [(x, y, z) for z in (0, 3) for y in (0, 10) for x in (0, 20)]
+    lines = ["solid test"]
+    for a, b, c, d in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+        for tri in ((a, b, c), (a, c, d)):
+            lines += ["facet normal 0 0 0", "outer loop", *(f"vertex {p[i][0]} {p[i][1]} {p[i][2]}" for i in tri),
+                      "endloop", "endfacet"]
+    path.write_text("\n".join(lines + ["endsolid test"]), encoding="ascii")
+    return path
+
+
 def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
     """--selbsttest: Fenster aufbauen, die Funktionen ohne CAD-Programme und ohne Internet durchprobieren,
     mit Rückgabewert 0 (in Ordnung) oder 1 (Fehler) beenden. Für die automatischen Tests und den Installer."""
@@ -1882,6 +2105,17 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
             check((tmp / "abgabe.zip").is_file(), "Abgabe-Paket")
             dlg = AbgabeDialog(win, win.mode.title, False, False, 0, win.submission_notes())
             dlg.close()
+            laser_dlg = LaserDialog(win, _test_stl(tmp / "quader.stl"), "quader", tmp / "Laser")
+            laser_dlg.show()
+            laser_dlg.vorschau.grab()                                          # einmal zeichnen
+            laser_files = laser_dlg.speichern(tmp / "Laser" / "quader.svg", "beide")
+            check([f.suffix for f in laser_files] == [".svg", ".dxf"] and all(f.is_file() for f in laser_files),
+                  "Lasercutter: SVG und DXF")
+            check("20,0 × 10,0 mm" in laser_dlg.info.text(), "Lasercutter: Maße")
+            laser_dlg.close()
+            win._fill_print_menu()
+            check(any("Anderes Programm" in a.text() for a in win.print_menu.actions()), "Menü am Knopf 3D-Druck")
+            check(win.print_btn.text().startswith("🖨"), "Knopf 3D-Druck")
             SettingsDialog(win).close()
             win.show_help()
             win._help.close()
@@ -1928,6 +2162,10 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
             check(bool(res and res.stl_path and res.stl_path.exists()), f"STL für {name}")
             if mode == "freecad":
                 check(bool(res and res.step_path and res.step_path.exists()), f"STEP für {name}")
+            stl = win._copy_for(res.stl_path, "3D-Druck", ".stl") if res and res.stl_path else None
+            check(bool(stl and stl.is_file()), f"STL für den Slicer ({name})")
+            files = win.open_laser(tmp / "laser.svg") or []
+            check(len(files) == 2 and all(f.stat().st_size > 200 for f in files), f"Lasercutter ({name})")
             QTimer.singleShot(500, lambda: finish(f"{BY_KEY[mode].title} gerechnet und angezeigt"))
 
         def failed(res):

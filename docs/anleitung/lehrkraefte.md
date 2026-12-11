@@ -9,6 +9,7 @@
 | Stufe, Fach | Reiter | Idee |
 |---|---|---|
 | ab Klasse 7, Technik/NwT | OpenSCAD | Einkaufswagenchip, Namensschild, Stifthalter. Die KI schreibt, die Klasse ändert mit Reglern und druckt. |
+| ab Klasse 7, Technik/NwT | alle | Flache Teile für den Lasercutter: Schlüsselanhänger, Steckverbindungen, Gehäuse aus 3-mm-Sperrholz. → [Lasercutter](README.md#lasercutter-umriss-als-svg-oder-dxf) |
 | Mittelstufe, Informatik | PythonSCAD | Schleifen und Funktionen: ein Chip für jeden Namen der Klasse, Muster mit Zufall. |
 | Mittel-/Oberstufe, NwT | FreeCAD, SolidCraft | Technische Teile mit Rundungen und Bohrungen, STEP-Austausch mit Onshape. |
 | Oberstufe, Physik/NwT | FEM | Biegebalken nachrechnen, Werkstoffe vergleichen, Kerbwirkung, Leichtbau. → [FEM](fem.md) |
@@ -99,14 +100,17 @@ Wie oft wurde nachgebessert, was kam aus dem Chat, was wurde mit den Reglern ge�
 - Für Onshape einen Schul-Account mit eigenem API-Schlüssel verwenden. Den Aufrufzähler zeigt die Statusleiste
   (2.500 Aufrufe pro Jahr bei Education-Konten).
 - Sicherheitseinstellungen: siehe [Sicherheit](sicherheit.md).
+- 3D-Drucker: NIT-CAD findet die üblichen Slicer selbst (PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, Creality Print,
+  FlashPrint und weitere). Welcher am Knopf 🖨 voreingestellt ist, legt die Schul-IT mit `"slicer"` in der
+  `config.json` fest, siehe [Slicer für den 3D-Drucker der Schule](einrichtung.md#installer-für-die-schul-it).
 - Updates: NIT-CAD meldet neue Versionen. Auf verwalteten Rechnern stellt die Schul-IT die Suche mit einer
   Vorgabe ab, siehe [Updates](einrichtung.md#updates).
 
 ## Datenschutz
 
 - NIT-CAD selbst sammelt keine Daten und hat keinen eigenen Server.
-- Der Chat läuft im eingebauten Browser auf der Seite, die unter ⚙ eingetragen ist (Standard: AIS.chat). Es
-  gelten deren Bedingungen.
+- Der Chat läuft im eingebauten Browser auf der Seite, die unter ⚙ eingetragen ist (Standard: AIS.chat, mit
+  einem Klick auch fobizz). Es gelten deren Bedingungen.
 - Der Onshape-Reiter schickt den Code an das Onshape-Konto, dem der Schlüssel gehört.
 - Alle anderen Reiter und die FEM rechnen auf dem eigenen Rechner.
 - Die Update-Suche fragt höchstens einmal am Tag bei github.com nach der neuesten Version. Dabei überträgt

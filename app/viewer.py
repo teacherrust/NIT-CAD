@@ -95,6 +95,24 @@ class Viewer(QWebEngineView):
         page.setBackgroundColor(QColor(theme.c("viewer_bg")))
         self.load(QUrl(self.server.url("/index.html" + ("?theme=dark" if theme.is_dark() else ""))))
 
+    # -- Knopf unten rechts (ein Qt-Knopf über der Webseite, z. B. „🖨 An den Slicer“)
+    def set_corner(self, w) -> None:
+        self._corner = w
+        w.setParent(self)
+        self.place_corner()
+
+    def place_corner(self) -> None:
+        w = getattr(self, "_corner", None)
+        if w is None:
+            return
+        w.adjustSize()
+        w.move(self.width() - w.width() - 12, self.height() - w.height() - 34)   # über der Achsen-Beschriftung
+        w.raise_()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.place_corner()
+
     # -- Nachrichten aus JavaScript
     def _on_message(self, msg: dict):
         t = msg.get("type")

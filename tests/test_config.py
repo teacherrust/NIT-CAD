@@ -43,3 +43,10 @@ def test_portable_ordner(tmp_path, monkeypatch):
     assert config.portable_dirs(tmp_path) == [config.ROOT / "tools", tmp_path / "tools"]
     monkeypatch.setattr(config, "FROZEN", True)       # installiert: zuerst der Benutzerordner
     assert config.portable_dirs(tmp_path)[0] == tmp_path / "tools"
+
+
+def test_fertige_chat_adressen():
+    namen = {name: url for name, url, _tip in config.CHAT_PRESETS}
+    assert namen["AIS.chat"] == config.DEFAULTS["chat_url"]
+    assert namen["fobizz"] == "https://app.fobizz.com/go"   # Schüler-Login von fobizz
+    assert all(url.startswith("https://") for url in namen.values())

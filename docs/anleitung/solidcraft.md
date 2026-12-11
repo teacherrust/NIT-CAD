@@ -13,7 +13,7 @@ im Konstruktionsbaum. Das Ergebnis hat echte Flächen. Deshalb gehen **STEP**-Ex
 
 > **In NIT-CAD:** 📖 Anleitung → SolidCraft → **▶ Beispiel laden und berechnen**
 
-![Reiter SolidCraft mit dem Einkaufswagenchip](../../app/anleitung/img/solidcraft_modell.png?v=1.2.0)
+![Reiter SolidCraft mit dem Einkaufswagenchip](../../app/anleitung/img/solidcraft_modell.png?v=1.2.1)
 
 ## So sieht ein SolidCraft-Skript aus
 
@@ -51,7 +51,7 @@ Lehrkraft. Die Anweisung enthält die wichtigsten SolidCraft-Befehle, damit die 
 Konstruktionsbefehlen und nicht aus Programmcode. Im Reiter **Parameter** stehen die Regler aus den
 `parameters.add`-Befehlen. Den Bereich setzt der `comment`, z. B. `"[10:1:200] Breite in mm"`.
 
-![Parameter-Regler im Reiter SolidCraft](../../app/anleitung/img/solidcraft_regler.png?v=1.2.0)
+![Parameter-Regler im Reiter SolidCraft](../../app/anleitung/img/solidcraft_regler.png?v=1.2.1)
 
 ### 4. Fehler finden
 
@@ -62,7 +62,8 @@ Konstruktionsbefehlen und nicht aus Programmcode. Im Reiter **Parameter** stehen
 
 ### 5. Weitergeben
 
-- **📁 Datei:** STL und 3MF für den 3D-Druck, STEP für andere CAD-Programme.
+- **🖨 An …** (unten rechts in der 3D-Ansicht): öffnet das Teil direkt im Slicer für den 3D-Drucker.
+- **📁 Datei:** STL und 3MF für den 3D-Druck, STEP für andere CAD-Programme, SVG und DXF für den Lasercutter.
 - **🧩 In SolidCraft öffnen:** speichert die Konstruktion als SolidCraft-Design (`.sc`) und öffnet sie in der
   SolidCraft-Oberfläche. Dort siehst du den Konstruktionsbaum und kannst mit der Maus weiterarbeiten.
 - **FEM** (unten): [Festigkeit berechnen](fem.md).
