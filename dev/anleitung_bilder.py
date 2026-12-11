@@ -75,8 +75,8 @@ textarea {{ width: calc(100% - 32px); margin: 6px 16px; height: 60px; border: 1p
 </style></head><body>
 <header>KI-Chat · Beispielansicht</header>
 <div class="msg ich">{html.escape(prompt)}</div>
-<div class="msg ki">Gern! Hier ist dein Einkaufswagenchip als FreeCAD-Skript. Alle Maße stehen oben als Parameter, du
-kannst sie links mit den Schiebereglern ändern.
+<div class="msg ki">Gern! Hier ist dein Einkaufswagenchip als FreeCAD-Skript. Alle Maße stehen oben als Parameter. Du
+kannst sie links im Reiter „Parameter“ mit den Schiebereglern ändern.
 <pre><code class="language-python">{html.escape(code)}</code></pre>
 Der Chip ist so groß wie eine 1-Euro-Münze. Möchtest du die Kanten abrunden oder andere Initialen?</div>
 <textarea id="eingabe" placeholder="Nachricht schreiben …"></textarea>
@@ -217,7 +217,7 @@ def build(a: Ablauf):
     # Überblick mit Chat rechts
     a.add(lambda w: w.chat.view.page().runJavaScript("window.scrollTo(0, 120)"), settle=800)
     a.add(lambda w: save(callouts(w, [
-        (1, w.side_buttons["chat"].parentWidget(), "mm"), (2, w.mode_bar, "ma"), (3, w.findChild(QToolBar), "mr"),
+        (1, w.side_buttons["chat"].parentWidget(), "mm"), (2, w.findChild(QToolBar), "mr"), (3, w.mode_bar, "ma"),
         (4, w.viewer, "ml"), (5, w.tabs, "or"), (6, w.right, "or")]), IMG / "ueberblick.png"))
     a.add(lambda w: save(w.grab(), DOCS / "bild_fenster.png", 1600))
     a.add(lambda w: w.chat.view.page().runJavaScript("window.scrollTo(0, document.body.scrollHeight)"), settle=800)

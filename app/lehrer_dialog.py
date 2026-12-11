@@ -11,10 +11,11 @@ import lehrer_vorlagen as L
 
 
 class VorlageDialog(QDialog):
-    def __init__(self, vorlage: dict, copy_fn, save_dir: Path, parent=None):
+    def __init__(self, vorlage: dict, copy_fn, save_dir: Path, parent=None, open_fn=None):
         super().__init__(parent)
         self.vorlage = vorlage
         self.copy_fn = copy_fn
+        self.open_fn = open_fn          # öffnet eine Adresse im Standard-Browser
         self.save_dir = save_dir
         self.setWindowTitle(f"AIS.chat-Dialogpartner – {vorlage['titel']}")
         self.setWindowFlag(Qt.WindowType.Tool, True)     # bleibt über dem Hauptfenster
@@ -29,6 +30,8 @@ class VorlageDialog(QDialog):
         info.setStyleSheet("background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; "
                            "padding:8px; color:#1e3a8a;")
         outer.addWidget(info)
+        if vorlage.get("link"):
+            outer.addWidget(self._link_box(vorlage["link"]))
 
         host = QWidget()
         lay = QVBoxLayout(host)
@@ -55,6 +58,33 @@ class VorlageDialog(QDialog):
         bottom.addWidget(b_close)
         outer.addLayout(bottom)
 
+    def _link_box(self, url: str) -> QWidget:
+        """Fertiger Dialogpartner in AIS.chat: öffnen oder Link kopieren."""
+        box = QWidget()
+        box.setObjectName("linkbox")
+        box.setStyleSheet("#linkbox { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; }")
+        v = QVBoxLayout(box)
+        v.setContentsMargins(8, 6, 8, 6)
+        head = QHBoxLayout()
+        lab = QLabel(f"<b>Fertiger Dialogpartner in AIS.chat:</b><br><span style='color:#166534'>{url}</span>")
+        lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        lab.setWordWrap(True)
+        head.addWidget(lab, 1)
+        if self.open_fn:
+            b_open = QPushButton("In AIS.chat öffnen")
+            b_open.setToolTip("Öffnet den Dialogpartner im Standard-Browser")
+            b_open.clicked.connect(lambda: self.open_fn(url))
+            head.addWidget(b_open)
+        b_copy = QPushButton("Link kopieren")
+        b_copy.clicked.connect(lambda: self._copy(url, b_copy))
+        head.addWidget(b_copy)
+        v.addLayout(head)
+        hint = QLabel(L.LINK_HINWEIS)
+        hint.setWordWrap(True)
+        hint.setStyleSheet("color:#166534; font-size:11px;")
+        v.addWidget(hint)
+        return box
+
     def _field(self, label: str, text: str) -> QWidget:
         w = QWidget()
         v = QVBoxLayout(w)
@@ -62,8 +92,10 @@ class VorlageDialog(QDialog):
         head = QHBoxLayout()
         lab = QLabel(f"<b>{label}</b>")
         lab.setWordWrap(True)
-        count = QLabel(f"{len(text)} Zeichen")
-        count.setStyleSheet("color:#94a3b8; font-size:11px;")
+        limit = L.GRENZEN.get(label)
+        count = QLabel(f"{len(text)} / {limit} Zeichen" if limit else f"{len(text)} Zeichen")
+        over = bool(limit) and len(text) > limit
+        count.setStyleSheet(f"color:{'#b91c1c' if over else '#94a3b8'}; font-size:11px;")
         btn = QPushButton("Kopieren")
         btn.setFixedWidth(110)
         btn.clicked.connect(lambda: self._copy(text, btn))

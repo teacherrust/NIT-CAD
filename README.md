@@ -154,6 +154,7 @@ app/
   viewer/              3D-Ansicht (three.js): Modell, Flächenwahl, FEM-Farben
   anleitung/           Anleitung in der App (HTML, Bilder); beispiele/ die Beispieldateien
   lehrer_vorlagen.py   Dialogpartner-Vorlagen; prompts.py Start-Anweisungen
+  dialogpartner/       Instruktionen der AIS.chat-Dialogpartner (Textdateien)
 docs/anleitung/        Anleitung für GitHub (Markdown)
 dev/
   anleitung_beispiele.py   setzt den Beispiel-Code in beide Anleitungen ein

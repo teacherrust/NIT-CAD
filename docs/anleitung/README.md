@@ -16,8 +16,8 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 | Nr. | Bereich | Wozu? |
 |---|---|---|
 | 1 | **Leiste ganz links** | Wählt, was rechts zu sehen ist: 💬 KI-Chat, 🌐 Browser, 📖 Anleitung. Ein zweiter Klick blendet die rechte Seite aus. Unten: 🎓 Lehrkräfte, ❓ Hilfe, ⚙ Optionen. |
-| 2 | **Reiter** | Ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape. Jeder Reiter merkt sich seinen eigenen Code. |
-| 3 | **Werkzeugleiste** | ▶ Berechnen, 📋 Einfügen, 💬 An Chat, 📁 Datei (Speichern, STL/STEP), 🧩 im CAD-Programm öffnen, ☁ Onshape. |
+| 2 | **Werkzeugleiste** | 📁 Datei ganz links (Speichern, STL/STEP), daneben ▶ Berechnen, 📋 Einfügen, 💬 An Chat, ☁️ Onshape und 🧩 im CAD-Programm öffnen. |
+| 3 | **Reiter** | Ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape. Jeder Reiter merkt sich seinen eigenen Code. Rechts daneben: **Auto-Übernahme** und **Live**. |
 | 4 | **3D-Ansicht** | Linke Maustaste: drehen · rechte Maustaste: verschieben · Mausrad: zoomen. Unten links stehen die Maße. |
 | 5 | **Code · Parameter · Verlauf · Meldungen · FEM** | Der Code, die Schieberegler, alle früheren Versionen, Fehlermeldungen und die Festigkeitsrechnung. |
 | 6 | **Rechte Seite** | Der KI-Chat (AIS.chat), ein Browser oder die Anleitung. |

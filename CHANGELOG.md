@@ -6,12 +6,43 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.1.0] – 2026-12-11
+
+### Hinzugefügt
+
+- **Fertige Dialogpartner in AIS.chat:** Unter 🎓 Lehrkräfte öffnet „Fertig in AIS.chat öffnen: …“ einen schon
+  eingerichteten Dialogpartner im Standard-Browser. Das Vorlagen-Fenster zeigt den Link mit „In AIS.chat öffnen“
+  und „Link kopieren“, dazu den Hinweis, dass man im Browser bei AIS.chat als Lehrkraft angemeldet sein muss.
+  Fertig eingerichtet sind **Free** (FreeCAD), **Kim** (SolidCraft), **Ronja** (PythonSCAD), **Ranya** (OpenSCAD)
+  und **Helene** (Onshape).
+- Die Instruktionen der Dialogpartner liegen als Textdateien in `app/dialogpartner/`.
+
 ### Geändert
 
+- **Obere Leiste aufgeräumt**, wie in anderen Programmen üblich: 📁 Datei ganz links, daneben ▶ Berechnen (als
+  hervorgehobener Knopf) und 📋 Einfügen, dann 💬 An Chat, ☁️ Onshape und 🧩 im CAD-Programm öffnen. Die Reiter
+  stehen jetzt unter der Leiste, die Schalter Auto-Übernahme und Live rechts daneben. Die Bilder der Anleitung
+  sind neu erzeugt.
+- **Alle sechs Dialogpartner-Vorlagen** folgen dem neuen AIS.chat-Formular: Name des Dialogpartners,
+  Kurzbeschreibung, Sprachmodell, Instruktionen und Einstiegsfrage. Die Instruktionen sind wie das
+  AIS.chat-Beispiel gegliedert (Simulierte Person, Zielgruppe, Kontext, Verhalten). Dazu kommen eine
+  Befehlsreferenz, Regeln für den 3D-Druck, die echten Fehlermeldungen mit Lösungen und ein vollständiges
+  Beispiel. Befehle und Beispiele sind mit FreeCAD 1.1, SolidCraft 0.61, PythonSCAD 1.2 und OpenSCAD 2021.01
+  geprüft; bei Onshape die Grundbausteine live, der Rest nach der Onshape-Dokumentation.
+- Neue Namen: **Free** (FreeCAD), **Ronja** (PythonSCAD), **Ranya** (OpenSCAD), **Helene** (Onshape). Kim bleibt
+  bei SolidCraft und beim Coach.
+- Das Vorlagen-Fenster zeigt bei Kurzbeschreibung (500) und Instruktionen (50.000) die Zeichengrenze an.
 - **Neues Logo:** ein Mix aus dem NIT-Logo (Buchstaben, helles W, Eckklammern) und dem bisherigen CAD-Logo
   (3D-Extrusion, Maßlinie, KI-Funke). Symbole, Banner und Bilder der Anleitung sind neu erzeugt.
 - `dev/logo.py` erzeugt aus `app/icons/nitcad.svg` alle Symbolgrößen, eine Windows-ICO-Datei mit mehreren
   Größen und das Banner.
+
+### Sicherheit
+
+- **⚙ Optionen → Sicherheit** erklärt jetzt, warum die beiden Kästchen besser leer bleiben. Die Anleitung
+  „Sicherheit“ enthält dieselbe Empfehlung.
+- Die Sicherheitsprüfung meldet jetzt auch PythonSCAD-Befehle, die Code oder Dateien von außen laden:
+  `nimport` (Python-Code aus dem Internet), `osimport`, `osinclude`, `osuse` und `scad`.
 
 ## [1.0.0] – 2026-12-11
 
@@ -44,5 +75,6 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.0.0...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/teacherrust/NIT-CAD/releases/tag/v1.0.0

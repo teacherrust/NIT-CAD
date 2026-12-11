@@ -125,8 +125,18 @@ class SettingsDialog(QDialog):
         # --- Sicherheit (für Lehrkräfte)
         sec = QGroupBox("Sicherheit (für Lehrkräfte – die Voreinstellung ist die sichere)")
         sl = QVBoxLayout(sec)
+        warum = QLabel(
+            "<b>Empfehlung: beide Kästchen leer lassen.</b> PythonSCAD- und FreeCAD-Skripte sind echtes Python. "
+            "Sie dürfen auf diesem Rechner alles, was das angemeldete Konto darf: Dateien löschen, Programme "
+            "starten, Daten ins Internet schicken. Eine KI kann sich irren, und ein eingefügter Text oder eine "
+            "Webseite kann ihr schädlichen Code unterschieben. Der Klick auf „▶ Ausführen“ gibt den Lernenden einen "
+            "Moment zum Hinschauen, und die Prüfung markiert auffällige Befehle rot. Die SolidCraft-Datei-Befehle "
+            "braucht eine Konstruktion nie, denn Speichern und Exportieren erledigt NIT-CAD selbst.")
+        warum.setWordWrap(True)
+        warum.setStyleSheet("color:#475569;")
+        sl.addWidget(warum)
         self.py_auto = QCheckBox("PythonSCAD und FreeCAD: Code aus Chat und Browser sofort ausführen "
-                                 "(sonst erst nach Klick auf ▶ Berechnen)")
+                                 "(sonst erst nach Klick auf ▶ Ausführen)")
         self.py_auto.setChecked(bool(cfg.get("python_auto_run", False)))
         self.py_auto.setToolTip("Python-Code kann alles, was das angemeldete Konto darf (Dateien löschen, Programme "
                                 "starten). Auffälliger Code wird auch mit diesem Haken nie automatisch ausgeführt.")
@@ -389,19 +399,29 @@ class MainWindow(QMainWindow):
         self.left_split.addWidget(bottom)
         self.left_split.setSizes([520, 400])
 
+        # oben die Leiste (Datei ganz links), darunter die Reiter, dann 3D-Ansicht und Code
         left = QWidget()
         ll = QVBoxLayout(left)
-        ll.setContentsMargins(0, 4, 0, 0)
+        ll.setContentsMargins(0, 0, 0, 0)
         ll.setSpacing(0)
         toolbar = self._build_toolbar()
         top = QWidget()
         tl = QHBoxLayout(top)
-        tl.setContentsMargins(4, 0, 4, 0)
+        tl.setContentsMargins(6, 6, 6, 0)
         tl.setSpacing(4)
         tl.addWidget(self.mode_bar, 0, Qt.AlignmentFlag.AlignBottom)
         tl.addStretch(1)
-        ll.addWidget(top)
+        # Schalter für den Code des Reiters: rechts neben den Reitern
+        self.cb_auto = QCheckBox("Auto-Übernahme")
+        self.cb_auto.setToolTip("Wird im Chat Code kopiert, erscheint er sofort im passenden Reiter und wird berechnet.")
+        self.cb_auto.setChecked(bool(self.cfg.get("auto_clipboard", True)))
+        self.cb_live = QCheckBox("Live")
+        self.cb_live.setToolTip("Beim Tippen im Editor automatisch neu berechnen")
+        for cb in (self.cb_auto, self.cb_live):
+            cb.setStyleSheet("QCheckBox { color:#334155; spacing:5px; padding:0 4px 4px 4px; }")
+            tl.addWidget(cb, 0, Qt.AlignmentFlag.AlignVCenter)
         ll.addWidget(toolbar)
+        ll.addWidget(top)
         ll.addWidget(self.left_split, 1)
 
         # --- rechte Seite: KI-Chat, Browser oder Anleitung (Auswahl über die Leiste ganz links)
@@ -490,6 +510,13 @@ class MainWindow(QMainWindow):
         tm = QMenu(teacher)
         for i, vorlage in enumerate(lehrer_vorlagen.VORLAGEN):
             tm.addAction(f"Dialogpartner: {vorlage['titel']}", lambda i=i: self.open_template(i))
+        fertig = [v for v in lehrer_vorlagen.VORLAGEN if v.get("link")]
+        if fertig:
+            tm.addSeparator()
+            for vorlage in fertig:
+                name = dict(vorlage["felder"]).get("Name des Dialogpartners", vorlage["titel"])
+                tm.addAction(f"Fertig in AIS.chat öffnen: {name}",
+                             lambda u=vorlage["link"]: self.open_dialogpartner(u))
         teacher.setMenu(tm)
         side_button("❓", "Hilfe", "CAD-Programme (portable Versionen laden) und Kurzanleitung").clicked.connect(
             lambda: self.show_help())
@@ -545,44 +572,37 @@ class MainWindow(QMainWindow):
             self.browser.open(value)
 
     def _build_toolbar(self) -> QToolBar:
+        """Obere Leiste wie üblich: Datei ganz links, dann Berechnen/Einfügen, dann Chat und die anderen
+        Programme. Die Schalter Auto-Übernahme und Live stehen rechts neben den Reitern (_build_ui)."""
         tb = QToolBar()
         tb.setMovable(False)
         tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
-        tb.setStyleSheet("QToolBar { border-bottom:1px solid #d1d5db; border-top:1px solid #d1d5db;"
-                         " spacing:2px; padding:2px; background:#ffffff; }")
+        tb.setStyleSheet(
+            "QToolBar { background:#f8fafc; border:none; border-bottom:1px solid #e2e8f0;"
+            " padding:3px 6px; spacing:3px; }"
+            "QToolBar::separator { width:1px; background:#e2e8f0; margin:5px 6px; }"
+            "QToolBar QToolButton { padding:4px 10px; border:1px solid transparent; border-radius:6px;"
+            " color:#1e293b; }"
+            "QToolBar QToolButton:hover { background:#e2e8f0; }"
+            "QToolBar QToolButton:pressed, QToolBar QToolButton:open { background:#cbd5e1; }"
+            "QToolBar QToolButton:disabled { color:#94a3b8; }"
+            "QToolBar QToolButton::menu-indicator { image:none; width:0px; }"
+            "QToolBar QToolButton#berechnen { background:#2563eb; color:#ffffff; font-weight:600; }"
+            "QToolBar QToolButton#berechnen:hover { background:#1d4ed8; }"
+            "QToolBar QToolButton#berechnen:pressed { background:#1e40af; }"
+            "QToolBar QCheckBox { color:#334155; spacing:5px; padding:0 6px; }")
 
-        self.act_render = QAction("▶ Berechnen", self)
-        self.act_render.setToolTip("Modell berechnen (F5 oder Strg+Enter)")
-        self.act_render.triggered.connect(lambda: self.render_now("Editor"))
-        tb.addAction(self.act_render)
+        def menu_button(text: str, tip: str = "") -> tuple[QToolButton, QMenu]:
+            btn = QToolButton()
+            btn.setText(text + " ▾")
+            btn.setToolTip(tip)
+            btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+            menu = QMenu(btn)
+            btn.setMenu(menu)
+            return btn, menu
 
-        act_paste = QAction("📋 Einfügen", self)
-        act_paste.setToolTip("Code aus der Zwischenablage einfügen und berechnen (Strg+Umschalt+V)")
-        act_paste.triggered.connect(self.paste_from_clipboard)
-        tb.addAction(act_paste)
-
-        self.cb_auto = QCheckBox("Auto-Übernahme")
-        self.cb_auto.setToolTip("Wird im Chat Code kopiert, erscheint er sofort im passenden Reiter und wird berechnet.")
-        self.cb_auto.setChecked(bool(self.cfg.get("auto_clipboard", True)))
-        tb.addWidget(self.cb_auto)
-        self.cb_live = QCheckBox("Live")
-        self.cb_live.setToolTip("Beim Tippen im Editor automatisch neu berechnen")
-        tb.addWidget(self.cb_live)
-        tb.addSeparator()
-
-        chat_btn = QToolButton()
-        chat_btn.setText("💬 An Chat")
-        chat_btn.setToolTip("Etwas in das Eingabefeld des Chats einfügen")
-        chat_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.chat_menu = QMenu(chat_btn)
-        self.chat_menu.aboutToShow.connect(self._fill_chat_menu)
-        chat_btn.setMenu(self.chat_menu)
-        tb.addWidget(chat_btn)
-
-        file_btn = QToolButton()
-        file_btn.setText("📁 Datei")
-        file_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        fm = QMenu(file_btn)
+        # 1. Datei (ganz links, wie in jedem Programm)
+        file_btn, fm = menu_button("📁 Datei", "Neu, Öffnen, Speichern und Exportieren")
         fm.addAction("Neu", self.new_file, QKeySequence.StandardKey.New)
         fm.addAction("Öffnen …", self.open_dialog, QKeySequence.StandardKey.Open)
         fm.addAction("Speichern", self.save, QKeySequence.StandardKey.Save)
@@ -595,25 +615,39 @@ class MainWindow(QMainWindow):
         fm.addSeparator()
         fm.addAction("Arbeitsordner öffnen",
                      lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.work_dir))))
-        file_btn.setMenu(fm)
         self.addActions(fm.actions())  # Strg+N/O/S im ganzen Fenster
         tb.addWidget(file_btn)
+        tb.addSeparator()
+
+        # 2. Rechnen und Code holen
+        self.act_render = QAction("▶ Berechnen", self)
+        self.act_render.setToolTip("Modell berechnen (F5 oder Strg+Enter)")
+        self.act_render.triggered.connect(lambda: self.render_now("Editor"))
+        tb.addAction(self.act_render)
+        tb.widgetForAction(self.act_render).setObjectName("berechnen")
+
+        act_paste = QAction("📋 Einfügen", self)
+        act_paste.setToolTip("Code aus der Zwischenablage einfügen und berechnen (Strg+Umschalt+V)")
+        act_paste.triggered.connect(self.paste_from_clipboard)
+        tb.addAction(act_paste)
+        tb.addSeparator()
+
+        # 3. Austausch: Chat und andere Programme
+        chat_btn, self.chat_menu = menu_button("💬 An Chat", "Etwas in das Eingabefeld des Chats einfügen")
+        self.chat_menu.aboutToShow.connect(self._fill_chat_menu)
+        tb.addWidget(chat_btn)
+
+        on_btn, om = menu_button("☁️ Onshape", "Modell nach Onshape senden, Onshape-Dokument öffnen")
+        self.act_push = om.addAction("Aktuelles Modell nach Onshape senden …", self.push_to_onshape)
+        self.act_open_onshape = om.addAction("Onshape-Dokument im Browser öffnen", self.open_onshape)
+        om.addSeparator()
+        om.addAction("API-Schlüssel / Verbindung …", self.open_settings)
+        tb.addWidget(on_btn)
 
         self.act_freecad = QAction("🧩 In FreeCAD öffnen", self)
         self.act_freecad.setToolTip("Das berechnete Modell in der Programmoberfläche öffnen und dort weiterbearbeiten")
         self.act_freecad.triggered.connect(self.open_in_app)
         tb.addAction(self.act_freecad)
-
-        on_btn = QToolButton()
-        on_btn.setText("☁ Onshape")
-        on_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        om = QMenu(on_btn)
-        self.act_push = om.addAction("Aktuelles Modell nach Onshape senden …", self.push_to_onshape)
-        self.act_open_onshape = om.addAction("Onshape-Dokument im Browser öffnen", self.open_onshape)
-        om.addSeparator()
-        om.addAction("API-Schlüssel / Verbindung …", self.open_settings)
-        on_btn.setMenu(om)
-        tb.addWidget(on_btn)
 
         return tb
 
@@ -630,9 +664,16 @@ class MainWindow(QMainWindow):
             other.addAction(md.title, lambda k=md.key: self.send_text(prompts.START[k]))
 
     def open_template(self, index: int):
-        dlg = VorlageDialog(lehrer_vorlagen.VORLAGEN[index], self._to_clipboard, self.work_dir, self)
+        dlg = VorlageDialog(lehrer_vorlagen.VORLAGEN[index], self._to_clipboard, self.work_dir, self,
+                            open_fn=self.open_dialogpartner)
         dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         dlg.show()   # nicht-modal: daneben im Chat das Formular ausfüllen
+
+    def open_dialogpartner(self, url: str):
+        """Fertigen AIS.chat-Dialogpartner im Standard-Browser öffnen."""
+        QDesktopServices.openUrl(QUrl(url))
+        self._status("Im Browser geöffnet. Erscheint nur die Anmeldung für Schülerinnen und Schüler: dort zuerst als "
+                     "Lehrkraft bei AIS.chat anmelden und den Link dann noch einmal öffnen.", 12000)
 
     def _connect(self):
         for eng in (self.renderer, self.onshape):

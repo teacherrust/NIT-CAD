@@ -32,6 +32,9 @@ REGELN = [
     (r"\b(urlopen|urlretrieve|socket|connect|sendall)\s*\(", "baut eine Internetverbindung auf"),
     (r"\b(b64decode|decompress|fromhex|unhexlify)\s*\(", "entschlüsselt versteckte Daten"),
     (r"\b(saveAs|save|exportStep|exportStl|export|write)\s*\(", "speichert Dateien (das erledigt NIT-CAD selbst)"),
+    # PythonSCAD: nimport lädt Python-Code aus dem Internet, osimport/osinclude/osuse lesen Dateien,
+    # scad() führt OpenSCAD-Code aus einem Text aus
+    (r"\b(nimport|osimport|osinclude|osuse|scad)\s*\(", "lädt Code oder Dateien von außen – für eine Konstruktion nicht nötig"),
     (r"FreeCADGui|\bGui\.", "nutzt die FreeCAD-Oberfläche (läuft in NIT-CAD nicht)"),
 ]
 _COMPILED = [(re.compile(p), msg) for p, msg in REGELN]

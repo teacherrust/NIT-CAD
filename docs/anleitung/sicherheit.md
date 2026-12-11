@@ -28,6 +28,7 @@ Vorher prüft NIT-CAD den Code auf Befehle, die eine Konstruktion nicht braucht:
 - `eval`, `exec`, `__import__`, versteckte Zugriffe über `getattr` oder `__…__`
 - Internetzugriffe, Base64-Tricks
 - Speichern und Exportieren auf eigene Faust, `FreeCADGui`
+- PythonSCAD-Befehle, die Code oder Dateien von außen laden (`nimport`, `osimport`, `osinclude`, `osuse`, `scad`)
 
 Findet NIT-CAD so etwas, wird die Leiste **rot**. Sie nennt die Zeilen, und die Zeilen werden im Code markiert.
 Wer trotzdem ausführt, muss das noch einmal bestätigen.
@@ -47,6 +48,13 @@ Unter **⚙ Optionen → Sicherheit** (ab Werk ist beides aus):
   Kurse, die verstehen, was sie tun.
 - **SolidCraft: Datei- und Programmbefehle erlauben**: z. B. für einen Informatikkurs, der mit
   SolidCraft-Befehlen selbst Dateien schreiben soll.
+
+**Empfehlung: beide Kästchen leer lassen.** PythonSCAD- und FreeCAD-Skripte sind echtes Python. Sie dürfen auf dem
+Rechner alles, was das angemeldete Konto darf: Dateien löschen, Programme starten, Daten ins Internet schicken. Eine
+KI kann sich irren, und ein eingefügter Text oder eine Webseite kann ihr schädlichen Code unterschieben. Der Klick
+auf **▶ Ausführen** gibt den Lernenden einen Moment zum Hinschauen, und die Prüfung markiert auffällige Befehle
+rot. Die SolidCraft-Datei-Befehle braucht eine Konstruktion nie, denn Speichern und Exportieren erledigt NIT-CAD
+selbst. Dieses Fenster erklärt das auch direkt in NIT-CAD.
 
 ## Onshape-Schlüssel
 
