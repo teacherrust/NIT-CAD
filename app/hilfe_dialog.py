@@ -1,4 +1,4 @@
-"""Hilfe-Fenster (Reiter „CAD-Programme“ und „Anleitung“) und das einmalige Download-Angebot."""
+"""Hilfe-Fenster (Reiter „CAD-Programme“, „Anleitung“ und „Über NIT-CAD“) und das einmalige Download-Angebot."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QGridLayout
                                QProgressBar, QPushButton, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
 from config import ROOT, TOOL_KINDS, TOOL_NAMES, ToolInfo, portable_dirs
+from version import AUTOR, JAHR, LIZENZ, REPO, VERSION
 from portable import PAGES, approx_size_mb, asset_pattern
 
 HINWEIS_PORTABEL = (
@@ -68,12 +69,13 @@ class HilfeDialog(QDialog):
     def __init__(self, win, parent=None):
         super().__init__(parent or win)
         self.win = win
-        self.setWindowTitle("Hilfe – NIT-CAD")
+        self.setWindowTitle(f"Hilfe – NIT-CAD {VERSION}")
         self.resize(860, 640)
         lay = QVBoxLayout(self)
         self.tabs = QTabWidget()
         self.tabs.addTab(self._programs_tab(), "CAD-Programme")
         self.tabs.addTab(self._guide_tab(), "Anleitung")
+        self.tabs.addTab(self._about_tab(), "Über NIT-CAD")
         lay.addWidget(self.tabs)
         bb = QDialogButtonBox()
         bb.addButton("Schließen", QDialogButtonBox.ButtonRole.RejectRole)
@@ -199,15 +201,53 @@ class HilfeDialog(QDialog):
 
     # ------------------------------------------------------------------ Reiter Anleitung
     def _guide_tab(self) -> QWidget:
+        """Zeigt README.md; Links auf weitere .md-Dateien (docs/anleitung) öffnen im selben Fenster."""
+        tb = QTextBrowser()
+        tb.setOpenLinks(False)
+
+        def show(f: Path):
+            try:
+                # Bilder und Abzeichen sind für GitHub gedacht – im kleinen Fenster weglassen
+                text = "\n".join(ln for ln in f.read_text(encoding="utf-8").splitlines()
+                                 if not ln.lstrip().startswith(("![", "[![")))
+            except OSError:
+                tb.setPlainText(f"{f.name} wurde nicht gefunden.")
+                return
+            tb.document().setBaseUrl(QUrl.fromLocalFile(str(f)))
+            tb.setMarkdown(text)
+
+        def clicked(url: QUrl):
+            if url.scheme() in ("http", "https", "mailto"):
+                QDesktopServices.openUrl(url)
+                return
+            if not url.path():                      # nur Sprungmarke auf derselben Seite
+                tb.scrollToAnchor(url.fragment())
+                return
+            full = tb.document().baseUrl().resolved(url)
+            path = Path(full.toLocalFile()) if full.isLocalFile() else None
+            if path and path.suffix.lower() == ".md":
+                show(path)
+            elif path and path.exists():
+                # Ordner zeigen statt die Datei zu starten (.py-Dateien würden sonst ausgeführt)
+                _open_folder(path if path.is_dir() else path.parent)
+
+        tb.anchorClicked.connect(clicked)
+        show(ROOT / "README.md")
+        return tb
+
+    # ------------------------------------------------------------------ Reiter Über NIT-CAD
+    def _about_tab(self) -> QWidget:
+        lic = ROOT / "LICENSE"
         tb = QTextBrowser()
         tb.setOpenExternalLinks(True)
-        f = ROOT / "README.md"
-        try:
-            # Bilder (Banner, Bildschirmfotos) sind für GitHub gedacht – im kleinen Fenster weglassen
-            text = "\n".join(ln for ln in f.read_text(encoding="utf-8").splitlines() if not ln.startswith("!["))
-            tb.setMarkdown(text)
-        except OSError:
-            tb.setPlainText("README.md wurde nicht gefunden.")
+        icon = ROOT / "app" / "icons" / "nitcad_128.png"
+        tb.setHtml(
+            f"<p><img src='{QUrl.fromLocalFile(str(icon)).toString()}' width='96' height='96'></p>"
+            f"<h2>NIT-CAD {VERSION}</h2><p><b>Konstruieren mit KI – sofort in 3D</b></p>"
+            f"<p>© {JAHR} {AUTOR} · {LIZENZ}-Lizenz<br><a href='{REPO}'>{REPO}</a></p>"
+            "<p>NIT-CAD startet FreeCAD, SolidCraft, PythonSCAD, OpenSCAD und Onshape – diese Programme gehören "
+            "nicht zu NIT-CAD und haben eigene Lizenzen. Die 3D-Ansicht nutzt three.js (MIT-Lizenz).</p>"
+            "<pre style='font-size:11px'>" + (lic.read_text(encoding="utf-8") if lic.exists() else "") + "</pre>")
         return tb
 
     def show_programs(self):

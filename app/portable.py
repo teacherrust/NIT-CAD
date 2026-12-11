@@ -28,6 +28,7 @@ import requests
 from PySide6.QtCore import QObject, Signal
 
 from config import IS_MAC, IS_WIN, NO_WINDOW, TOOL_NAMES, portable_dirs
+from version import VERSION
 
 REPOS = {"openscad": "openscad/openscad", "pythonscad": "pythonscad/pythonscad", "freecad": "FreeCAD/FreeCAD",
          "solidcraft": "tangency-labs/solidcraft"}
@@ -39,7 +40,7 @@ RELEASE_PAGES = {k: f"https://github.com/{r}/releases" for k, r in REPOS.items()
 # OpenSCAD: die letzte „fertige“ Version ist von 2021 (ohne den schnellen Manifold-Rechenkern);
 # deshalb auch Release-Kandidaten zulassen. FreeCAD-Wochenversionen nicht.
 ALLOW_PRERELEASE = {"openscad": True, "pythonscad": False, "freecad": False, "solidcraft": False}
-UA = {"User-Agent": "NIT-CAD", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": f"NIT-CAD/{VERSION}", "Accept": "application/vnd.github+json"}
 
 
 def platform_key() -> str:

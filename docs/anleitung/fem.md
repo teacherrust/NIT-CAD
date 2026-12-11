@@ -1,3 +1,7 @@
+**Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
+[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · FEM ·
+[Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
+
 # FEM in NIT-CAD – hält mein Bauteil?
 
 *Finite-Elemente-Methode für die Oberstufe · in den Reitern FreeCAD und SolidCraft*
@@ -43,12 +47,12 @@ einfache Tetraeder mit 4 Knoten.
 4. **▶ FEM berechnen**. Nach einigen Sekunden ist das Teil eingefärbt: blau heißt kaum belastet, rot heißt
    stark belastet. Eine Kugel markiert die höchste Spannung.
 
-![Einspannung (blau) und Kraftfläche (rot)](../app/anleitung/img/fem_flaechen.png)
+![Einspannung (blau) und Kraftfläche (rot)](../../app/anleitung/img/fem_flaechen.png)
 
 *Einkaufswagenchip: Das Loch ist eingespannt (der Schlüsselring), am Rand des Chips wird mit 50 N nach links
 gezogen.*
 
-![Spannungsverteilung](../app/anleitung/img/fem_ergebnis.png)
+![Spannungsverteilung](../../app/anleitung/img/fem_ergebnis.png)
 
 *Ergebnis (PLA, Netz mittel, 12.485 Knoten, etwa 10 s): Die größte Vergleichsspannung von 9,9 N/mm² liegt am
 Übergang vom Chip zum Griff. Sicherheit S = 50 / 9,9 ≈ 5 → ausreichend.*
@@ -124,7 +128,7 @@ $f = 0{,}1905\ \text{mm}$.
 | fein | 60,6 N/mm² | 0,1910 mm | ≈ 3 s |
 | *von Hand* | *60,0 N/mm²* | *0,1905 mm* | |
 
-![Biegebalken](../app/anleitung/img/fem_balken.png)
+![Biegebalken](../../app/anleitung/img/fem_balken.png)
 
 *Oben Zug, unten Druck, in der Mitte (neutrale Faser) fast keine Spannung. Verformung 20-fach überhöht.*
 

@@ -30,6 +30,7 @@ import prompts
 import sicherheit
 import solidcraft
 import umzug
+from version import AUTOR, JAHR, LIZENZ, VERSION
 from browser_panel import BrowserPanel
 from chat_panel import ChatPanel
 from codeutil import detect_mode, extract_code
@@ -458,7 +459,7 @@ class MainWindow(QMainWindow):
         if ICON.exists():
             logo.setPixmap(QPixmap(str(ICON)).scaled(46, 46, Qt.AspectRatioMode.KeepAspectRatio,
                                                     Qt.TransformationMode.SmoothTransformation))
-        logo.setToolTip("NIT-CAD – Konstruieren mit KI")
+        logo.setToolTip(f"NIT-CAD {VERSION} – Konstruieren mit KI\n© {JAHR} {AUTOR} · {LIZENZ}-Lizenz")
         name = QLabel("NIT-CAD")
         name.setAlignment(Qt.AlignmentFlag.AlignCenter)
         name.setStyleSheet("font-weight:700; font-size:11px; letter-spacing:0.5px;")
@@ -1536,6 +1537,7 @@ def main():
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     QCoreApplication.setOrganizationName(APP)
     QCoreApplication.setApplicationName(APP)
+    QCoreApplication.setApplicationVersion(VERSION)
     if IS_WIN:   # eigenes Symbol in der Taskleiste statt dem von Python
         try:
             import ctypes
