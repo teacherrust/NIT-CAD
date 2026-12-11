@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – So funktioniert es</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../icons/nitcad_64.png" alt="NIT-CAD-Logo">
+  <h1>NIT-CAD <small>Konstruieren mit KI – sofort in 3D</small></h1>
+</div>
+
+<p>Du beschreibst der KI im Chat ein Bauteil, zum Beispiel einen Schlüsselanhänger. Die KI schreibt den Code dafür.
+NIT-CAD übernimmt den Code, rechnet ihn mit einem echten CAD-Programm und zeigt dir sofort den 3D-Körper.
+Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst mit <a href="fem.html">FEM</a>,
+ob es hält.</p>
+
+<figure>
+  <img src="img/ueberblick.png" alt="Das Fenster von NIT-CAD mit nummerierten Bereichen">
+  <figcaption>Das Fenster von NIT-CAD. Die Nummern erklärt die Tabelle darunter.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Nr.</th><th>Bereich</th><th>Wozu?</th></tr>
+  <tr><td>1</td><td><b>Leiste ganz links</b></td><td>Wählt, was rechts zu sehen ist: 💬 KI-Chat, 🌐 Browser, 📖 Anleitung.
+    Ein zweiter Klick auf denselben Knopf blendet die rechte Seite aus. Unten: 🎓 Lehrkräfte, ❓ Hilfe, ⚙ Optionen.</td></tr>
+  <tr><td>2</td><td><b>Reiter</b></td><td>Ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape.
+    Jeder Reiter merkt sich seinen eigenen Code.</td></tr>
+  <tr><td>3</td><td><b>Werkzeugleiste</b></td><td>▶ Berechnen, 📋 Einfügen, 💬 An Chat, 📁 Datei (Speichern, STL/STEP), 🧩 im
+    CAD-Programm öffnen, ☁ Onshape.</td></tr>
+  <tr><td>4</td><td><b>3D-Ansicht</b></td><td>Linke Maustaste: drehen · rechte Maustaste: verschieben · Mausrad: zoomen.
+    Oben rechts stehen die Maße des Körpers.</td></tr>
+  <tr><td>5</td><td><b>Code · Parameter · Verlauf · Meldungen · FEM</b></td><td>Der Code, die Schieberegler, alle
+    früheren Versionen, Fehlermeldungen und die Festigkeitsrechnung.</td></tr>
+  <tr><td>6</td><td><b>Rechte Seite</b></td><td>Der KI-Chat (AIS.chat), ein Browser oder diese Anleitung.</td></tr>
+</table>
+
+<h2 id="ablauf">So läuft es ab</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Reiter wählen</h3>
+  <p>Welches Programm passt? Die Karten unten helfen. Für den Einstieg eignen sich <b>FreeCAD</b> und
+  <b>OpenSCAD</b>.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Die KI vorbereiten</h3>
+  <p>Die KI muss wissen, in welcher Sprache sie schreiben soll. Dafür gibt es zwei Wege:</p>
+  <ul>
+    <li>Deine Lehrkraft hat einen <b>Dialogpartner</b> für dein Programm eingerichtet. Dann öffnest du einfach dessen Link.</li>
+    <li>Oder du klickst auf <b>💬 An Chat → Start-Anweisung für …</b>. NIT-CAD fügt dann eine fertige Anweisung in das
+      Eingabefeld des Chats ein. Abschicken musst du sie selbst.</li>
+  </ul>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Bauteil beschreiben</h3>
+  <p>Beschreibe das Teil so genau wie möglich: Maße in mm, Löcher, Rundungen, Schrift. Du darfst auch
+  ungefähr bleiben, dann fragt die KI nach.</p>
+  <div class="prompt">Ich möchte einen Einkaufswagenchip als Schlüsselanhänger konstruieren. Der Chip ist so groß wie eine
+  1-Euro-Münze (Durchmesser 23,25 mm, 2,33 mm dick). Oben hat er eine 0,5 mm tiefe Mulde mit 2,5 mm Rand. Seitlich
+  hängt ein Griff mit einer Öse (10 mm) und einem 5-mm-Loch für den Schlüsselring, 20 mm von der Mitte entfernt.
+  In die Mulde kommen meine Initialen, 0,5 mm tief. Bitte alle Maße als Parameter.</div>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>Code übernehmen</h3>
+  <p>Unter jedem Codeblock im Chat erscheint der Knopf <span class="knopf gruen">▶ In CAD übernehmen</span>.
+  Ein Klick, und der Code steht links im richtigen Reiter. Ist <b>Auto-Übernahme</b> eingeschaltet, reicht auch
+  das Kopieren des Codes.</p>
+  <figure><img src="img/chat_knopf.png" alt="Codeblock im Chat mit dem Knopf In CAD übernehmen"></figure>
+  <div class="box achtung"><b>FreeCAD und PythonSCAD</b> führen echtes Python aus. Code aus dem Chat oder Browser rechnet
+  NIT-CAD deshalb erst, wenn du ihn durchgesehen und in der gelben Leiste auf <b>▶ Ausführen</b> geklickt hast.
+  Mehr dazu weiter unten bei <a href="#sicherheit">Sicherheit</a>.</div>
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div>
+  <h3>Ansehen, Maße ändern, verbessern</h3>
+  <p>Im Reiter <b>Parameter</b> stehen Schieberegler für alle Maße. Größere Änderungen wünschst du dir im Chat, zum
+  Beispiel: <i>„Mach den Griff 2 mm breiter und runde alle Kanten ab.“</i> Kommt eine Fehlermeldung, klicke auf
+  <b>Fehler an Chat senden</b>. Die KI bekommt dann die Meldung und korrigiert ihren Code.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">6</div><div>
+  <h3>Weitergeben</h3>
+  <p><b>📁 Datei → STL exportieren</b> für den 3D-Drucker. <b>STEP</b> ist für andere CAD-Programme und Onshape
+  gedacht. Mit <b>🧩 In FreeCAD öffnen</b> bzw. <b>In SolidCraft öffnen</b> bearbeitest du das Teil von Hand weiter.
+  Jede berechnete Version landet automatisch im <b>Verlauf</b>.</p>
+</div></div>
+
+<h2 id="reiter">Welcher Reiter für was?</h2>
+<div class="raster">
+  <a class="karte" href="freecad.html"><b>FreeCAD</b><span>Python-Skript mit echten Flächen. Rundungen, STEP für Onshape,
+    FEM. Die beste Wahl für technische Teile.</span></a>
+  <a class="karte" href="solidcraft.html"><b>SolidCraft</b><span>Eine Liste von Befehlen wie in einem Konstruktionsbaum:
+    Skizze, Extrusion, Bohrung. Mit STEP und FEM.</span></a>
+  <a class="karte" href="python.html"><b>PythonSCAD</b><span>OpenSCAD-Körper mit Python: Schleifen, Funktionen,
+    Listen. Gut für den Informatikunterricht.</span></a>
+  <a class="karte" href="scad.html"><b>OpenSCAD</b><span>Die einfachste Sprache: Körper addieren und abziehen. Ideal für
+    den Einstieg und den 3D-Druck.</span></a>
+  <a class="karte" href="onshape.html"><b>Onshape</b><span>FeatureScript in der Cloud. Die Lehrkraft muss einen
+    API-Schlüssel hinterlegen.</span></a>
+  <a class="karte" href="fem.html"><b>FEM (Oberstufe)</b><span>Hält mein Teil? Spannungen und Verformung berechnen –
+    in FreeCAD und SolidCraft.</span></a>
+</div>
+
+<h2 id="sicherheit">Sicherheit</h2>
+<p>Die KI schreibt Programme, und Programme können mehr als Körper bauen. Deshalb gilt in NIT-CAD:</p>
+<ul>
+  <li><b>FreeCAD und PythonSCAD:</b> Code aus dem Chat oder Browser wartet in einer <b>gelben Leiste</b>, bis du
+    auf <b>▶ Ausführen</b> klickst. Findet NIT-CAD verdächtige Befehle (Dateien löschen, Programme starten,
+    Internet), wird die Leiste <b>rot</b> und nennt die Zeilen. Dann frag lieber nach.</li>
+  <li><b>SolidCraft:</b> Befehle zum Speichern und Exportieren sind gesperrt. Das erledigt NIT-CAD selbst.</li>
+  <li><b>Lehrkräfte</b> können beides unter <b>⚙ Optionen → Sicherheit</b> lockern, zum Beispiel für einen
+    Informatikkurs.</li>
+</ul>
+<figure><img src="img/sicherheit_rot.png" alt="Rote Prüfleiste mit verdächtigen Zeilen"><figcaption>Verdächtiger Code:
+  NIT-CAD rechnet ihn nicht und zeigt die Zeilen an.</figcaption></figure>
+
+<h2 id="lehrkraefte">Für Lehrkräfte</h2>
+<ul>
+  <li><b>🎓 Lehrkräfte</b> (links unten) enthält Kopiervorlagen für AIS.chat-Dialogpartner, eine je Programm.
+    Jeden Text kopierst du mit einem Klick in das passende Formularfeld von AIS.chat.</li>
+  <li>Fehlt ein CAD-Programm, lädt NIT-CAD über <b>❓ Hilfe → Programme</b> eine portable Version in den Ordner
+    <code>tools</code>. Einmal gefüllt, lässt sich der Ordner auf alle Schulrechner kopieren.</li>
+  <li>Unter <b>⚙ Optionen</b> stellst du die Chat-Adresse, die Programmpfade, den Onshape-Schlüssel und die
+    Sicherheit ein.</li>
+</ul>
+
+<p class="klein">Das Beispiel „Einkaufswagenchip“ geht auf den Lernbaustein <i>CAD 1 – Einfache Körper erstellen</i>
+von Frank Trittler und Kolja Meyer zurück (<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a>).</p>
+</main>
+</body>
+</html>

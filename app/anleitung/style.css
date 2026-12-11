@@ -1,0 +1,53 @@
+/* NIT-CAD – Anleitungen */
+:root { --blau: #1d4ed8; --dunkel: #0f172a; --grau: #475569; --hell: #f1f5f9; --linie: #e2e8f0; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif; color: var(--dunkel);
+  background: #fff; }
+main { max-width: 860px; margin: 0 auto; padding: 18px 22px 60px; }
+h1 { font-size: 26px; margin: 6px 0 4px; color: #1e3a8a; }
+h1 small { display: block; font-size: 15px; font-weight: 500; color: var(--grau); margin-top: 2px; }
+h2 { font-size: 19px; margin: 30px 0 8px; padding-top: 8px; border-top: 1px solid var(--linie); }
+h3 { font-size: 16px; margin: 18px 0 6px; }
+p { margin: 6px 0 10px; }
+a { color: var(--blau); }
+code, pre { font: 13px/1.45 Consolas, "Cascadia Mono", Menlo, monospace; }
+code { background: var(--hell); padding: 1px 4px; border-radius: 4px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; color: inherit; }
+img { max-width: 100%; border-radius: 8px; border: 1px solid var(--linie); box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+figure { margin: 10px 0 16px; }
+figcaption { font-size: 13px; color: var(--grau); margin-top: 4px; }
+table { border-collapse: collapse; margin: 8px 0 14px; width: 100%; }
+th, td { border: 1px solid var(--linie); padding: 5px 9px; text-align: left; vertical-align: top; }
+th { background: var(--hell); }
+.kopf { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.kopf img { width: 56px; height: 56px; border: none; box-shadow: none; }
+.knopf { display: inline-block; margin: 4px 6px 4px 0; padding: 7px 14px; border-radius: 8px; font-weight: 600;
+  text-decoration: none; background: var(--blau); color: #fff; }
+.knopf:hover { background: #1e40af; }
+.knopf.gruen { background: #059669; } .knopf.gruen:hover { background: #047857; }
+.knopf.hell { background: #e0e7ff; color: #1e3a8a; } .knopf.hell:hover { background: #c7d2fe; }
+.schritt { display: grid; grid-template-columns: 38px 1fr; gap: 10px; margin: 16px 0; }
+.nr { width: 32px; height: 32px; border-radius: 50%; background: var(--blau); color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.schritt h3 { margin-top: 3px; }
+.box { border: 1px solid var(--linie); border-left: 4px solid var(--blau); background: #f8fafc; border-radius: 8px;
+  padding: 10px 14px; margin: 12px 0; }
+.box.tipp { border-left-color: #059669; background: #f0fdf4; }
+.box.achtung { border-left-color: #d97706; background: #fffbeb; }
+.box.ziel { border-left-color: #7c3aed; background: #faf5ff; }
+.prompt { background: #eef2ff; border: 1px dashed #818cf8; border-radius: 8px; padding: 10px 14px; margin: 8px 0;
+  font-style: italic; user-select: all; }
+.raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 12px 0; }
+.karte { border: 1px solid var(--linie); border-radius: 10px; padding: 12px 14px; text-decoration: none;
+  color: var(--dunkel); background: #fff; display: block; }
+.karte:hover { border-color: #93c5fd; background: #f8fbff; }
+.karte b { color: #1e3a8a; font-size: 16px; }
+.karte span { display: block; color: var(--grau); font-size: 13px; margin-top: 3px; }
+details { margin: 10px 0; }
+summary { cursor: pointer; font-weight: 600; color: #1e3a8a; }
+.formel { font-family: "Cambria Math", "STIX Two Math", serif; font-size: 17px; background: var(--hell);
+  padding: 8px 12px; border-radius: 6px; display: inline-block; margin: 4px 0; }
+.klein { font-size: 13px; color: var(--grau); }
+kbd { border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 13px;
+  background: #fff; }

@@ -1,0 +1,360 @@
+"""Erzeugt die Bilder der Anleitung (app/anleitung/img) und für die README (docs/).
+
+Startet NIT-CAD mit eigenen, leeren Test-Einstellungen (nicht deinen echten), spielt die Beispiele durch
+und speichert Bildschirmfotos. Rechts wird statt des echten Chats eine neutrale Beispielseite gezeigt.
+Onshape wird dabei nicht angesprochen (kein Schlüssel in den Test-Einstellungen).
+
+    python dev/anleitung_bilder.py          (dauert gut eine Minute, das Fenster bitte nicht bedienen)
+"""
+from __future__ import annotations
+
+import html
+import math
+import os
+import shutil
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / "app"
+IMG = APP / "anleitung" / "img"
+DOCS = ROOT / "docs"
+ORG = "NIT-CAD-Anleitung"
+sys.path.insert(0, str(APP))
+
+from PySide6.QtCore import QCoreApplication, QPoint, QRectF, QStandardPaths, Qt, QTimer, QUrl  # noqa: E402
+from PySide6.QtGui import QColor, QFont, QPainter, QPen  # noqa: E402
+from PySide6.QtWidgets import QApplication, QToolBar  # noqa: E402
+
+import fem_panel  # noqa: E402
+import main as M  # noqa: E402
+
+LOG: list[str] = []
+TMP = Path(tempfile.mkdtemp(prefix="nitcad_bilder_"))
+
+# Rückfragen im Test automatisch beantworten
+M.QMessageBox.question = lambda *a, **k: M.QMessageBox.StandardButton.No
+M.QMessageBox.information = lambda p, t, text, *a, **k: LOG.append(f"INFO: {text[:160]}")
+M.QMessageBox.warning = lambda p, t, text, *a, **k: (LOG.append(f"WARN: {text[:160]}"),
+                                                    M.QMessageBox.StandardButton.No)[1]
+fem_panel.QMessageBox.information = M.QMessageBox.information
+fem_panel.QMessageBox.warning = M.QMessageBox.warning
+
+
+class _NoOffer:
+    def __init__(self, *a, **k): pass
+    def exec(self): return 0
+    def selected(self): return []
+
+
+M.DownloadOfferDialog = _NoOffer
+
+
+# ------------------------------------------------------------------ Beispiel-Chat (neutral, keine echte Seite)
+def fake_chat() -> Path:
+    prompt = ("Konstruiere einen Einkaufswagenchip als Schlüsselanhänger: so groß wie eine 1-Euro-Münze "
+              "(23,25 mm, 2,33 mm dick), mit Mulde, Griff, Öse und 5-mm-Loch. In die Mulde die Initialen „CAD“. "
+              "Alle Maße als Parameter.")
+    code = (APP / "beispiele" / "chip_freecad.py").read_text(encoding="utf-8")
+    page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>KI-Chat (Beispielansicht)</title>
+<style>
+body {{ font: 15px/1.5 "Segoe UI", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }}
+header {{ background: #334155; color: #fff; padding: 10px 16px; font-weight: 600; }}
+.msg {{ max-width: 90%; margin: 12px 16px; padding: 10px 14px; border-radius: 12px; }}
+.ich {{ background: #dbeafe; margin-left: auto; }}
+.ki {{ background: #fff; border: 1px solid #e2e8f0; }}
+pre {{ background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 12px; max-height: 230px;
+       overflow: auto; }}
+textarea {{ width: calc(100% - 32px); margin: 6px 16px; height: 60px; border: 1px solid #cbd5e1; border-radius: 10px;
+           padding: 8px; font: inherit; }}
+</style></head><body>
+<header>KI-Chat · Beispielansicht</header>
+<div class="msg ich">{html.escape(prompt)}</div>
+<div class="msg ki">Gern! Hier ist dein Einkaufswagenchip als FreeCAD-Skript. Alle Maße stehen oben als Parameter, du
+kannst sie links mit den Schiebereglern ändern.
+<pre><code class="language-python">{html.escape(code)}</code></pre>
+Der Chip ist so groß wie eine 1-Euro-Münze. Möchtest du die Kanten abrunden oder andere Initialen?</div>
+<textarea id="eingabe" placeholder="Nachricht schreiben …"></textarea>
+</body></html>"""
+    f = TMP / "beispiel_chat.html"
+    f.write_text(page, encoding="utf-8")
+    return f
+
+
+# ------------------------------------------------------------------ Bilder
+def save(pix, path: Path, max_w: int = 1400):
+    img = pix.toImage()
+    if img.width() > max_w:
+        img = img.scaledToWidth(max_w, Qt.TransformationMode.SmoothTransformation)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(str(path), "PNG")
+    LOG.append(f"Bild {path.relative_to(ROOT)} ({img.width()}×{img.height()})")
+
+
+def callouts(win, items):
+    """Fenster fotografieren und Bereiche mit nummerierten Markierungen versehen."""
+    pix = win.grab()
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    font = QFont("Segoe UI", 13)
+    font.setBold(True)
+    p.setFont(font)
+    for nr, w, where in items:
+        tl = w.mapTo(win, QPoint(0, 0))
+        r = QRectF(tl.x() + 2, tl.y() + 2, w.width() - 4, w.height() - 4)
+        p.setPen(QPen(QColor("#f97316"), 3))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(r, 6, 6)
+        d = 30 if r.height() > 40 else 24
+        x = {"l": r.x() + 8, "m": r.center().x() - d / 2, "r": r.right() - d - 8, "a": r.right() + 8}[where[1]]
+        y = {"o": r.y() + 8, "m": r.center().y() - d / 2}[where[0]]
+        badge = QRectF(x, y, d, d)
+        p.setPen(QPen(QColor("#ffffff"), 2))
+        p.setBrush(QColor("#f97316"))
+        p.drawEllipse(badge)
+        p.drawText(badge, Qt.AlignmentFlag.AlignCenter, str(nr))
+    p.end()
+    return pix
+
+
+# ------------------------------------------------------------------ Ablauf
+class Ablauf:
+    """Schritte nacheinander: Aktion, dann warten bis Bedingung erfüllt (oder Zeitlimit), dann kurz ruhen."""
+
+    def __init__(self, win, app):
+        self.win, self.app, self.steps, self.i = win, app, [], 0
+        self.renders = self.fems = 0
+        win.renderer.finished.connect(self._r)
+        win.fem.runner.finished.connect(self._f)
+
+    def _r(self, *a): self.renders += 1
+    def _f(self, *a): self.fems += 1
+
+    def add(self, action, until=None, timeout=60, settle=1200):
+        self.steps.append((action, until, timeout, settle))
+
+    def start(self):
+        QTimer.singleShot(6000, self._next)      # Programme suchen, Chat laden
+
+    def _next(self):
+        if self.i >= len(self.steps):
+            return self._finish()
+        action, until, timeout, settle = self.steps[self.i]
+        self.i += 1
+        name = getattr(action, "__name__", "?")
+        print("Schritt", self.i, name, flush=True)
+        ctx = {"renders": self.renders, "fems": self.fems}
+        try:
+            action(self.win)
+        except Exception as e:                    # noqa: BLE001 – Testskript: weitermachen, aber melden
+            LOG.append(f"FEHLER in {name}: {e}\n{traceback.format_exc()}")
+        self._wait(until, ctx, timeout * 1000, settle)
+
+    def _wait(self, until, ctx, left, settle):
+        done = until is None
+        if not done:
+            try:
+                done = until(self, ctx)
+            except Exception:                     # noqa: BLE001
+                done = True
+        if done or left <= 0:
+            if not done:
+                LOG.append(f"Zeitlimit in Schritt {self.i}")
+            QTimer.singleShot(settle, self._next)
+        else:
+            QTimer.singleShot(250, lambda: self._wait(until, ctx, left - 250, settle))
+
+    def _finish(self):
+        self.win.close()
+        (TMP / "log.txt").write_text("\n".join(LOG), encoding="utf-8")
+        print("\n".join(LOG), flush=True)
+        self.app.quit()
+
+
+def rendered(a, ctx):
+    return a.renders > ctx["renders"] and not a.win.renderer.busy
+
+
+def fem_done(a, ctx):
+    return a.fems > ctx["fems"] and not a.win.fem.runner.busy
+
+
+def left(win):
+    return win.main_split.widget(0)
+
+
+def build(a: Ablauf):
+    beispiel = lambda key: (lambda w: w._on_guide_action("beispiel", key))  # noqa: E731
+
+    def code_aus_chat(key):
+        def act(w):
+            w.load_code((APP / "beispiele" / M.BEISPIELE[key][1]).read_text(encoding="utf-8"), "Chat", key)
+        act.__name__ = f"code_aus_chat_{key}"
+        return act
+
+    def tab(i):
+        return lambda w: w.tabs.setCurrentIndex(i)
+
+    # --- FreeCAD: erst „aus dem Chat“ (gelbe Leiste), dann ausführen
+    a.add(lambda w: w.set_mode("freecad"), settle=800)
+    a.add(code_aus_chat("freecad"), settle=1500)
+    a.add(lambda w: save(left(w).grab(), IMG / "freecad_pruefen.png"))
+    a.add(lambda w: w.render_now("Editor"), rendered, settle=2500)
+    a.add(lambda w: save(left(w).grab(), IMG / "freecad_modell.png"))
+    a.add(tab(1), settle=800)
+    a.add(lambda w: save(left(w).grab(), IMG / "freecad_regler.png"))
+    a.add(tab(0), settle=300)
+    # Überblick mit Chat rechts
+    a.add(lambda w: w.chat.view.page().runJavaScript("window.scrollTo(0, 120)"), settle=800)
+    a.add(lambda w: save(callouts(w, [
+        (1, w.side_buttons["chat"].parentWidget(), "mm"), (2, w.mode_bar, "ma"), (3, w.findChild(QToolBar), "mr"),
+        (4, w.viewer, "ml"), (5, w.tabs, "or"), (6, w.right, "or")]), IMG / "ueberblick.png"))
+    a.add(lambda w: save(w.grab(), DOCS / "bild_fenster.png", 1600))
+    a.add(lambda w: w.chat.view.page().runJavaScript("window.scrollTo(0, document.body.scrollHeight)"), settle=800)
+    a.add(lambda w: save(w.right.grab(), IMG / "chat_knopf.png"))
+
+    # --- FEM am Chip
+    def flaechen(w):
+        w.tabs.setCurrentWidget(w.fem)
+        h = sum(w.left_split.sizes())
+        w.left_split.setSizes([h - 450, 450])
+        w.fem._pick("fixed")
+
+    def chip_auswahl(w):
+        st = w.fem.st
+        cyl = [(i, f) for i, f in enumerate(st.faces) if f["t"] == "Cylinder"]
+        hole = min(cyl, key=lambda x: abs(x[1]["c"][0] - 20) + abs(x[1]["a"] - 2 * math.pi * 2.5 * 2.33) / 10)[0]
+        outer = max(cyl, key=lambda x: x[1]["a"])[0]
+        w.fem._on_face(hole, "fixed")
+        w.fem._pick("load")
+        w.fem._on_face(outer, "load")
+        w.fem.force.setValue(50)
+        w.fem.dir.setCurrentIndex(3)       # ← −X
+        w.fem.mat.setCurrentIndex(0)       # PLA
+        w.fem.mesh.setCurrentIndex(1)      # mittel
+        LOG.append(f"Chip: {len(st.faces)} Flächen, Loch {hole}, außen {outer}")
+
+    a.add(flaechen, fem_done, settle=2500)
+    a.add(chip_auswahl, settle=1500)
+    a.add(lambda w: save(left(w).grab(), IMG / "fem_flaechen.png"))
+    a.add(lambda w: w.fem.solve(), fem_done, timeout=180, settle=2500)
+
+    def chip_ergebnis(w):
+        s = w.fem.st.result["summary"]
+        LOG.append(f"Chip-FEM: σmax {s['vm_max']:.2f} N/mm², u {s['u_max']:.4f} mm, {s['nodes']} Knoten, "
+                   f"{s['seconds']:.1f} s, S = {w.fem.safety(w.fem.st.result)[0]:.1f}")
+        save(left(w).grab(), IMG / "fem_ergebnis.png")
+        save(w.grab(), DOCS / "bild_fem.png", 1600)
+        w.fem.rb_u.setChecked(True)
+
+    a.add(chip_ergebnis, settle=2000)
+    a.add(lambda w: save(left(w).grab(), IMG / "fem_verschiebung.png"))
+    a.add(lambda w: (w.fem.rb_vm.setChecked(True), w.tabs.setCurrentIndex(0),
+                     w.left_split.setSizes([sum(w.left_split.sizes()) - 330, 330])), settle=500)
+
+    # --- SolidCraft
+    a.add(beispiel("solidcraft"), rendered, settle=2500)
+    a.add(lambda w: save(left(w).grab(), IMG / "solidcraft_modell.png"))
+    a.add(tab(1), settle=800)
+    a.add(lambda w: save(left(w).grab(), IMG / "solidcraft_regler.png"))
+    a.add(tab(0), settle=300)
+
+    # --- PythonSCAD: gelbe Leiste, dann ausführen; danach rote Leiste
+    a.add(code_aus_chat("python"), settle=1500)
+    a.add(lambda w: save(left(w).grab(), IMG / "python_pruefen.png"))
+    a.add(lambda w: w.render_now("Editor"), rendered, settle=2500)
+    a.add(lambda w: save(left(w).grab(), IMG / "python_modell.png"))
+    boese = ("from openscad import *\nimport os\n\nbreite = 30  # [10:1:100] Breite in mm\n"
+             "os.remove(\"C:/Schule/noten.xlsx\")\nshow(cube([breite, 20, 5]))\n")
+    a.add(lambda w: w.load_code(boese, "Chat", "python"), settle=1500)
+    a.add(lambda w: save(left(w).grab(), IMG / "sicherheit_rot.png"))
+
+    # --- OpenSCAD
+    a.add(beispiel("scad"), rendered, timeout=120, settle=2500)
+    a.add(lambda w: save(left(w).grab(), IMG / "scad_modell.png"))
+    a.add(tab(1), settle=800)
+    a.add(lambda w: save(left(w).grab(), IMG / "scad_regler.png"))
+    a.add(tab(0), settle=300)
+
+    # --- Onshape (nur laden – ohne Schlüssel, ohne API)
+    a.add(beispiel("onshape"), settle=1500)
+    a.add(lambda w: save(left(w).grab(), IMG / "onshape_reiter.png"))
+
+    # --- Biegebalken mit FEM
+    a.add(beispiel("balken"), rendered, settle=2500)
+
+    def balken_auswahl(w):
+        st = w.fem.st
+        planes = [(i, f) for i, f in enumerate(st.faces) if f["t"] == "Plane"]
+        fix = min(planes, key=lambda x: x[1]["c"][0])[0]
+        load = max(planes, key=lambda x: x[1]["c"][0])[0]
+        w.fem._on_face(fix, "fixed")
+        w.fem._pick("load")
+        w.fem._on_face(load, "load")
+        w.fem.force.setValue(100)
+        w.fem.dir.setCurrentIndex(0)       # ↓ −Z
+        w.fem.mat.setCurrentIndex(3)       # Baustahl
+        w.fem.mesh.setCurrentIndex(1)
+
+    a.add(flaechen, fem_done, settle=2000)
+    a.add(balken_auswahl, settle=800)
+    a.add(lambda w: w.fem.solve(), fem_done, timeout=120, settle=2500)
+
+    def balken_ergebnis(w):
+        s = w.fem.st.result["summary"]
+        LOG.append(f"Balken-FEM: σmax {s['vm_max']:.2f} N/mm² (von Hand 60), u {s['u_max']:.4f} mm (von Hand 0,1905)")
+        w.right.hide()                     # breitere 3D-Ansicht: die Legende verdeckt sonst das Balkenende
+
+    a.add(balken_ergebnis, settle=1200)
+    a.add(lambda w: w.viewer.set_view("front"), settle=1500)
+    a.add(lambda w: save(left(w).grab(), IMG / "fem_balken.png"))
+    a.add(lambda w: w.set_side("chat"), settle=800)
+
+    # --- Anleitung und Browser (jetzt sind die Bilder da)
+    a.add(lambda w: (w.left_split.setSizes([sum(w.left_split.sizes()) - 330, 330]), w.tabs.setCurrentIndex(0)),
+          settle=300)
+    a.add(beispiel("freecad"), rendered, settle=2000)
+    a.add(lambda w: w.show_guide("freecad"), settle=3000)
+    a.add(lambda w: save(w.grab(), DOCS / "bild_anleitung.png", 1600))
+    a.add(lambda w: w.set_side("browser"), settle=3000)
+    a.add(lambda w: save(w.right.grab(), IMG / "browser.png"))
+
+
+def main():
+    QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
+    QCoreApplication.setOrganizationName(ORG)
+    QCoreApplication.setApplicationName(ORG)
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    app.setWindowIcon(M.QIcon(str(M.ICON)))
+    cfg = dict(M.load_config())
+    cfg.update(work_dir=str(TMP / "arbeit"), chat_url=QUrl.fromLocalFile(str(fake_chat())).toString(),
+               python_auto_run=False, solidcraft_allow_files=False, auto_clipboard=False)
+    win = M.MainWindow(cfg)
+    win.resize(1600, 940)
+    win.show()
+    a = Ablauf(win, app)
+    build(a)
+    a.start()
+    app.exec()
+    # Test-Einstellungen wieder entfernen
+    data = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
+    M.QSettings().clear()
+    if sys.platform == "win32":
+        import winreg
+        for sub in (rf"Software\{ORG}\{ORG}", rf"Software\{ORG}"):
+            try:
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, sub)
+            except OSError:
+                pass
+    if ORG in str(data):
+        shutil.rmtree(data, ignore_errors=True)
+        shutil.rmtree(data.parent, ignore_errors=True) if data.parent.name == ORG else None
+    print("Protokoll:", TMP / "log.txt")
+
+
+if __name__ == "__main__":
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    main()

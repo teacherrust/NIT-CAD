@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – FreeCAD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../icons/nitcad_64.png" alt="NIT-CAD-Logo">
+  <h1>Reiter FreeCAD <small>Beispiel: Einkaufswagenchip als Schlüsselanhänger</small></h1>
+</div>
+
+<div class="box ziel"><b>Darum geht es:</b> Die KI schreibt ein kurzes Python-Skript für FreeCAD. NIT-CAD lässt
+FreeCAD im Hintergrund rechnen. Das Ergebnis ist ein echtes CAD-Modell mit Flächen und Kanten. Deshalb klappen hier
+Kantenrundungen, der Export als <b>STEP</b> (für Onshape und andere CAD-Programme) und die <a href="fem.html">FEM</a>.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/freecad">▶ Beispiel laden und berechnen</a>
+<a class="knopf hell" href="nitcad:start/freecad">💬 Start-Anweisung in den Chat</a>
+<a class="knopf hell" href="nitcad:lehrer/freecad">🎓 Dialogpartner-Vorlage</a></p>
+
+<figure>
+  <img src="img/freecad_modell.png" alt="Reiter FreeCAD mit dem Einkaufswagenchip in der 3D-Ansicht">
+  <figcaption>Der Einkaufswagenchip im Reiter FreeCAD: mit 0,5 mm abgerundeten Kanten, Mulde, Öse und Initialen.</figcaption>
+</figure>
+
+<h2>Schritt für Schritt</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Reiter FreeCAD wählen und die KI vorbereiten</h3>
+  <p>Klicke oben auf den Reiter <b>FreeCAD</b>. Nutze den Dialogpartner deiner Lehrkraft. Oder klicke auf
+  <b>💬 An Chat → Start-Anweisung für FreeCAD</b> und schicke die Anweisung im Chat ab. Die KI weiß dann:
+  Sie soll ein FreeCAD-Skript schreiben, alle Maße als Parameter angeben und am Ende <code>Part.show(...)</code>
+  aufrufen.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Das Bauteil beschreiben</h3>
+  <div class="prompt">Konstruiere einen Einkaufswagenchip als Schlüsselanhänger. Der Chip ist so groß wie eine 1-Euro-Münze:
+  Durchmesser 23,25 mm, Dicke 2,33 mm. Oben eine 0,5 mm tiefe Mulde mit 2,5 mm Rand. Seitlich ein 8 mm breiter Griff
+  mit runder Öse (Durchmesser 10 mm) und einem 5-mm-Loch für den Schlüsselring. Der Lochmittelpunkt liegt 20 mm von der
+  Chipmitte entfernt. In die Mulde kommen die Initialen „CAD“, 0,5 mm tief. Alle Kanten 0,5 mm abrunden. Bitte alle
+  Maße als Parameter.</div>
+  <p class="klein">Warum 23,25 mm? Der Chip ersetzt im Einkaufswagen eine 1-Euro-Münze und muss deshalb genau so groß
+  sein.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Code übernehmen – und prüfen</h3>
+  <p>Klicke im Chat unter dem Code auf <span class="knopf gruen">▶ In CAD übernehmen</span>. Der Code steht jetzt
+  links im Reiter <b>Code</b>. Weil ein FreeCAD-Skript echtes Python ist, rechnet NIT-CAD es noch nicht sofort.
+  Zuerst erscheint die <b>gelbe Leiste</b>:</p>
+  <figure><img src="img/freecad_pruefen.png" alt="Gelbe Leiste: Code aus dem Chat erst prüfen, dann Ausführen"></figure>
+  <p>Schau kurz über den Code. Steht oben nur <code>import FreeCAD</code> und <code>import Part</code>, und danach
+  kommen Zahlen und Körper? Dann klicke auf <b>▶ Ausführen</b>. Wird die Leiste <b>rot</b>, hat NIT-CAD verdächtige
+  Befehle gefunden, zum Beispiel <code>os.remove</code> oder <code>subprocess</code>. Die braucht ein Bauteil nie.
+  Frag dann im Chat nach, wozu sie dienen.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>Ansehen und Maße ändern</h3>
+  <p>Drehe den Chip mit der Maus. Oben rechts stehen Breite × Tiefe × Höhe. Im Reiter <b>Parameter</b> stehen
+  Regler für alle Zahlen, die im Code oben einen Kommentar wie <code># [20:0.05:30]</code> haben (kleinster Wert,
+  Schrittweite, größter Wert). Nach dem Verschieben eines Reglers rechnet NIT-CAD sofort neu. Die Zeile im Code
+  ändert sich mit.</p>
+  <figure><img src="img/freecad_regler.png" alt="Reiter Parameter mit Schiebereglern"></figure>
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div>
+  <h3>Weiterentwickeln</h3>
+  <p>Wünsch dir Änderungen im Chat. Zum Beispiel:</p>
+  <div class="prompt">Mach statt der Initialen ein Herz in die Mulde.</div>
+  <div class="prompt">Der Griff soll zur Öse hin schmaler werden.</div>
+  <p>Hast du vorher Regler verschoben, schick der KI zuerst <b>💬 An Chat → Aktuellen Code senden</b>. Sonst
+  arbeitet sie mit den alten Maßen weiter. Kommt eine Fehlermeldung, klicke auf <b>Fehler an Chat senden</b>.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">6</div><div>
+  <h3>Drucken, weitergeben, prüfen</h3>
+  <ul>
+    <li><b>📁 Datei → STL exportieren</b>: für den 3D-Drucker.</li>
+    <li><b>📁 Datei → STEP exportieren</b>: für Onshape, Fusion, SolidWorks … Mit <b>☁ Onshape → Aktuelles Modell nach Onshape senden</b>
+      geht das auch direkt.</li>
+    <li><b>🧩 In FreeCAD öffnen</b>: Öffnet das Teil in der richtigen FreeCAD-Oberfläche. Dort kannst du es mit der
+      Maus weiterbearbeiten.</li>
+    <li><b>FEM</b> (Reiter unten): Hält die Öse, wenn jemand am Schlüsselbund zieht? → <a href="fem.html">Anleitung
+      FEM</a></li>
+  </ul>
+</div></div>
+
+<h2>Gut zu wissen</h2>
+<ul>
+  <li>Die KI sollte nur den Arbeitsbereich <b>Part</b> verwenden: <code>Part.makeBox</code>,
+    <code>makeCylinder</code>, <code>fuse</code>, <code>cut</code>, <code>makeFillet</code>. Skizzen mit Constraints
+    (Sketcher) funktionieren auch, sind aber für die KI fehleranfälliger.</li>
+  <li>Rundungen macht man am besten zum Schluss: <code>teil.makeFillet(0.5, teil.Edges)</code>. Ist der Radius zu
+    groß für eine Kante, meldet FreeCAD einen Fehler. Dann den Radius verkleinern.</li>
+  <li>Schrift: <code>Part.makeWireString</code> mit einer Schriftdatei. Das Beispiel nimmt die Schrift, die
+    FreeCAD selbst mitbringt.</li>
+  <li>FreeCAD rechnet ohne Oberfläche: Befehle mit <code>FreeCADGui</code> gehen hier nicht.</li>
+</ul>
+
+<details>
+  <summary>Der Beispiel-Code (FreeCAD)</summary>
+<!--BEISPIEL:chip_freecad.py-->
+<pre><code># Einkaufswagenchip mit Öse für den Schlüsselring – FreeCAD (Python-Skript, Arbeitsbereich Part)
+# Idee: Lernbaustein „CAD 1 – Einfache Körper erstellen“ (F. Trittler, K. Meyer), cad1-os.nwt-online.de
+# Maße wie eine 1-€-Münze, damit der Chip in den Einkaufswagen passt.
+import FreeCAD as App
+import Part
+
+durchmesser = 23.25  # [20:0.05:30] Durchmesser des Chips in mm (1-€-Münze: 23,25)
+dicke = 2.33  # [1.5:0.01:4] Dicke in mm (1-€-Münze: 2,33)
+rand = 2.5  # [1:0.5:5] Breite des Rands um die Vertiefung in mm
+vertiefung = 0.5  # [0.2:0.1:1] Tiefe der Vertiefung in mm
+abstand = 20  # [15:1:40] Abstand Chip-Mitte bis Öse-Mitte in mm
+oese = 10  # [6:0.5:16] Außendurchmesser der Öse in mm
+loch = 5  # [2:0.5:8] Loch für den Schlüsselring in mm
+steg = 8  # [4:0.5:12] Breite des Griffs in mm
+rundung = 0.5  # [0:0.1:1] Radius der Kantenrundung in mm (0 = keine)
+schrift = 5  # [3:0.5:8] Höhe der Buchstaben in mm
+initialen = "CAD"
+
+V = App.Vector
+
+# 1. Chip, 2. Griff aus Rechteck und Kreis
+chip = Part.makeCylinder(durchmesser / 2, dicke)
+griff = Part.makeBox(abstand - durchmesser / 2 + rand, steg, dicke, V(durchmesser / 2 - rand, -steg / 2, 0))
+oese_koerper = Part.makeCylinder(oese / 2, dicke, V(abstand, 0, 0))
+teil = chip.fuse([griff, oese_koerper]).removeSplitter()
+
+# Außenkanten runden (vor dem Ausschneiden, dann bleibt es einfach)
+if rundung &gt; 0:
+    teil = teil.makeFillet(rundung, teil.Edges)
+
+# 3. Vertiefung, 4. Loch für den Ring
+mulde = Part.makeCylinder(durchmesser / 2 - rand, 1, V(0, 0, dicke - vertiefung))
+ringloch = Part.makeCylinder(loch / 2, dicke + 2, V(abstand, 0, -1))
+teil = teil.cut([mulde, ringloch])
+
+# 5. Initialen: Schrift von FreeCAD (osifont), 0,5 mm tief in den Boden der Vertiefung
+schriftart = App.getResourceDir() + "Mod/TechDraw/Resources/fonts/osifont-lgpl3fe.ttf"
+zeichen = Part.makeWireString(initialen, schriftart, schrift, 0)
+flaechen = [Part.Face(drahte, "Part::FaceMakerBullseye") for drahte in zeichen if drahte]
+if flaechen:
+    text = Part.makeCompound(flaechen)
+    text.scale(schrift / text.BoundBox.YLength)       # genau „schrift“ mm hoch
+    mitte = text.BoundBox.Center
+    text.translate(V(-mitte.x, -mitte.y, dicke - 2 * vertiefung))
+    teil = teil.cut(text.extrude(V(0, 0, vertiefung + 0.01)))
+
+Part.show(teil, "Einkaufswagenchip")</code></pre>
+<!--/BEISPIEL-->
+</details>
+
+<p class="klein">Idee: Lernbaustein <i>CAD 1 – Einfache Körper erstellen</i> (F. Trittler, K. Meyer),
+<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a>.</p>
+</main>
+</body>
+</html>

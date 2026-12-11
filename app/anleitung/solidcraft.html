@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – SolidCraft</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../icons/nitcad_64.png" alt="NIT-CAD-Logo">
+  <h1>Reiter SolidCraft <small>Beispiel: Einkaufswagenchip als Schlüsselanhänger</small></h1>
+</div>
+
+<div class="box ziel"><b>Darum geht es:</b> SolidCraft ist ein parametrisches CAD-Programm, das man auch mit Befehlen
+steuern kann. Die KI schreibt eine <b>Liste von Befehlen</b>: Parameter anlegen, Zylinder, Quader, Skizze, Text,
+Extrusion. So arbeitet man auch in „großen“ CAD-Programmen, nur dort mit der Maus. Jeder Befehl ist ein Schritt
+im Konstruktionsbaum. Das Ergebnis hat echte Flächen. Deshalb gehen <b>STEP</b>-Export und <a href="fem.html">FEM</a>.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/solidcraft">▶ Beispiel laden und berechnen</a>
+<a class="knopf hell" href="nitcad:start/solidcraft">💬 Start-Anweisung in den Chat</a>
+<a class="knopf hell" href="nitcad:lehrer/solidcraft">🎓 Dialogpartner-Vorlage</a></p>
+
+<figure>
+  <img src="img/solidcraft_modell.png" alt="Reiter SolidCraft mit dem Einkaufswagenchip">
+  <figcaption>Derselbe Chip, diesmal aus SolidCraft-Befehlen. Die Initialen sind ein Skizzentext, der 0,5 mm tief
+  ausgeschnitten wird.</figcaption>
+</figure>
+
+<h2>So sieht ein SolidCraft-Skript aus</h2>
+<p>Jede Zeile ist ein Befehl mit seinen Angaben. Zahlen dürfen Formeln mit Parametern sein, zum Beispiel
+<code>"dicke - vertiefung"</code>. Ändert sich ein Parameter, passt sich alles an.</p>
+<pre><code>{"command": "parameters.add",  "params": {"name": "dicke", "expression": "2.33 mm", "comment": "[1.5:0.01:4] Dicke"}}
+{"command": "solid.cylinder",  "params": {"diameter": "durchmesser", "height": "dicke", "body_name": "Chip"}}
+{"command": "solid.cylinder",  "params": {"diameter": "loch", "height": "dicke + 2 mm", "base": ["abstand", 0, -1],
+                                          "operation": "cut"}}
+{"command": "sketch.create",   "params": {"plane": "XY", "offset": "dicke - 2 * vertiefung"}}
+{"command": "sketch.text",     "params": {"text": "CAD", "at": [0, 0], "height": "schrift", "align": "center"}}
+{"command": "sketch.finish",   "params": {}}
+{"command": "solid.extrude",   "params": {"distance": "vertiefung + 0.01 mm", "operation": "cut"}}</code></pre>
+<p><code>"operation": "join"</code> fügt einen Körper hinzu, <code>"cut"</code> schneidet ihn heraus.</p>
+
+<h2>Schritt für Schritt</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Reiter wählen und die KI vorbereiten</h3>
+  <p>Klicke auf den Reiter <b>SolidCraft</b>. Dann <b>💬 An Chat → Start-Anweisung für SolidCraft</b>, oder du nimmst
+  den Dialogpartner deiner Lehrkraft. Die Anweisung enthält die wichtigsten SolidCraft-Befehle. Die KI erfindet dann
+  keine eigenen.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Das Bauteil beschreiben</h3>
+  <div class="prompt">Konstruiere einen Einkaufswagenchip (Durchmesser 23,25 mm, Dicke 2,33 mm) mit 0,5 mm tiefer Mulde
+  und 2,5 mm Rand. Seitlich ein 8 mm breiter Griff mit Öse (10 mm) und einem 5-mm-Loch für den Schlüsselring, 20 mm von
+  der Mitte. In die Mulde die Initialen „CAD“, 5 mm hoch und 0,5 mm tief. Alle Maße als Parameter.</div>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Übernehmen und ansehen</h3>
+  <p><span class="knopf gruen">▶ In CAD übernehmen</span> im Chat. SolidCraft-Skripte rechnet NIT-CAD sofort, denn
+  sie bestehen nur aus Konstruktionsbefehlen und nicht aus Programmcode. Im Reiter <b>Parameter</b> stehen die Regler
+  aus den <code>parameters.add</code>-Befehlen.</p>
+  <figure><img src="img/solidcraft_regler.png" alt="Parameter-Regler im Reiter SolidCraft"></figure>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>Fehler finden</h3>
+  <p>Passt ein Befehl nicht, meldet NIT-CAD die <b>Nummer des Schritts</b> und markiert die Zeile dieses Befehls
+  im Code. <b>Fehler an Chat senden</b> gibt die Meldung an
+  die KI weiter. Ein JSON-Fehler, etwa ein vergessenes Komma, wird schon vor dem Rechnen mit Zeilennummer gemeldet.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div>
+  <h3>Weitergeben</h3>
+  <ul>
+    <li><b>📁 Datei</b>: STL und 3MF für den 3D-Druck, STEP für andere CAD-Programme.</li>
+    <li><b>🧩 In SolidCraft öffnen</b>: Öffnet das Design in der SolidCraft-Oberfläche. Dort siehst du den
+      Konstruktionsbaum und kannst mit der Maus weiterarbeiten.</li>
+    <li><b>FEM</b> (Reiter unten): <a href="fem.html">Festigkeit berechnen</a>.</li>
+  </ul>
+</div></div>
+
+<h2>Gut zu wissen</h2>
+<ul>
+  <li>Befehle zum Speichern, Exportieren, Öffnen von Dateien und für Plugins sind gesperrt. Das erledigt NIT-CAD. Wer
+    sie braucht, zum Beispiel ein Informatikkurs: Die Lehrkraft gibt sie unter <b>⚙ Optionen → Sicherheit</b> frei.</li>
+  <li>Die eingebaute Schrift (Liberation Sans) gibt es nur normal, nicht fett.</li>
+  <li>SolidCraft selbst rechnet keine FEM. NIT-CAD rechnet sie mit FreeCAD, aus der STEP-Datei des Modells.</li>
+</ul>
+
+<details>
+  <summary>Der Beispiel-Code (SolidCraft)</summary>
+<!--BEISPIEL:chip_solidcraft.json-->
+<pre><code>{"commands": [
+  {"command": "parameters.add", "params": {"name": "durchmesser", "expression": "23.25 mm", "comment": "[20:0.05:30] Durchmesser des Chips in mm (1-€-Münze: 23,25)"}},
+  {"command": "parameters.add", "params": {"name": "dicke", "expression": "2.33 mm", "comment": "[1.5:0.01:4] Dicke in mm (1-€-Münze: 2,33)"}},
+  {"command": "parameters.add", "params": {"name": "rand", "expression": "2.5 mm", "comment": "[1:0.5:5] Breite des Rands um die Vertiefung in mm"}},
+  {"command": "parameters.add", "params": {"name": "vertiefung", "expression": "0.5 mm", "comment": "[0.2:0.1:1] Tiefe der Vertiefung in mm"}},
+  {"command": "parameters.add", "params": {"name": "abstand", "expression": "20 mm", "comment": "[15:1:40] Abstand Chip-Mitte bis Öse-Mitte in mm"}},
+  {"command": "parameters.add", "params": {"name": "oese", "expression": "10 mm", "comment": "[6:0.5:16] Außendurchmesser der Öse in mm"}},
+  {"command": "parameters.add", "params": {"name": "loch", "expression": "5 mm", "comment": "[2:0.5:8] Loch für den Schlüsselring in mm"}},
+  {"command": "parameters.add", "params": {"name": "steg", "expression": "8 mm", "comment": "[4:0.5:12] Breite des Griffs in mm"}},
+  {"command": "parameters.add", "params": {"name": "schrift", "expression": "5 mm", "comment": "[3:0.5:8] Höhe der Buchstaben in mm"}},
+  {"command": "solid.cylinder", "params": {"diameter": "durchmesser", "height": "dicke", "base": [0, 0, 0], "body_name": "Chip"}},
+  {"command": "solid.box", "params": {"length": "abstand - durchmesser / 2 + rand", "width": "steg", "height": "dicke", "corner": ["durchmesser / 2 - rand", "-steg / 2", 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "oese", "height": "dicke", "base": ["abstand", 0, 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "durchmesser - 2 * rand", "height": "1 mm", "base": [0, 0, "dicke - vertiefung"], "operation": "cut"}},
+  {"command": "solid.cylinder", "params": {"diameter": "loch", "height": "dicke + 2 mm", "base": ["abstand", 0, -1], "operation": "cut"}},
+  {"command": "sketch.create", "params": {"plane": "XY", "offset": "dicke - 2 * vertiefung"}},
+  {"command": "sketch.text", "params": {"text": "CAD", "at": [0, 0], "height": "schrift", "align": "center", "vertical_align": "middle"}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"distance": "vertiefung + 0.01 mm", "operation": "cut"}}
+]}</code></pre>
+<!--/BEISPIEL-->
+</details>
+
+<p class="klein">Idee: Lernbaustein <i>CAD 1 – Einfache Körper erstellen</i> (F. Trittler, K. Meyer),
+<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a>.</p>
+</main>
+</body>
+</html>

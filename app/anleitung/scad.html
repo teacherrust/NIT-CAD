@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – OpenSCAD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../icons/nitcad_64.png" alt="NIT-CAD-Logo">
+  <h1>Reiter OpenSCAD <small>Beispiel: Einkaufswagenchip als Schlüsselanhänger</small></h1>
+</div>
+
+<div class="box ziel"><b>Darum geht es:</b> OpenSCAD ist die einfachste CAD-Sprache. Es gibt Grundkörper
+(<code>cube</code>, <code>cylinder</code>, <code>sphere</code>, <code>text</code>), man kann sie verschieben
+(<code>translate</code>), vereinigen (<code>union</code>) und abziehen (<code>difference</code>). Das reicht für
+erstaunlich viele Teile. Der Code ist kurz, gut lesbar und perfekt für den <b>Einstieg</b> und den <b>3D-Druck</b>.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/scad">▶ Beispiel laden und berechnen</a>
+<a class="knopf hell" href="nitcad:start/scad">💬 Start-Anweisung in den Chat</a>
+<a class="knopf hell" href="nitcad:lehrer/scad">🎓 Dialogpartner-Vorlage</a></p>
+
+<figure>
+  <img src="img/scad_modell.png" alt="Reiter OpenSCAD mit dem Einkaufswagenchip">
+  <figcaption>Der Chip aus OpenSCAD-Code.</figcaption>
+</figure>
+
+<h2>Wie das Beispiel gebaut ist</h2>
+<p>Erst addieren, dann abziehen. So denkt man in OpenSCAD:</p>
+<pre><code>difference() {
+    union() {                                                    // 1. Chip + Griff + Öse
+        cylinder(d = durchmesser, h = dicke);
+        translate([durchmesser/2 - rand, -steg/2, 0])
+            cube([abstand - durchmesser/2 + rand, steg, dicke]);
+        translate([abstand, 0, 0]) cylinder(d = oese, h = dicke);
+    }
+    translate([0, 0, dicke - vertiefung])                        // 2. Mulde
+        cylinder(d = durchmesser - 2*rand, h = 1);
+    translate([abstand, 0, -1]) cylinder(d = loch, h = dicke + 2); // 3. Loch
+    translate([0, 0, dicke - 2*vertiefung])                      // 4. Initialen
+        linear_extrude(vertiefung + 0.01)
+            text(initialen, size = schrift, halign = "center", valign = "center");
+}</code></pre>
+<p class="klein">Das ist dieselbe Reihenfolge wie im Lernbaustein mit Onshape: Kreis extrudieren, Mulde schneiden,
+Griff anbauen, Loch, Initialen.</p>
+
+<h2>Schritt für Schritt</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Reiter wählen, KI vorbereiten, beschreiben</h3>
+  <p>Reiter <b>OpenSCAD</b> → <b>💬 An Chat → Start-Anweisung für OpenSCAD</b>, oder der Dialogpartner deiner
+  Lehrkraft. Dann:</p>
+  <div class="prompt">Konstruiere einen Einkaufswagenchip (Durchmesser 23,25 mm, Dicke 2,33 mm) mit 0,5 mm tiefer Mulde
+  und 2,5 mm Rand. Seitlich ein 8 mm breiter Griff mit Öse (10 mm) und 5-mm-Loch, 20 mm von der Mitte. In die Mulde
+  die Initialen „CAD“, 0,5 mm tief. Alle Maße als Variablen mit Schiebereglern.</div>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Übernehmen</h3>
+  <p><span class="knopf gruen">▶ In CAD übernehmen</span>, und schon ist der Chip da. OpenSCAD-Code kann keine Dateien
+  löschen oder Programme starten. Deshalb rechnet NIT-CAD ihn sofort.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Mit Reglern spielen</h3>
+  <p>Aus jeder Zeile wie <code>dicke = 2.33; // [1.5:0.01:4] Dicke in mm</code> wird ein Regler (kleinster Wert,
+  Schrittweite, größter Wert, Beschreibung). Das ist dieselbe Schreibweise wie im OpenSCAD-„Customizer“ und auf
+  Thingiverse.</p>
+  <figure><img src="img/scad_regler.png" alt="Schieberegler aus den OpenSCAD-Parametern"></figure>
+  <p>Ausprobieren: Was passiert, wenn <i>rand</i> größer als der halbe Durchmesser wird? Warum?</p>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>Drucken</h3>
+  <p><b>📁 Datei → STL exportieren</b> (oder 3MF) und im Slicer öffnen. Die Initialen sind 0,5 mm tief. Bei einer
+  Düse von 0,4 mm sind das gut druckbare 2–3 Schichten.</p>
+</div></div>
+
+<h2>Gut zu wissen</h2>
+<ul>
+  <li>OpenSCAD-Code rechnet NIT-CAD mit PythonSCAD, wenn es installiert ist. Das ist viel schneller. Sonst rechnet
+    OpenSCAD selbst.</li>
+  <li>Kanten abrunden ist in OpenSCAD umständlich (<code>minkowski</code> ist sehr langsam). Für runde Kanten ist der
+    Reiter <a href="freecad.html">FreeCAD</a> besser.</li>
+  <li>OpenSCAD liefert Dreiecksnetze, keine echten Flächen. Deshalb gibt es hier weder STEP noch FEM.</li>
+  <li><code>$fn = 96;</code> macht Kreise rund. Viel mehr verlangsamt die Rechnung.</li>
+</ul>
+
+<details>
+  <summary>Der Beispiel-Code (OpenSCAD)</summary>
+<!--BEISPIEL:chip_openscad.scad-->
+<pre><code>// Einkaufswagenchip mit Öse für den Schlüsselring – OpenSCAD
+// Idee: Lernbaustein „CAD 1 – Einfache Körper erstellen“ (F. Trittler, K. Meyer), cad1-os.nwt-online.de
+// Maße wie eine 1-€-Münze, damit der Chip in den Einkaufswagen passt.
+
+durchmesser = 23.25; // [20:0.05:30] Durchmesser des Chips in mm (1-€-Münze: 23,25)
+dicke = 2.33;        // [1.5:0.01:4] Dicke in mm (1-€-Münze: 2,33)
+rand = 2.5;          // [1:0.5:5] Breite des Rands um die Vertiefung in mm
+vertiefung = 0.5;    // [0.2:0.1:1] Tiefe der Vertiefung in mm
+abstand = 20;        // [15:1:40] Abstand Chip-Mitte bis Öse-Mitte in mm
+oese = 10;           // [6:0.5:16] Außendurchmesser der Öse in mm
+loch = 5;            // [2:0.5:8] Loch für den Schlüsselring in mm
+steg = 8;            // [4:0.5:12] Breite des Griffs in mm
+schrift = 5;         // [3:0.5:8] Höhe der Buchstaben in mm
+initialen = "CAD";
+
+/* [Hidden] */
+$fn = 96;
+
+difference() {
+    union() {
+        cylinder(d = durchmesser, h = dicke);                       // 1. Chip
+        translate([durchmesser / 2 - rand, -steg / 2, 0])           // 2. Griff: Rechteck …
+            cube([abstand - durchmesser / 2 + rand, steg, dicke]);
+        translate([abstand, 0, 0])                                  //    … und Kreis (Öse)
+            cylinder(d = oese, h = dicke);
+    }
+    translate([0, 0, dicke - vertiefung])                           // 3. Vertiefung
+        cylinder(d = durchmesser - 2 * rand, h = 1);
+    translate([abstand, 0, -1])                                     // 4. Loch für den Ring
+        cylinder(d = loch, h = dicke + 2);
+    translate([0, 0, dicke - 2 * vertiefung])                       // 5. Initialen
+        linear_extrude(height = vertiefung + 0.01)
+            text(initialen, size = schrift, halign = "center", valign = "center",
+                 font = "Liberation Sans:style=Bold");
+}</code></pre>
+<!--/BEISPIEL-->
+</details>
+
+<p class="klein">Idee: Lernbaustein <i>CAD 1 – Einfache Körper erstellen</i> (F. Trittler, K. Meyer),
+<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a>.</p>
+</main>
+</body>
+</html>

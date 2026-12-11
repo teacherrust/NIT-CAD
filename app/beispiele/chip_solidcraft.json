@@ -1,0 +1,20 @@
+{"commands": [
+  {"command": "parameters.add", "params": {"name": "durchmesser", "expression": "23.25 mm", "comment": "[20:0.05:30] Durchmesser des Chips in mm (1-€-Münze: 23,25)"}},
+  {"command": "parameters.add", "params": {"name": "dicke", "expression": "2.33 mm", "comment": "[1.5:0.01:4] Dicke in mm (1-€-Münze: 2,33)"}},
+  {"command": "parameters.add", "params": {"name": "rand", "expression": "2.5 mm", "comment": "[1:0.5:5] Breite des Rands um die Vertiefung in mm"}},
+  {"command": "parameters.add", "params": {"name": "vertiefung", "expression": "0.5 mm", "comment": "[0.2:0.1:1] Tiefe der Vertiefung in mm"}},
+  {"command": "parameters.add", "params": {"name": "abstand", "expression": "20 mm", "comment": "[15:1:40] Abstand Chip-Mitte bis Öse-Mitte in mm"}},
+  {"command": "parameters.add", "params": {"name": "oese", "expression": "10 mm", "comment": "[6:0.5:16] Außendurchmesser der Öse in mm"}},
+  {"command": "parameters.add", "params": {"name": "loch", "expression": "5 mm", "comment": "[2:0.5:8] Loch für den Schlüsselring in mm"}},
+  {"command": "parameters.add", "params": {"name": "steg", "expression": "8 mm", "comment": "[4:0.5:12] Breite des Griffs in mm"}},
+  {"command": "parameters.add", "params": {"name": "schrift", "expression": "5 mm", "comment": "[3:0.5:8] Höhe der Buchstaben in mm"}},
+  {"command": "solid.cylinder", "params": {"diameter": "durchmesser", "height": "dicke", "base": [0, 0, 0], "body_name": "Chip"}},
+  {"command": "solid.box", "params": {"length": "abstand - durchmesser / 2 + rand", "width": "steg", "height": "dicke", "corner": ["durchmesser / 2 - rand", "-steg / 2", 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "oese", "height": "dicke", "base": ["abstand", 0, 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "durchmesser - 2 * rand", "height": "1 mm", "base": [0, 0, "dicke - vertiefung"], "operation": "cut"}},
+  {"command": "solid.cylinder", "params": {"diameter": "loch", "height": "dicke + 2 mm", "base": ["abstand", 0, -1], "operation": "cut"}},
+  {"command": "sketch.create", "params": {"plane": "XY", "offset": "dicke - 2 * vertiefung"}},
+  {"command": "sketch.text", "params": {"text": "CAD", "at": [0, 0], "height": "schrift", "align": "center", "vertical_align": "middle"}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"distance": "vertiefung + 0.01 mm", "operation": "cut"}}
+]}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – Onshape</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../icons/nitcad_64.png" alt="NIT-CAD-Logo">
+  <h1>Reiter Onshape <small>Beispiel: Einkaufswagenchip als FeatureScript</small></h1>
+</div>
+
+<div class="box ziel"><b>Darum geht es:</b> Onshape ist ein CAD-Programm im Browser, das viele Schulen nutzen. Die KI
+schreibt dafür <b>FeatureScript</b>, die Programmiersprache, in der Onshape selbst seine Werkzeuge baut. NIT-CAD
+schickt das Skript über die Onshape-Schnittstelle (API) in ein Onshape-Dokument und zeigt das Ergebnis hier in 3D.</div>
+
+<div class="box achtung"><b>Vorher nötig:</b> Eine Lehrkraft muss unter <b>⚙ Optionen → Onshape</b> einen
+API-Schlüssel hinterlegen. Jede Berechnung kostet etwa 5 API-Aufrufe. Education-Konten haben 2.500 Aufrufe pro Jahr.
+Deshalb rechnet NIT-CAD in diesem Reiter <b>nie automatisch</b>, nur nach einem Klick auf <b>▶ Berechnen</b>.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/onshape">Beispiel in den Reiter laden</a>
+<a class="knopf hell" href="nitcad:start/onshape">💬 Start-Anweisung in den Chat</a>
+<a class="knopf hell" href="nitcad:lehrer/onshape">🎓 Dialogpartner-Vorlage</a></p>
+
+<figure>
+  <img src="img/onshape_reiter.png" alt="Reiter Onshape mit dem FeatureScript-Beispiel">
+  <figcaption>Das FeatureScript-Beispiel im Reiter Onshape. Gerechnet wird erst nach ▶ Berechnen.</figcaption>
+</figure>
+
+<h2>Zwei Wege nach Onshape</h2>
+<table>
+  <tr><th></th><th>Weg A: FeatureScript im Reiter Onshape</th><th>Weg B: in FreeCAD oder SolidCraft bauen, dann senden</th></tr>
+  <tr><td>So geht’s</td><td>KI schreibt FeatureScript → ▶ Berechnen</td>
+      <td>Teil in FreeCAD/SolidCraft fertig bauen → <b>☁ Onshape → Aktuelles Modell nach Onshape senden</b></td></tr>
+  <tr><td>Kosten</td><td>≈ 5 Aufrufe je Berechnung</td><td>≈ 3–6 Aufrufe, nur einmal am Ende</td></tr>
+  <tr><td>Ergebnis in Onshape</td><td>Ein Feature, dessen Code man in Onshape weiter ändern kann</td>
+      <td>Importiertes Bauteil (STEP) mit echten Flächen</td></tr>
+  <tr><td>Empfehlung</td><td>Für Kurse, die FeatureScript lernen</td><td><b>Für alle anderen</b>: Ausprobieren
+      kostet hier nichts</td></tr>
+</table>
+
+<h2>Schritt für Schritt (Weg A)</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>KI vorbereiten und beschreiben</h3>
+  <p>Reiter <b>Onshape</b> → <b>💬 An Chat → Start-Anweisung für Onshape</b>. Dann:</p>
+  <div class="prompt">Konstruiere einen Einkaufswagenchip (Durchmesser 23,25 mm, Dicke 2,33 mm) mit 0,5 mm tiefer Mulde
+  und 2,5 mm Rand. Seitlich ein 8 mm breiter Griff mit Öse (10 mm) und 5-mm-Loch, 20 mm von der Mitte. Alle Maße als
+  Konstanten oben im Code.</div>
+  <p class="klein">Text ist in FeatureScript umständlich. Die Initialen setzt man in Onshape besser mit dem
+  Text-Werkzeug einer Skizze und schneidet sie dann 0,5 mm tief aus. So steht es auch im Lernbaustein.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Prüfen und senden</h3>
+  <p>Nach <span class="knopf gruen">▶ In CAD übernehmen</span> steht der Code im Reiter. Offensichtliche Fehler wie
+  fehlende Klammern oder versehentlichen Python-Code erkennt NIT-CAD selbst, ohne API-Aufruf. Erst <b>▶ Berechnen</b>
+  schickt den Code an Onshape.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Ergebnis ansehen</h3>
+  <p>NIT-CAD zeigt das Teil in 3D und meldet Fehler von Onshape mit der Zeilennummer. Mit <b>☁ Onshape →
+  Onshape-Dokument im Browser öffnen</b> siehst du das Teil in Onshape selbst. Es liegt im Dokument
+  <b>„NIT-CAD“</b> des Kontos, dem der Schlüssel gehört.</p>
+</div></div>
+
+<h2>Gut zu wissen</h2>
+<ul>
+  <li>Die erste Zeile <code>FeatureScript 2600;</code> setzt NIT-CAD automatisch auf die aktuelle Onshape-Version.</li>
+  <li>Längen tragen in FeatureScript immer eine Einheit: <code>dicke * millimeter</code>.</li>
+  <li>Der Schlüssel bleibt geschützt auf diesem Rechner: unter Windows verschlüsselt, unter macOS und Linux im
+    Schlüsselbund des Systems. Für die Klasse nimmt man am besten ein eigenes Schul-Konto.</li>
+</ul>
+
+<details>
+  <summary>Der Beispiel-Code (FeatureScript)</summary>
+<!--BEISPIEL:chip_onshape.fs-->
+<pre><code>FeatureScript 2600;
+import(path : "onshape/std/geometry.fs", version : "2600.0");
+
+// Einkaufswagenchip mit Öse für den Schlüsselring – Onshape (FeatureScript)
+// Idee: Lernbaustein „CAD 1 – Einfache Körper erstellen“ (F. Trittler, K. Meyer), cad1-os.nwt-online.de
+// Die Initialen setzt man in Onshape am einfachsten mit dem Text-Werkzeug einer Skizze.
+
+const durchmesser = 23.25; // [20:0.05:30] Durchmesser des Chips in mm (1-€-Münze: 23,25)
+const dicke = 2.33;        // [1.5:0.01:4] Dicke in mm (1-€-Münze: 2,33)
+const rand = 2.5;          // [1:0.5:5] Breite des Rands um die Vertiefung in mm
+const vertiefung = 0.5;    // [0.2:0.1:1] Tiefe der Vertiefung in mm
+const abstand = 20;        // [15:1:40] Abstand Chip-Mitte bis Öse-Mitte in mm
+const oese = 10;           // [6:0.5:16] Außendurchmesser der Öse in mm
+const loch = 5;            // [2:0.5:8] Loch für den Schlüsselring in mm
+const steg = 8;            // [4:0.5:12] Breite des Griffs in mm
+
+annotation { "Feature Type Name" : "Einkaufswagenchip" }
+export const einkaufswagenchip = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        // 1. Chip, 2. Griff aus Rechteck und Kreis
+        fCylinder(context, id + "chip", {
+                "bottomCenter" : vector(0, 0, 0) * millimeter,
+                "topCenter" : vector(0, 0, dicke) * millimeter,
+                "radius" : durchmesser / 2 * millimeter
+        });
+        fCuboid(context, id + "griff", {
+                "corner1" : vector(durchmesser / 2 - rand, -steg / 2, 0) * millimeter,
+                "corner2" : vector(abstand, steg / 2, dicke) * millimeter
+        });
+        fCylinder(context, id + "oese", {
+                "bottomCenter" : vector(abstand, 0, 0) * millimeter,
+                "topCenter" : vector(abstand, 0, dicke) * millimeter,
+                "radius" : oese / 2 * millimeter
+        });
+        const teile = qUnion([qCreatedBy(id + "chip", EntityType.BODY), qCreatedBy(id + "griff", EntityType.BODY),
+                              qCreatedBy(id + "oese", EntityType.BODY)]);
+        opBoolean(context, id + "vereinigen", {
+                "tools" : teile,
+                "operationType" : BooleanOperationType.UNION
+        });
+
+        // 3. Vertiefung, 4. Loch für den Ring
+        fCylinder(context, id + "mulde", {
+                "bottomCenter" : vector(0, 0, dicke - vertiefung) * millimeter,
+                "topCenter" : vector(0, 0, dicke + 1) * millimeter,
+                "radius" : (durchmesser / 2 - rand) * millimeter
+        });
+        fCylinder(context, id + "loch", {
+                "bottomCenter" : vector(abstand, 0, -1) * millimeter,
+                "topCenter" : vector(abstand, 0, dicke + 1) * millimeter,
+                "radius" : loch / 2 * millimeter
+        });
+        opBoolean(context, id + "ausschneiden", {
+                "tools" : qUnion([qCreatedBy(id + "mulde", EntityType.BODY), qCreatedBy(id + "loch", EntityType.BODY)]),
+                "targets" : teile,
+                "operationType" : BooleanOperationType.SUBTRACTION
+        });
+    });</code></pre>
+<!--/BEISPIEL-->
+</details>
+
+<p class="klein">Idee: Lernbaustein <i>CAD 1 – Einfache Körper erstellen</i> (F. Trittler, K. Meyer),
+<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>3D-Ansicht</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #eef1f5;
+    font-family: "Segoe UI", system-ui, sans-serif; user-select: none; }
+  #c { position: absolute; inset: 0; }
+  .bar { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; flex-wrap: wrap;
+    justify-content: flex-end; max-width: 70%; }
+  .bar button { font: 12px "Segoe UI", sans-serif; padding: 4px 9px; border: 1px solid #c5ccd6;
+    background: rgba(255,255,255,.92); border-radius: 5px; cursor: pointer; color: #1f2937; }
+  .bar button:hover { background: #fff; border-color: #8a96a8; }
+  .bar button.on { background: #dbeafe; border-color: #60a5fa; }
+  #info { position: absolute; left: 10px; bottom: 8px; font-size: 13px; color: #1f2937;
+    background: rgba(255,255,255,.85); padding: 4px 8px; border-radius: 5px; display: none; }
+  #msg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+    color: #64748b; font-size: 15px; text-align: center; line-height: 1.5; }
+  #banner { position: absolute; left: 10px; top: 8px; font-size: 13px; padding: 4px 10px;
+    border-radius: 5px; display: none; max-width: 45%; }
+  #banner.busy { display: block; background: #fef9c3; color: #713f12; border: 1px solid #facc15; }
+  #banner.err { display: block; background: #fee2e2; color: #7f1d1d; border: 1px solid #f87171; }
+  #legend { position: absolute; right: 10px; top: 44px; font-size: 12px; color: #1f2937; display: none;
+    background: rgba(255,255,255,.9); padding: 6px 9px; border-radius: 6px; border: 1px solid #cbd5e1; }
+  #legend .lg { display: flex; gap: 6px; margin-top: 5px; height: 150px; }
+  #legend .grad { width: 14px; border-radius: 3px; border: 1px solid #94a3b8;
+    background: linear-gradient(to top, rgb(13,48,214), rgb(0,191,242), rgb(26,204,64), rgb(250,219,26), rgb(219,26,26)); }
+  #legend .ticks { display: flex; flex-direction: column; justify-content: space-between; }
+  #legend .sc { margin-top: 5px; color: #475569; }
+  .axes { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: #475569; }
+  .axes b.x { color: #dc2626 } .axes b.y { color: #16a34a } .axes b.z { color: #2563eb }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="c"></div>
+<div id="msg">Noch kein Modell.<br>Code aus dem Chat übernehmen oder <b>F5</b> drücken.</div>
+<div id="banner"></div>
+<div class="bar">
+  <button data-view="iso" title="Schräg von vorne">Iso</button>
+  <button data-view="front" title="Ansicht von vorne (−Y)">Vorne</button>
+  <button data-view="right" title="Ansicht von rechts (+X)">Rechts</button>
+  <button data-view="top" title="Ansicht von oben (+Z)">Oben</button>
+  <button data-view="fit" title="Modell einpassen">Einpassen</button>
+  <button id="bEdges" class="on" title="Kanten anzeigen">Kanten</button>
+  <button id="bGrid" class="on" title="Raster (10 mm) anzeigen">Raster</button>
+</div>
+<div id="info"></div>
+<div id="legend"></div>
+<div class="axes"><b class="x">X</b> <b class="y">Y</b> <b class="z">Z</b></div>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>
