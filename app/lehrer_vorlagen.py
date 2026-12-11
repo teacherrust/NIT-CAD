@@ -1,12 +1,17 @@
 """Kopiervorlagen für Lehrkräfte: AIS.chat-Dialogpartner für NIT-CAD.
 
-Die Felder folgen dem Dialogpartner-Formular von AIS.chat / telli
-(Name, Kurzbeschreibung der simulierten Person, Schultyp/Klassenstufe/Fach, Kompetenzen,
-Unterrichtssituation, Einstiegsfrage, wie (nicht) antworten, Hintergrundmaterial).
+Neues AIS.chat-Formular (FreeCAD-Vorlage): Name des Dialogpartners, Kurzbeschreibung (max. 500 Zeichen),
+Sprachmodell, Instruktionen (max. 50.000 Zeichen; gegliedert in Simulierte Person, Zielgruppe, Kontext,
+Verhalten), Einstiegsfrage.
+Älteres Formular (übrige Vorlagen): Name, Kurzbeschreibung der simulierten Person, Schultyp/Klassenstufe/Fach,
+Kompetenzen, Unterrichtssituation, Einstiegsfrage, wie (nicht) antworten, Hintergrundmaterial.
 """
 from __future__ import annotations
 
 from prompts import SOLIDCRAFT_BEFEHLE
+
+# Höchstlängen der AIS.chat-Felder (das Vorlagen-Fenster zeigt „Zeichen / Grenze“)
+GRENZEN = {"Kurzbeschreibung": 500, "Instruktionen": 50000}
 
 ANLEITUNG = """So richten Sie den Dialogpartner in AIS.chat ein:
 1. Rechts in AIS.chat als Lehrkraft anmelden (VIDIS) → Bereich „Dialogpartner“ → neuen Dialogpartner erstellen.

@@ -1,35 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256">
   <title>NIT-CAD</title>
+  <!-- Mix aus dem NIT-Logo (Buchstaben, helles W, Eckklammern) und dem CAD-Logo (Extrusion, Maßlinie, KI-Funke) -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1e3a8a"/>
-      <stop offset="0.55" stop-color="#1d4ed8"/>
-      <stop offset="1" stop-color="#0891b2"/>
-    </linearGradient>
-    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="grund" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#e0f2fe"/>
+      <stop offset="1" stop-color="#e3eeff"/>
     </linearGradient>
-    <linearGradient id="hole" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1e3a8a"/>
-      <stop offset="1" stop-color="#3b82f6"/>
+    <linearGradient id="vorn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82ff"/>
+      <stop offset="1" stop-color="#0050f0"/>
     </linearGradient>
+    <g id="nit" transform="translate(-27.31,7.35) scale(1.46)">
+      <path d="M 58.61381,109.53767 58.085371,97.032815 57.553913,84.788182 56.942334,71.175277 70.247356,108.78638 83.476862,107.92432 86.798367,90.012366 89.806496,73.674076 92.893274,56.819046 80.27104,57.959374 75.908514,89.599566 61.55641,58.011579 l -14.073391,0.720193 -1.745964,46.506168 5.199669,1.75732 4.23533,1.41687 1.908382,0.62966 z"/>
+      <path d="m 116.48384,107.81061 -0.0318,-6.29683 -2.15822,-0.40265 3.24366,-38.388584 3.121,-0.236437 0.0299,-8.067424 -16.0918,1.491276 0.0445,3.5603 0.0364,3.559484 2.04547,-0.01611 -0.45027,38.095635 -3.13948,-0.0746 -0.18232,5.89291 z"/>
+      <path d="m 150.91878,109.52343 0.26373,0.003 0.10604,-0.0119 0.09,-0.0269 0.0747,-0.0464 0.0604,-0.0705 0.0469,-0.0992 0.0342,-0.13253 0.0224,-0.17041 0.0115,-0.21287 0.001,-0.2599 -0.008,-0.31153 -0.0399,-0.79624 -0.0665,-1.05773 -0.8923,-19.338396 -0.68401,-18.209374 v -2.09464 h 19.0718 l 0.21091,-1.829652 0.10037,-0.935802 0.11736,-1.195438 0.11975,-1.301316 0.10754,-1.253434 0.0741,-0.930937 0.045,-0.705323 0.009,-0.278644 -2.6e-4,-0.234944 -0.011,-0.195485 -0.0225,-0.160256 -0.0348,-0.129264 -0.0479,-0.102508 -0.0619,-0.07998 -0.0767,-0.0617 -0.0924,-0.04765 -0.10891,-0.03783 -0.27065,-0.06315 -19.82618,-1.42203 -19.42914,-1.241515 -0.43563,0.0092 V 65.642 l 0.17425,0.02111 10.33196,0.959303 0.2446,0.244604 -0.77602,39.882873 0.31722,0.31722 10.44402,2.42615 z"/>
+    </g>
   </defs>
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
-  <!-- Werkstück: isometrischer Quader mit Bohrung -->
-  <polygon points="122,58 190,97 122,136 54,97" fill="url(#top)"/>
-  <polygon points="54,97 122,136 122,206 54,167" fill="#bfdbfe"/>
-  <polygon points="122,136 190,97 190,167 122,206" fill="#7dd3fc"/>
-  <ellipse cx="122" cy="97" rx="27" ry="15.6" fill="url(#hole)"/>
-  <path d="M95,97 a27,15.6 0 0 0 54,0" fill="none" stroke="#1e3a8a" stroke-width="3" opacity="0.5"/>
-  <!-- Kanten -->
-  <polyline points="54,97 122,136 190,97" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round" opacity="0.35"/>
-  <line x1="122" y1="136" x2="122" y2="206" stroke="#1e3a8a" stroke-width="3" opacity="0.35"/>
-  <!-- Maßlinie unten -->
-  <line x1="54" y1="186" x2="122" y2="225" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
-  <line x1="49" y1="177" x2="59" y2="195" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
-  <line x1="117" y1="216" x2="127" y2="234" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#grund)" stroke="#b9d0ff" stroke-width="3"/>
+  <!-- helles W dahinter (NwT) -->
+  <path d="m 112.51379,81.808455 6.64224,25.828375 10.4762,-0.48769 11.10246,-37.106103 -12.30833,0.913128 -5.41205,24.109521 -6.29521,-23.00932 -8.93619,-0.01688 -6.83896,21.836364 -3.479843,-22.832033 -8.522697,-0.234344 9.1167,35.431137 5.66936,0.48318 z" transform="translate(-27.31,7.35) scale(1.46)" fill="#00bfff" opacity="0.38"/>
+  <!-- Extrusion der Buchstaben -->
+  <g fill="#0a2a80">
+    <use xlink:href="#nit" transform="translate(7.2,7.2)"/>
+    <use xlink:href="#nit" transform="translate(6.4,6.4)"/>
+    <use xlink:href="#nit" transform="translate(5.6,5.6)"/>
+    <use xlink:href="#nit" transform="translate(4.8,4.8)"/>
+    <use xlink:href="#nit" transform="translate(4.0,4.0)"/>
+    <use xlink:href="#nit" transform="translate(3.2,3.2)"/>
+    <use xlink:href="#nit" transform="translate(2.4,2.4)"/>
+    <use xlink:href="#nit" transform="translate(1.6,1.6)"/>
+    <use xlink:href="#nit" transform="translate(0.8,0.8)"/>
+  </g>
+  <use xlink:href="#nit" fill="url(#vorn)"/>
+  <!-- Eckklammern -->
+  <path d="m 37.372322,84.653498 -2.098659,-34.0072 39.502296,-6.785845 3.282297,-9.087575 -53.808029,5.68751 2.001872,47.709388 z" transform="translate(2.84,-8.98) scale(1.12)" fill="#0059ff"/>
+  <path d="m 171.99122,126.69435 3.95505,-40.336565 -4.62943,-0.196855 -3.54601,-0.147116 -2.48166,-0.09601 -0.37715,29.333026 -35.76024,0.92284 -3.466,12.58834 z" transform="translate(30.94,83.74) scale(1.12)" fill="#0059ff"/>
+  <!-- Maßlinie -->
+  <g stroke="#f59e0b" stroke-width="5" stroke-linecap="round">
+    <line x1="50" y1="203" x2="164" y2="203"/>
+    <line x1="44" y1="211" x2="56" y2="195"/>
+    <line x1="158" y1="211" x2="170" y2="195"/>
+  </g>
   <!-- KI-Funke -->
-  <path d="M200,34 C203,52 208,57 226,60 C208,63 203,68 200,86 C197,68 192,63 174,60 C192,57 197,52 200,34 Z" fill="#fbbf24"/>
-  <circle cx="221" cy="96" r="6" fill="#fbbf24" opacity="0.85"/>
+  <path d="M204,26 C207,44 212,49 230,52 C212,55 207,60 204,78 C201,60 196,55 178,52 C196,49 201,44 204,26 Z" fill="#f59e0b"/>
 </svg>

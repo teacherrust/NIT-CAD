@@ -4,6 +4,15 @@ Alle wichtigen Änderungen an NIT-CAD stehen in dieser Datei.
 Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+### Geändert
+
+- **Neues Logo:** ein Mix aus dem NIT-Logo (Buchstaben, helles W, Eckklammern) und dem bisherigen CAD-Logo
+  (3D-Extrusion, Maßlinie, KI-Funke). Symbole, Banner und Bilder der Anleitung sind neu erzeugt.
+- `dev/logo.py` erzeugt aus `app/icons/nitcad.svg` alle Symbolgrößen, eine Windows-ICO-Datei mit mehreren
+  Größen und das Banner.
+
 ## [1.0.0] – 2026-12-11
 
 Erste veröffentlichte Version.
@@ -35,4 +44,5 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/teacherrust/NIT-CAD/releases/tag/v1.0.0

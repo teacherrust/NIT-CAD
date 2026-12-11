@@ -158,6 +158,7 @@ docs/anleitung/        Anleitung für GitHub (Markdown)
 dev/
   anleitung_beispiele.py   setzt den Beispiel-Code in beide Anleitungen ein
   anleitung_bilder.py      erzeugt alle Bilder der Anleitung neu
+  logo.py                  erzeugt aus app/icons/nitcad.svg die Symbole, nitcad.ico und das Banner
 onshape_test.py            Onshape-Test ohne Oberfläche (≈ 6–8 Aufrufe; --loeschen räumt auf)
 ```
 

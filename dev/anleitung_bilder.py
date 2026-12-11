@@ -6,12 +6,12 @@ Onshape wird dabei nicht angesprochen (kein Schlüssel in den Test-Einstellungen
 Test-Einstellungen schreibt Qt erst beim Beenden – es wird beim nächsten Lauf entfernt.
 
     python dev/anleitung_bilder.py          (dauert gut eine Minute, das Fenster bitte nicht bedienen)
+    python dev/anleitung_bilder.py ueberblick bild_fenster    (nur diese Bilder, Namen ohne .png)
 """
 from __future__ import annotations
 
 import html
 import math
-import os
 import shutil
 import sys
 import tempfile
@@ -33,6 +33,8 @@ import fem_panel  # noqa: E402
 import main as M  # noqa: E402
 
 LOG: list[str] = []
+NUR = {a.removesuffix(".png") for a in sys.argv[1:] if not a.startswith("-")}   # leer = alle Bilder
+GESPEICHERT: set[str] = set()
 TMP = Path(tempfile.mkdtemp(prefix="nitcad_bilder_"))
 
 # Rückfragen im Test automatisch beantworten
@@ -86,12 +88,15 @@ Der Chip ist so groß wie eine 1-Euro-Münze. Möchtest du die Kanten abrunden o
 
 # ------------------------------------------------------------------ Bilder
 def save(pix, path: Path, max_w: int = 1400):
+    if NUR and path.stem not in NUR:
+        return
     img = pix.toImage()
     if img.width() > max_w:
         img = img.scaledToWidth(max_w, Qt.TransformationMode.SmoothTransformation)
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(str(path), "PNG")
     LOG.append(f"Bild {path.relative_to(ROOT)} ({img.width()}×{img.height()})")
+    GESPEICHERT.add(path.stem)
 
 
 def callouts(win, items):
@@ -133,14 +138,14 @@ class Ablauf:
     def _r(self, *a): self.renders += 1
     def _f(self, *a): self.fems += 1
 
-    def add(self, action, until=None, timeout=60, settle=1200):
+    def add(self, action, until=None, timeout=180, settle=1200):
         self.steps.append((action, until, timeout, settle))
 
     def start(self):
         QTimer.singleShot(6000, self._next)      # Programme suchen, Chat laden
 
     def _next(self):
-        if self.i >= len(self.steps):
+        if self.i >= len(self.steps) or (NUR and NUR <= GESPEICHERT):
             return self._finish()
         action, until, timeout, settle = self.steps[self.i]
         self.i += 1
@@ -162,12 +167,14 @@ class Ablauf:
                 done = True
         if done or left <= 0:
             if not done:
-                LOG.append(f"Zeitlimit in Schritt {self.i}")
+                LOG.append(f"FEHLER: Zeitlimit in Schritt {self.i}")
             QTimer.singleShot(settle, self._next)
         else:
             QTimer.singleShot(250, lambda: self._wait(until, ctx, left - 250, settle))
 
     def _finish(self):
+        if NUR - GESPEICHERT:
+            LOG.append(f"FEHLER: unbekannte Bilder {sorted(NUR - GESPEICHERT)}")
         self.win.close()
         (TMP / "log.txt").write_text("\n".join(LOG), encoding="utf-8")
         print("\n".join(LOG), flush=True)
@@ -240,7 +247,7 @@ def build(a: Ablauf):
     a.add(flaechen, fem_done, settle=2500)
     a.add(chip_auswahl, settle=1500)
     a.add(lambda w: save(left(w).grab(), IMG / "fem_flaechen.png"))
-    a.add(lambda w: w.fem.solve(), fem_done, timeout=180, settle=2500)
+    a.add(lambda w: w.fem.solve(), fem_done, timeout=300, settle=2500)
 
     def chip_ergebnis(w):
         s = w.fem.st.result["summary"]
@@ -273,7 +280,7 @@ def build(a: Ablauf):
     a.add(lambda w: save(left(w).grab(), IMG / "sicherheit_rot.png"))
 
     # --- OpenSCAD
-    a.add(beispiel("scad"), rendered, timeout=120, settle=2500)
+    a.add(beispiel("scad"), rendered, timeout=180, settle=2500)
     a.add(lambda w: save(left(w).grab(), IMG / "scad_modell.png"))
     a.add(tab(1), settle=800)
     a.add(lambda w: save(left(w).grab(), IMG / "scad_regler.png"))
@@ -301,7 +308,7 @@ def build(a: Ablauf):
 
     a.add(flaechen, fem_done, settle=2000)
     a.add(balken_auswahl, settle=800)
-    a.add(lambda w: w.fem.solve(), fem_done, timeout=120, settle=2500)
+    a.add(lambda w: w.fem.solve(), fem_done, timeout=300, settle=2500)
 
     def balken_ergebnis(w):
         s = w.fem.st.result["summary"]
@@ -318,6 +325,7 @@ def build(a: Ablauf):
           settle=300)
     a.add(beispiel("freecad"), rendered, settle=2000)
     a.add(lambda w: w.show_guide("freecad"), settle=3000)
+    a.add(lambda w: w.viewer.set_view("iso"), settle=2500)    # nach dem Balken steht noch „Vorne“
     a.add(lambda w: save(w.grab(), DOCS / "bild_anleitung.png", 1600))
     a.add(lambda w: w.set_side("browser"), settle=3000)
     a.add(lambda w: save(w.right.grab(), IMG / "browser.png"))
@@ -370,5 +378,5 @@ def remove_test_data():
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")    # Konsole unter Windows: cp1252 kennt σ nicht
     main()
