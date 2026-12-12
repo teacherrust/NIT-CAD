@@ -90,8 +90,9 @@ def run_gmsh(gmshtools, mesh, timeout):
                      "get_region_data", "get_boundary_layer_data", "write_part_file", "write_geo"):
             getattr(tool, name)()
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    geo = getattr(tool, "temp_file_geo", "") or getattr(tool, "model_file", "")   # ab FreeCAD 26.3: model_file
     try:
-        p = subprocess.run([tool.gmsh_bin, "-", tool.temp_file_geo], capture_output=True, text=True,
+        p = subprocess.run([tool.gmsh_bin, "-", geo], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=timeout, creationflags=flags)
     except subprocess.TimeoutExpired:
         raise RuntimeError(f"Das Vernetzen dauert zu lange (über {timeout} s). Bitte „grob“ wählen oder sehr "
@@ -134,7 +135,11 @@ def solve(App, Part, job):
     solver.WorkingDir = job["work_dir"]
     solver.SplitInputWriter = False
     solver.AnalysisType = "static"
-    solver.GeometricalNonlinearity = "linear"
+    # FreeCAD bis 1.1: Text "linear"/"nonlinear"; ab 26.3: Ja/Nein (False = linear)
+    try:
+        solver.GeometricalNonlinearity = "linear"
+    except TypeError:
+        solver.GeometricalNonlinearity = False
     solver.ThermoMechSteadyState = False
     solver.MatrixSolverType = "default"
     solver.IterationsControlParameterTimeUse = False

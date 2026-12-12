@@ -6,6 +6,11 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- FEM mit FreeCAD 26.3: Die Rechnung brach ab, weil FreeCAD zwei Einstellungen umbenannt bzw. umgestellt hat
+  (Gmsh-Eingabedatei, geometrische Nichtlinearität). Läuft jetzt mit 1.1 und 26.3.
+
 ## [1.2.1] – 2026-12-11
 
 ### Hinzugefügt

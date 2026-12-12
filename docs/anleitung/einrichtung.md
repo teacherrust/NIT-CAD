@@ -49,7 +49,7 @@ NIT-CAD-Ordner kann also auf einem USB-Stick oder Netzlaufwerk von allen drei Sy
 
 | Programm | Wofür | Hinweis |
 |---|---|---|
-| [FreeCAD](https://www.freecad.org) | Reiter FreeCAD, **FEM** in FreeCAD und SolidCraft | Version 1.0 oder neuer, getestet mit 1.1 |
+| [FreeCAD](https://www.freecad.org) | Reiter FreeCAD, **FEM** in FreeCAD und SolidCraft | Version 1.0 oder neuer, getestet mit 1.1 und 26.3 |
 | [SolidCraft](https://solidcraft.io) | Reiter SolidCraft | ab 0.61 |
 | [PythonSCAD](https://pythonscad.org) | Reiter PythonSCAD, rechnet auch OpenSCAD-Code | viel schneller als OpenSCAD 2021 |
 | [OpenSCAD](https://openscad.org) | Reiter OpenSCAD | |
