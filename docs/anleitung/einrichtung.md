@@ -28,13 +28,31 @@ Mit dem Installer: **NIT-CAD** im Startmenü. Aus dem ZIP-Ordner:
 | System | Starter | Hinweis |
 |---|---|---|
 | Windows | `start.bat` doppelklicken | `start.bat debug` startet mit Konsolenfenster |
-| Linux | im Terminal `bash start.sh` | einmal `chmod +x start.sh`, dann auch per Doppelklick |
+| Linux | im Terminal `bash start.sh` | einmal `bash start.sh menue`, dann steht NIT-CAD im App-Menü und startet per Klick |
 | macOS | `start.command` im Finder doppelklicken | einmal im Terminal `chmod +x start.command start.sh` |
 
 Beim allerersten Start und nach einem Update richtet das Skript die Python-Umgebung ein. Das dauert ein paar
 Minuten. Jedes System
 bekommt einen eigenen Umgebungsordner (`.venv` unter Windows, `.venv-linux`, `.venv-darwin`). Derselbe
 NIT-CAD-Ordner kann also auf einem USB-Stick oder Netzlaufwerk von allen drei Systemen benutzt werden.
+
+Unter Linux öffnet sich beim Start per Klick ein Terminalfenster, solange noch etwas einzurichten ist. Dort
+stehen der Fortschritt und, falls etwas fehlt, der Befehl zum Nachinstallieren.
+
+### Linux und macOS ohne Internet
+
+Manche Schulnetze sperren den Download-Server von pip (`files.pythonhosted.org`). Dann die Python-Pakete
+vorher auf einem anderen Rechner holen und mitbringen:
+
+```bash
+pip download -d pakete -r requirements.txt
+```
+
+Den Ordner `pakete` neben `start.sh` legen. `start.sh` installiert dann ohne Internet. Ein anderer Ort geht
+auch: `NITCAD_PAKETE="/pfad/zu/pakete" bash start.sh`. Der Ordner wird gemerkt. Große Pakete dürfen in Teilen
+vorliegen (`name.whl.teil00`, `name.whl.teil01`, …, z. B. mit `split -b 20M -d -a 2 name.whl name.whl.teil`),
+`start.sh` setzt sie zusammen. Die Pakete müssen zum System und zur Python-Version passen: beim Holen dieselbe
+Python-Version verwenden oder `--python-version` angeben.
 
 ## Voraussetzungen
 
@@ -237,4 +255,5 @@ Programmdaten bleiben als Sicherung liegen.
 | FEM: „Das Vernetzen dauert zu lange“ | Netz „grob“ wählen oder sehr kleine Details (Schrift) für die Rechnung weglassen. |
 | FEM: „nicht ausreichend eingespannt“ | Weitere Flächen einspannen, damit sich das Teil nicht frei bewegen kann. |
 | Onshape: „Schlüssel ungültig“ | Schlüssel unter ⚙ Optionen neu eintragen, Rechte Lesen/Schreiben/Löschen prüfen. |
-| Linux: Fenster startet nicht | `sudo apt install libxcb-cursor0` |
+| Linux: Fenster startet nicht | `sudo apt install libxcb-cursor0` (`start.sh` prüft das und zeigt den Befehl) |
+| Linux/macOS: „Die Pakete konnten nicht aus dem Internet geladen werden“ | Schulnetz sperrt pip: Pakete mitbringen, siehe [ohne Internet](#linux-und-macos-ohne-internet). |

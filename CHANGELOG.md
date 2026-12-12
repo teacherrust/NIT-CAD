@@ -6,6 +6,19 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- Linux: `bash start.sh menue` trägt NIT-CAD ins App-Menü ein, danach startet es per Klick. Muss noch etwas
+  eingerichtet werden, öffnet sich dabei ein Terminalfenster mit Fortschritt und Fehlermeldung.
+- Linux und macOS: Start ohne Internet. Liegen die Python-Pakete im Ordner `pakete` neben `start.sh` (oder in
+  `NITCAD_PAKETE`), installiert `start.sh` sie von dort, auch in Teilen gelieferte große Pakete. Hilft in
+  Schulnetzen, die den pip-Server sperren.
+
+### Geändert
+
+- Linux: Fehlt `libxcb-cursor0`, bricht `start.sh` mit dem Befehl zum Nachinstallieren ab, statt das Fenster
+  stumm scheitern zu lassen. Klarere Meldungen, wenn Python, `python3-venv` oder Pakete fehlen.
+
 ## [1.2.1] – 2026-12-11
 
 ### Hinzugefügt

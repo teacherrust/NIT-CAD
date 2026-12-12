@@ -73,7 +73,7 @@ Weiter bei Schritt 3. Für die Schul-IT: [stille Installation und Vorgaben](docs
    | System | Starter |
    |---|---|
    | Windows | `start.bat` doppelklicken |
-   | Linux | `bash start.sh` |
+   | Linux | `bash start.sh` (einmal `bash start.sh menue` trägt NIT-CAD ins App-Menü ein) |
    | macOS | `start.command` doppelklicken (vorher einmal `chmod +x start.command start.sh`) |
 
    Beim ersten Start richtet das Skript die Python-Umgebung ein. Das dauert ein paar Minuten.

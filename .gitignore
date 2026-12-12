@@ -11,6 +11,7 @@ dist/
 # Lokale Einstellungen, heruntergeladene CAD-Programme, alte Pakete
 config.json
 tools/
+pakete/
 start.zip
 
 # FreeCAD-Sicherungskopien
