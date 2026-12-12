@@ -6,6 +6,73 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.3.0] – 2026-12-12
+
+### Hinzugefügt
+
+- **📏 Messen in der 3D-Ansicht:** Knopf oben in der Ansicht, dann zwei Punkte anklicken. NIT-CAD zeigt den
+  Abstand und seine Anteile in X, Y und Z. Ecken in der Nähe des Mauszeigers rasten ein, damit man genau von Kante
+  zu Kante misst. Ein neuer Klick beginnt eine neue Messung.
+- **📐 Technische Zeichnung (PDF)** (📁 Datei): drei Ansichten auf einem A4-Blatt, wie im Technikunterricht
+  (Projektionsmethode 1 nach DIN ISO 5456-2): Vorderansicht, darunter die Draufsicht, rechts daneben die
+  Seitenansicht von links. Bemaßt werden die Gesamtmaße, die Lage der Bohrungen von der linken bzw. unteren Kante
+  aus (gleiche Abstände als Teilung, z. B. „7× 15 (=105)“), Stufen im Umriss (Wanddicke, Fußhöhe), die Durchmesser
+  (gleiche zusammengefasst, z. B. „6× Ø10“) und bei Sacklöchern die Tiefe („Ø10, 40 tief“ oder einmal „alle
+  Bohrungen 15 tief“). Passt eine Maßzahl nicht zwischen die Maßhilfslinien, steht sie neben dem Pfeil. Dazu
+  Mittellinien, verdeckte Kanten gestrichelt (abschaltbar) und ein Schriftfeld mit Benennung, Name,
+  Klasse, Datum und Maßstab. Der Maßstab wird automatisch aus den Normmaßstäben 10:1 bis 1:100 gewählt oder von
+  Hand. Hat der Reiter ein STEP-Modell (FreeCAD, SolidCraft) und ist FreeCAD installiert, rechnet FreeCAD die Kanten
+  genau (TechDraw, ohne Fenster). Sonst projiziert NIT-CAD das Dreiecksnetz und erkennt Kreise selbst.
+- **Lasercutter: Schatten und Gravur.** Neben dem *Schnitt an einer Stelle* gibt es den **Schatten**: den ganzen
+  Umriss von oben, auch bei Schrägen und Fasen. Mit **Gravur** kommt ein zweiter Schnitt knapp unter der Oberseite
+  als blaue Linien in die Datei, für Schrift und Vertiefungen. NIT-CAD schlägt die Höhe dafür selbst vor.
+- **Lernprotokoll als PDF im Abgabe-Paket** (`lernprotokoll.pdf`, voreingestellt): Name, Klasse, Aufgabe,
+  Arbeitszeit, die eigenen Gedanken, ein Bild des Modells, alle Fassungen aus dem Verlauf mit Vorschaubild und den
+  geänderten Codezeilen (+/−) und am Ende der fertige Code. Auf Wunsch kommt auch die technische Zeichnung als
+  `zeichnung.pdf` dazu.
+- **Aufgabensammlung** (📖 Anleitung → Aufgaben, auf GitHub `docs/anleitung/aufgaben.md`): neun Aufgaben in drei
+  Stufen, vom Namensschild bis zum Regalwinkel mit FEM. Jede mit Lernziel, Maßen, Kontrollwerten, Hilfen zum
+  Aufklappen, einer Idee für den Chat und einer Musterlösung, die ein Knopf in den richtigen Reiter lädt
+  (`app/beispiele/aufgabe1_…` bis `aufgabe9_…`).
+- **Kurzvorstellung als PDF** (`docs/NIT-CAD_Kurzvorstellung.pdf`): NIT-CAD auf einer Seite mit allen Funktionen
+  und einem QR-Code zur GitHub-Seite, zum Weitergeben an Kolleginnen und Kollegen. `dev/flyer.py` erzeugt sie neu.
+
+### Geändert
+
+- **Neue Leisten oben:** Ganz oben links steht **📁 Datei**, abgesetzt daneben die fünf Reiter (FreeCAD, SolidCraft,
+  PythonSCAD, OpenSCAD, Onshape). Der gewählte Reiter geht nahtlos in die zweite Zeile über. Dort stehen nur die
+  Knöpfe, die zu diesem Reiter gehören: ▶ Berechnen, Live, 💬 An Chat, ☁️ Onshape und 🧩 In FreeCAD/SolidCraft
+  öffnen.
+- **Leiste über dem Code:** ↶ Zurück und ↷ Vor (je Reiter, auch nach „In CAD übernehmen“), 📋 Einfügen und
+  Auto-Übernahme, 📄 Kopieren und 💬 Erklär mir das. Einfügen steht damit dort, wo der Code landet, und nicht mehr
+  oben.
+- **Für Entwickler:** `app/main.py` ist aufgeteilt (vorher rund 2.300 Zeilen, jetzt rund 1.100). Eigene Dateien
+  haben jetzt die Leisten (`fenster_leisten.py`), die Chat-Anbindung (`fenster_chat.py`), das Weitergeben an
+  FreeCAD, SolidCraft, Onshape, Slicer und Lasercutter (`fenster_weitergeben.py`), Datei und Export
+  (`fenster_datei.py`), die Updates (`fenster_updates.py`), das Fenster ⚙ Optionen (`einstellungen_dialog.py`) und
+  der Selbsttest (`selbsttest.py`). An der Bedienung ändert sich dadurch nichts.
+- **Lasercutter-Dateien für mehr Programme:** In der SVG trägt jede Linie ihre Farbe selbst, und Gravur und Schnitt
+  sind eigene Ebenen (in Inkscape sichtbar). In SVG und DXF steht die Gravur vor dem Schnitt, die Löcher vor der
+  Außenkontur. Geprüft mit Inkscape 1.4 (Größe auf 0,1 mm genau, Farben, Reihenfolge). Die Anleitung erklärt, was
+  in LightBurn, xTool Creative Space, Trotec Ruby und RDWorks einzustellen ist.
+- **Knöpfe über der Anleitung** brechen in eine zweite Zeile um, wenn die rechte Seite schmal ist. Die rechte Seite
+  lässt sich dadurch schmaler ziehen als bisher.
+
+### Behoben
+
+- **Onshape-Anweisungen live geprüft:** Alle FeatureScript-Bausteine aus der Start-Anweisung und aus der Vorlage
+  für den Dialogpartner Helene wurden in Onshape gerechnet und nachgemessen. Die Start-Anweisung empfahl `fSphere`,
+  das mit einem Mittelpunkt als Vektor scheitert; jetzt steht dort `opSphere`. Neu in beiden Anweisungen: Wörter
+  wie `box`, `map` oder `type` sind in FeatureScript reserviert und dürfen keine Namen sein.
+- **Onshape zeigte unter Umständen ein altes Bauteil:** Wurde der Code im Onshape-Dokument inzwischen anders
+  geändert (zum Beispiel im Browser), übernahm Onshape einen erneut gesendeten Code nicht. NIT-CAD nahm dann
+  stillschweigend das vorhandene Feature und zeigte das alte Bauteil. Jetzt prüft NIT-CAD, ob der Code wirklich
+  angekommen ist, und sendet ihn sonst einmal nach. Ein fremdes Feature wird nie mehr genommen. Bei einem neuen
+  Feature-Namen wird das alte Feature gelöscht, damit nur ein Bauteil im Part Studio bleibt.
+- Meldungen zum fehlenden Onshape-Schlüssel nennen jetzt **⚙ Optionen** (so heißt der Knopf links) statt
+  „Einstellungen“.
+- Das Anleitungsbild „Von Onshape berechnet“ zeigt die neuen Leisten.
+
 ## [1.2.1] – 2026-12-11
 
 ### Hinzugefügt
@@ -158,7 +225,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.1...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.2...v1.1.3

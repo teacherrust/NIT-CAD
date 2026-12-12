@@ -50,6 +50,15 @@ class AbgabeDialog(QDialog):
         self.verlauf.setToolTip("Zeigt der Lehrkraft, wie die Konstruktion Schritt für Schritt entstanden ist.")
         if not has_step:
             self.step.setToolTip("STEP gibt es nur in den Reitern FreeCAD und SolidCraft.")
+        self.protokoll = QCheckBox("Lernprotokoll als PDF (zum Ausdrucken: Angaben, Gedanken, Bild, Verlauf, Code)")
+        self.protokoll.setChecked(s.value("abgabe/protokoll", True, type=bool))
+        self.protokoll.setToolTip("Eine Druckfassung der Übersicht. Der Verlauf erscheint darin, wenn er oben "
+                                  "gewählt ist.")
+        self.zeichnung = QCheckBox("Technische Zeichnung als PDF (drei Ansichten mit Maßen)")
+        self.zeichnung.setEnabled(has_model)
+        self.zeichnung.setChecked(has_model and s.value("abgabe/zeichnung", False, type=bool))
+        for cb in (self.protokoll, self.zeichnung):
+            lay.addWidget(cb)
 
         for h in hinweise:
             lab = QLabel("⚠ " + h)
@@ -74,10 +83,14 @@ class AbgabeDialog(QDialog):
         s.setValue("abgabe/name", self.name.text().strip())
         s.setValue("abgabe/klasse", self.klasse.text().strip())
         s.setValue("abgabe/aufgabe", self.aufgabe.text().strip())
+        s.setValue("abgabe/protokoll", self.protokoll.isChecked())
+        if self.zeichnung.isEnabled():
+            s.setValue("abgabe/zeichnung", self.zeichnung.isChecked())
         super().accept()
 
     def values(self) -> dict:
         return {"name": self.name.text().strip(), "klasse": self.klasse.text().strip(),
                 "aufgabe": self.aufgabe.text().strip(), "kommentar": self.kommentar.toPlainText().strip(),
                 "stl": self.stl.isChecked(), "step": self.step.isChecked(), "bild": self.bild.isChecked(),
-                "verlauf": self.verlauf.isChecked()}
+                "verlauf": self.verlauf.isChecked(), "protokoll": self.protokoll.isChecked(),
+                "zeichnung": self.zeichnung.isChecked()}

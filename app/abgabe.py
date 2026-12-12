@@ -7,10 +7,14 @@ Inhalt der ZIP-Datei:
   code.<endung>     der aktuelle Code des Reiters
   modell.stl, modell.step, ansicht.png   wenn vorhanden und gewählt
   verlauf/          alle Fassungen dieses Reiters mit Vorschaubildern (wenn gewählt)
+  lernprotokoll.pdf zum Ausdrucken (wenn gewählt): Angaben, Gedanken, Bild, wie die Konstruktion entstanden ist
+                    (je Fassung Vorschaubild und geänderte Zeilen) und der fertige Code – mit Qt, ohne Browser
+  zeichnung.pdf     technische Zeichnung (wenn gewählt, siehe zeichnung.py)
 """
 from __future__ import annotations
 
 import base64
+import difflib
 import html
 import re
 import time
@@ -162,12 +166,136 @@ def uebersicht_html(a: Abgabe, bild: bytes | None, fassungen: list[Fassung], dat
             f"</main></body></html>\n")
 
 
+# ---------------------------------------------------------------------- Lernprotokoll (PDF)
+
+def _dauer(sekunden: float) -> str:
+    minuten = round(sekunden / 60)
+    if minuten < 60:
+        return f"{minuten} min"
+    return f"{minuten // 60} h {minuten % 60} min"
+
+
+def aenderungen(alt: str, neu: str, max_zeilen: int = 8) -> tuple[int, int, list[str]]:
+    """Geänderte Zeilen zwischen zwei Fassungen → (hinzu, weg, die ersten Zeilen mit + oder −)."""
+    hinzu = weg = 0
+    zeilen = []
+    for z in difflib.unified_diff(alt.splitlines(), neu.splitlines(), lineterm="", n=0):
+        if z.startswith(("---", "+++", "@@")):
+            continue
+        if z.startswith("+"):
+            hinzu += 1
+        elif z.startswith("-"):
+            weg += 1
+        else:
+            continue
+        if len(zeilen) < max_zeilen and z[1:].strip():
+            zeilen.append(("+ " if z[0] == "+" else "− ") + z[1:].strip()[:110])
+    return hinzu, weg, zeilen
+
+
+def protokoll_html(a: Abgabe, bild: bool, fassungen: list[Fassung]) -> str:
+    """HTML für QTextDocument (Bilder als Ressourcen nitcad:ansicht und nitcad:vNR)."""
+    e = html.escape
+    zeilen = [("Name", a.name), ("Klasse", a.klasse), ("Aufgabe", a.aufgabe), ("Abgegeben", _datum(a.zeit)),
+              ("Werkzeug", a.reiter), ("Größe", _masse(a.masse)),
+              ("Volumen", f"{_de(a.volumen / 1000, 2)} cm³" if a.volumen else "")]
+    if fassungen:
+        t0, t1 = fassungen[0].zeit, fassungen[-1].zeit
+        zeilen.append(("Gearbeitet", f"{len(fassungen)} Fassungen vom {_datum(t0)} bis "
+                                     f"{time.strftime('%d.%m.%Y, %H:%M Uhr', time.localtime(t1))}"
+                                     + (f" ({_dauer(t1 - t0)} zwischen erster und letzter)" if t1 - t0 < 86400 else "")))
+    daten = "".join(f'<tr><td style="color:#64748b; padding-right:14px">{e(k)}</td><td>{e(v)}</td></tr>'
+                    for k, v in zeilen if v)
+    teile = [f'<h1 style="font-size:20pt; margin-bottom:2px">Lernprotokoll</h1>'
+             f'<p style="color:#475569; margin-top:0">{e(a.aufgabe or a.reiter)}</p>'
+             f'<table cellspacing="0" cellpadding="2">{daten}</table>']
+    for h in a.hinweise:
+        teile.append(f'<p style="background-color:#fef3c7; color:#78350f">&nbsp;⚠ {e(h)}&nbsp;</p>')
+    if a.kommentar.strip():
+        teile.append(f'<h2>Meine Gedanken</h2><p>{e(a.kommentar.strip()).replace(chr(10), "<br>")}</p>')
+    if bild:
+        teile.append('<h2>Das Modell</h2><p><img src="nitcad:ansicht" width="320"></p>')
+    if fassungen:
+        teile.append("<h2>So ist die Konstruktion entstanden</h2>"
+                     '<p style="color:#475569">Jede Zeile ist eine Fassung, die berechnet wurde: wann, woher der '
+                     "Code kam (Editor, Chat, Regler …) und welche Zeilen sich gegenüber der Fassung davor geändert "
+                     "haben (+ neu, − weg).</p>"
+                     '<table width="100%" cellspacing="0" cellpadding="5" style="border-collapse:collapse">')
+        vorher = ""
+        for f in fassungen:
+            kopf = f"v{f.nr} · {time.strftime('%d.%m. %H:%M', time.localtime(f.zeit))} · {f.quelle}"
+            if f.masse:
+                kopf += f" · {_masse(f.masse)}"
+            hinzu, weg, diff = aenderungen(vorher, f.code)
+            if f is fassungen[0]:
+                was, diff = f"erste Fassung, {len(f.code.splitlines())} Zeilen", []
+            elif hinzu or weg:
+                was = f"+{hinzu} / −{weg} Zeilen"
+            else:
+                was = "Code unverändert"
+            vorher = f.code
+            mehr = hinzu + weg - len(diff)
+            code = "<br>".join(e(z) for z in diff) + (f"<br>… {mehr} weitere" if diff and mehr > 0 else "")
+            bildzelle = (f'<img src="nitcad:v{f.nr}" width="120">' if f.bild else "")
+            teile.append(f'<tr><td width="130" style="border-top:1px solid #e2e8f0">{bildzelle}</td>'
+                         f'<td style="border-top:1px solid #e2e8f0"><b>{e(kopf)}</b><br>'
+                         f'<span style="color:#475569">{e(was)}</span>'
+                         + (f'<br><span style="font-family:Consolas,monospace; font-size:8pt">{code}</span>'
+                            if code else "") + "</td></tr>")
+        teile.append("</table>")
+    teile.append(f'<h2>Der Code ({e(a.reiter)})</h2>'
+                 f'<pre style="font-family:Consolas,monospace; font-size:8pt; white-space:pre-wrap">{e(a.code)}</pre>'
+                 f'<p style="color:#64748b; font-size:8pt">Erstellt mit NIT-CAD {e(VERSION)} am '
+                 f'{e(_datum(a.zeit))}.</p>')
+    return f'<html><body>{"".join(teile)}</body></html>'
+
+
+def protokoll_pdf(a: Abgabe, bild: bytes | None, fassungen: list[Fassung]) -> bytes:
+    """Das Lernprotokoll als PDF (A4 hoch, mit Seitenzahlen). Braucht eine laufende QApplication."""
+    from PySide6.QtCore import QBuffer, QIODevice, QMarginsF, QUrl
+    from PySide6.QtGui import QFont, QImage, QPageLayout, QPageSize, QPdfWriter, QTextDocument
+
+    doc = QTextDocument()
+    schrift = QFont()
+    schrift.setFamilies(["Segoe UI", "Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"])
+    schrift.setPointSize(10)
+    doc.setDefaultFont(schrift)
+
+    def bild_rein(name: str, png: bytes | None) -> bool:
+        img = QImage.fromData(png) if png else QImage()
+        if img.isNull():
+            return False
+        doc.addResource(QTextDocument.ResourceType.ImageResource, QUrl(name), img)
+        return True
+
+    ansicht = bild_rein("nitcad:ansicht", bild)
+    gezeigt = [Fassung(f.nr, f.zeit, f.quelle, f.code, f.bild if bild_rein(f"nitcad:v{f.nr}", f.bild) else None,
+                       f.masse) for f in fassungen]
+    doc.setHtml(protokoll_html(a, ansicht, gezeigt))
+    puffer = QBuffer()
+    puffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    w = QPdfWriter(puffer)
+    w.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4), QPageLayout.Orientation.Portrait,
+                                QMarginsF(10, 10, 10, 10), QPageLayout.Unit.Millimeter))
+    w.setTitle(f"Lernprotokoll {a.name}" + (f" – {a.aufgabe}" if a.aufgabe else ""))
+    w.setCreator(f"NIT-CAD {VERSION}")
+    doc.print_(w)
+    del w
+    puffer.close()
+    return bytes(puffer.data())
+
+
 def erstelle(ziel: Path, a: Abgabe, *, stl: Path | None = None, step: Path | None = None,
-             bild: bytes | None = None, fassungen: list[Fassung] | None = None) -> list[str]:
-    """Schreibt die ZIP-Datei. → Liste der Dateien im Paket."""
+             bild: bytes | None = None, fassungen: list[Fassung] | None = None, protokoll: bool = False,
+             zeichnung_pdf: bytes | None = None) -> list[str]:
+    """Schreibt die ZIP-Datei. → Liste der Dateien im Paket. protokoll: lernprotokoll.pdf dazu (braucht Qt)."""
     fassungen = list(fassungen or [])
     ext = CODE_EXT.get(a.lang, ".txt")
     dateien = ["uebersicht.html", "info.txt", f"code{ext}"]
+    if protokoll:
+        dateien.append("lernprotokoll.pdf")
+    if zeichnung_pdf:
+        dateien.append("zeichnung.pdf")
     if stl and stl.exists():
         dateien.append("modell.stl")
     if step and step.exists():
@@ -183,6 +311,10 @@ def erstelle(ziel: Path, a: Abgabe, *, stl: Path | None = None, step: Path | Non
             z.writestr("uebersicht.html", uebersicht_html(a, bild, fassungen, dateien))
             z.writestr("info.txt", info_text(a, dateien))
             z.writestr(f"code{ext}", a.code)
+            if protokoll:
+                z.writestr("lernprotokoll.pdf", protokoll_pdf(a, bild, fassungen))
+            if zeichnung_pdf:
+                z.writestr("zeichnung.pdf", zeichnung_pdf)
             if "modell.stl" in dateien:
                 z.write(stl, "modell.stl")
             if "modell.step" in dateien:

@@ -1,5 +1,5 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · SolidCraft ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) ·
+[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
 
 # Reiter SolidCraft
@@ -13,7 +13,7 @@ im Konstruktionsbaum. Das Ergebnis hat echte Flächen. Deshalb gehen **STEP**-Ex
 
 > **In NIT-CAD:** 📖 Anleitung → SolidCraft → **▶ Beispiel laden und berechnen**
 
-![Reiter SolidCraft mit dem Einkaufswagenchip](../../app/anleitung/img/solidcraft_modell.png?v=1.2.1)
+![Reiter SolidCraft mit dem Einkaufswagenchip](../../app/anleitung/img/solidcraft_modell.png?v=1.3.0)
 
 ## So sieht ein SolidCraft-Skript aus
 
@@ -51,7 +51,7 @@ Lehrkraft. Die Anweisung enthält die wichtigsten SolidCraft-Befehle, damit die 
 Konstruktionsbefehlen und nicht aus Programmcode. Im Reiter **Parameter** stehen die Regler aus den
 `parameters.add`-Befehlen. Den Bereich setzt der `comment`, z. B. `"[10:1:200] Breite in mm"`.
 
-![Parameter-Regler im Reiter SolidCraft](../../app/anleitung/img/solidcraft_regler.png?v=1.2.1)
+![Parameter-Regler im Reiter SolidCraft](../../app/anleitung/img/solidcraft_regler.png?v=1.3.0)
 
 ### 4. Fehler finden
 

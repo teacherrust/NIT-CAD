@@ -162,3 +162,77 @@ def test_falsche_endung_und_leerer_schnitt(tmp_path):
         laser.speichere(tmp_path / "x.pdf", u)
     with pytest.raises(laser.LaserFehler):
         laser.svg(laser.schnitt(quader(0, 0, 0, 10, 10, 10), 20))
+
+
+# ---------------------------------------------------------------------- Schatten und Gravur
+
+def stufe():
+    """Zwei versetzte Quader übereinander: unten 10 × 10, oben 10 × 10 um 5 mm verschoben."""
+    return quader(0, 0, 0, 10, 10, 2) + quader(5, 5, 2, 15, 15, 4)
+
+
+def platte_mit_mulde():
+    """Platte 40 × 40 × 2 mm, darauf ein Rahmen 3 mm hoch: oben eine Mulde 20 × 20 × 3 mm."""
+    oben = [tuple((x, y, z + 2) for x, y, z in tri) for tri in rahmen()]
+    return quader(0, 0, 0, 40, 40, 2) + oben
+
+
+def test_schatten_ist_der_ganze_umriss():
+    u = laser.schatten(stufe())
+    assert u.art == "schatten" and len(u.konturen) == 1 and u.loecher == 0
+    assert abs(u.konturen[0].flaeche()) == pytest.approx(175)          # 100 + 100 − 25 (Überlappung)
+    assert u.groesse == pytest.approx((15, 15))
+    assert abs(laser.schnitt(stufe(), 1).konturen[0].flaeche()) == pytest.approx(100)
+
+
+def test_schatten_durchgangsloch_bleibt_vertiefung_nicht():
+    u = laser.schatten(rahmen())
+    assert len(u.konturen) == 2 and u.loecher == 1
+    assert u.konturen[0].loch                                           # Loch zuerst
+    u = laser.schatten(platte_mit_mulde())
+    assert len(u.konturen) == 1 and abs(u.konturen[0].flaeche()) == pytest.approx(1600)
+
+
+def test_schatten_blickrichtungen():
+    tris = quader(0, 0, 0, 20, 10, 5)
+    assert laser.schatten(tris, "vorn").groesse == pytest.approx((20, 5))
+    assert laser.schatten(tris, "seite").groesse == pytest.approx((10, 5))
+
+
+def test_gravur_mulde():
+    tris = platte_mit_mulde()
+    u = laser.schnitt(tris, 1.0)
+    assert len(u.konturen) == 1                                         # nur die Platte
+    u.gravur = laser.gravur(tris, 4.9, u)
+    assert len(u.gravur) == 1 and abs(u.gravur[0].flaeche()) == pytest.approx(400)
+    assert u.gravur_laenge() == pytest.approx(80)
+    assert laser.gravur(quader(0, 0, 0, 10, 10, 3), 2.9, laser.schnitt(quader(0, 0, 0, 10, 10, 3), 1.5)) == []
+
+
+def test_gravur_in_svg_und_dxf(tmp_path):
+    tris = platte_mit_mulde()
+    u = laser.schnitt(tris, 1.0)
+    u.gravur = laser.gravur(tris, 4.9, u)
+    root = ET.parse(laser.speichere(tmp_path / "m.svg", u)).getroot()
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    gruppen = root.findall("s:g", ns)
+    assert [g.get("id") for g in gruppen] == ["gravieren", "schneiden"]          # erst gravieren
+    assert gruppen[0].get("stroke") == laser.FARBE_GRAVUR and gruppen[1].get("stroke") == laser.FARBE
+    for g, farbe in zip(gruppen, (laser.FARBE_GRAVUR, laser.FARBE)):             # Farbe auch an jedem Pfad
+        assert {(w.get("stroke"), w.get("fill")) for w in g.findall("s:path", ns)} == {(farbe, "none")}
+    text = laser.speichere(tmp_path / "m.dxf", u).read_text()
+    zeilen = [z.strip() for z in text.splitlines()]
+    assert "GRAVIEREN" in zeilen and "SCHNEIDEN" in zeilen
+    ebenen = [zeilen[i + 1] for i, z in enumerate(zeilen) if z == "8"]
+    assert ebenen.index("GRAVIEREN") < ebenen.index("SCHNEIDEN")
+    i = zeilen.index("GRAVIEREN")                        # Ebenentabelle: GRAVIEREN blau (Farbe 5)
+    assert zeilen[i + 1:i + 5] == ["70", "0", "62", "5"]
+
+
+def test_gravur_vorschlag():
+    tris = platte_mit_mulde()                                           # Mulde: knapp unter dem Rand
+    assert laser.gravur_vorschlag(tris, laser.schnitt(tris, 1.0), 1.0) == pytest.approx(4.9)
+    erhaben = quader(0, 0, 0, 40, 40, 2) + quader(10, 10, 2, 20, 20, 3)  # erhabener Block: knapp unter seiner Oberseite
+    assert laser.gravur_vorschlag(erhaben, laser.schnitt(erhaben, 1.0), 1.0) == pytest.approx(2.9)
+    eben = quader(0, 0, 0, 10, 10, 3)                                   # nichts zu gravieren
+    assert laser.gravur_vorschlag(eben, laser.schnitt(eben, 1.5), 1.5) is None

@@ -202,6 +202,8 @@ async function loadModel(url, opts = {}) {
     modelGroup = group;
     scene.add(group);
     setDisplay('model');
+    measurePts = [];                          // alte Messpunkte passen nicht mehr zum neuen Modell
+    setMeasureHover(null);
     const first = !hasModel;
     hasModel = true;
     bbox = geom.boundingBox.clone();
@@ -221,6 +223,7 @@ async function loadModel(url, opts = {}) {
     info.style.display = 'block';
     info.textContent = `${f(size.x)} × ${f(size.y)} × ${f(size.z)} mm   ·   Volumen ${f(st.volume / 1000)} cm³`;
     setBanner('', '');
+    drawMeasure();
     post('loaded', {
       url, triangles: tris, size: [size.x, size.y, size.z],
       min: bbox.min.toArray(), max: bbox.max.toArray(), volume: st.volume, area: st.area,
@@ -238,7 +241,8 @@ function setDisplay(name) {
   if (faceGroup) faceGroup.visible = name === 'faces';
   if (femGroup) femGroup.visible = name === 'fem';
   document.getElementById('legend').style.display = name === 'fem' && femGroup ? 'block' : 'none';
-  renderer.domElement.style.cursor = name === 'faces' && pickMode ? 'crosshair' : '';
+  if (name !== 'model' && measureOn) setMeasure(false);
+  renderer.domElement.style.cursor = (name === 'faces' && pickMode) || (name === 'model' && measureOn) ? 'crosshair' : '';
   if (name !== 'faces') setHover(-1);
 }
 
@@ -412,6 +416,149 @@ renderer.domElement.addEventListener('pointermove', ev => {
 });
 renderer.domElement.addEventListener('pointerleave', () => setHover(-1));
 
+// ------------------------------------------------------------------ Messen: zwei Punkte anklicken
+// Ecken rasten ein (Eckpunkte der Dreiecke in der Nähe des Mauszeigers), sonst zählt der Punkt auf der Fläche.
+let measureOn = false, measurePts = [], measureGroup = null, measureHover = null;
+const MEASURE_COL = 0xe11d48, SNAP_PX = 12;
+const fmtMM = v => v.toLocaleString('de-DE', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+
+function modelMesh() {
+  return modelGroup && modelGroup.children.find(o => o.isMesh);
+}
+
+function screenPos(v) {
+  const r = renderer.domElement.getBoundingClientRect();
+  const p = v.clone().project(camera);
+  return [(p.x + 1) / 2 * r.width, (1 - p.y) / 2 * r.height, p.z];
+}
+
+// Punkt unter dem Mauszeiger: {p, snapped} oder null
+function measurePointAt(ev) {
+  const mesh = modelMesh();
+  if (!mesh || display !== 'model') return null;
+  const r = renderer.domElement.getBoundingClientRect();
+  const mouse = [ev.clientX - r.left, ev.clientY - r.top];
+  raycaster.setFromCamera(new THREE.Vector2(mouse[0] / r.width * 2 - 1, -(mouse[1] / r.height) * 2 + 1), camera);
+  const hit = raycaster.intersectObject(mesh, false)[0];
+  if (!hit) return null;
+  // Ecken in der Nähe: erst grob im Raum (Kugel um den Trefferpunkt, ein paar Pixel groß), dann genau am Bildschirm
+  const arr = mesh.geometry.getAttribute('position').array, h = hit.point;
+  const perPx = 2 * camera.position.distanceTo(h) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / r.height;
+  const rad2 = (SNAP_PX * perPx * 1.5) ** 2;
+  const v = new THREE.Vector3();
+  let best = null, bestD = SNAP_PX;
+  for (let i = 0; i < arr.length; i += 3) {
+    const dx = arr[i] - h.x, dy = arr[i + 1] - h.y, dz = arr[i + 2] - h.z;
+    if (dx * dx + dy * dy + dz * dz > rad2) continue;
+    v.set(arr[i], arr[i + 1], arr[i + 2]);
+    const s = screenPos(v);
+    const d = Math.hypot(s[0] - mouse[0], s[1] - mouse[1]);
+    if (d < bestD) { bestD = d; best = v.clone(); }
+  }
+  return best ? { p: best, snapped: true } : { p: h.clone(), snapped: false };
+}
+
+function markerSize() {
+  return Math.max(bbox.getSize(new THREE.Vector3()).length() * 0.008, 0.12);
+}
+
+function marker(p, color, opacity = 1) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(markerSize(), 16, 12),
+    new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity }));
+  m.position.copy(p);
+  m.renderOrder = 10;
+  return m;
+}
+
+function drawMeasure() {
+  if (measureGroup) { scene.remove(measureGroup); measureGroup.traverse(o => o.geometry && o.geometry.dispose()); }
+  measureGroup = new THREE.Group();
+  for (const p of measurePts) measureGroup.add(marker(p, MEASURE_COL));
+  if (measurePts.length === 2) {
+    const g = new THREE.BufferGeometry().setFromPoints(measurePts);
+    const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: MEASURE_COL, depthTest: false }));
+    line.renderOrder = 10;
+    measureGroup.add(line);
+  }
+  scene.add(measureGroup);
+  updateMeasureLabel();
+}
+
+function measureText() {
+  if (!measureOn) return '';
+  if (measurePts.length === 0) return '📏 Ersten Punkt anklicken – Ecken rasten ein.';
+  if (measurePts.length === 1) return '📏 Zweiten Punkt anklicken.';
+  const d = measurePts[1].clone().sub(measurePts[0]);
+  return `📏 Abstand <b>${fmtMM(d.length())} mm</b>   ·   X ${fmtMM(Math.abs(d.x))} · Y ${fmtMM(Math.abs(d.y))} · ` +
+    `Z ${fmtMM(Math.abs(d.z))} mm   ·   neuer Klick: neu messen`;
+}
+
+function updateMeasureLabel() {
+  const el = document.getElementById('measure');
+  el.innerHTML = measureText();
+  el.style.display = measureOn ? 'block' : 'none';
+  const tag = document.getElementById('mtag');
+  if (measurePts.length === 2 && measureOn) {
+    tag.textContent = fmtMM(measurePts[0].distanceTo(measurePts[1])) + ' mm';
+    tag.style.display = 'block';
+  } else tag.style.display = 'none';
+}
+
+function placeMeasureTag() {        // Beschriftung in der Mitte der Messlinie (jedes Bild neu)
+  if (measurePts.length !== 2 || !measureOn) return;
+  const s = screenPos(measurePts[0].clone().add(measurePts[1]).multiplyScalar(0.5));
+  const tag = document.getElementById('mtag');
+  tag.style.left = s[0] + 'px';
+  tag.style.top = s[1] + 'px';
+  tag.style.visibility = s[2] < 1 ? 'visible' : 'hidden';
+}
+
+function addMeasurePoint(p) {
+  if (measurePts.length >= 2) measurePts = [];
+  measurePts.push(new THREE.Vector3(...(Array.isArray(p) ? p : [p.x, p.y, p.z])));
+  drawMeasure();
+  if (measurePts.length === 2) {
+    const d = measurePts[1].clone().sub(measurePts[0]);
+    post('measure', { distance: d.length(), delta: [d.x, d.y, d.z], a: measurePts[0].toArray(), b: measurePts[1].toArray() });
+  }
+}
+
+function setMeasure(on) {
+  measureOn = !!on && !!modelMesh() && display === 'model';
+  measurePts = [];
+  setMeasureHover(null);
+  drawMeasure();
+  document.getElementById('bMeasure').classList.toggle('on', measureOn);
+  renderer.domElement.style.cursor = measureOn ? 'crosshair' : '';
+  post('measure_mode', { on: measureOn });
+}
+
+function setMeasureHover(pt) {
+  if (measureHover) { scene.remove(measureHover); measureHover.geometry.dispose(); measureHover = null; }
+  if (!pt) return;
+  measureHover = marker(pt.p, pt.snapped ? 0x16a34a : MEASURE_COL, pt.snapped ? 0.9 : 0.45);
+  scene.add(measureHover);
+}
+
+renderer.domElement.addEventListener('pointerup', ev => {
+  if (!measureOn || ev.button !== 0 || !measureDown) return;
+  const moved = Math.hypot(ev.clientX - measureDown[0], ev.clientY - measureDown[1]);
+  measureDown = null;
+  if (moved > 5) return;                    // gedreht, nicht geklickt
+  const pt = measurePointAt(ev);
+  if (pt) addMeasurePoint(pt.p);
+});
+let measureDown = null, measureHoverTimer = 0;
+renderer.domElement.addEventListener('pointerdown', ev => { measureDown = [ev.clientX, ev.clientY]; });
+renderer.domElement.addEventListener('pointermove', ev => {
+  if (!measureOn || ev.buttons) return;
+  const now = performance.now();
+  if (now - measureHoverTimer < 40) return;
+  measureHoverTimer = now;
+  setMeasureHover(measurePointAt(ev));
+});
+renderer.domElement.addEventListener('pointerleave', () => { if (measureOn) setMeasureHover(null); });
+
 // ------------------------------------------------------------------ FEM: Ergebnis
 let femGroup = null, femData = null, femMesh = null, femOpts = { q: 'vm', scale: 1 };
 
@@ -518,6 +665,7 @@ function showModel() {
 }
 
 function clear() {
+  setMeasure(false);
   for (const g of [modelGroup, faceGroup, femGroup]) if (g) scene.remove(g);
   modelGroup = faceGroup = femGroup = faceMesh = femMesh = null;
   faceLoadSeq++;                       // laufendes Laden der Flächen verwerfen
@@ -535,6 +683,7 @@ document.getElementById('bEdges').addEventListener('click', e => {
   e.target.classList.toggle('on', showEdges);
   const eo = modelGroup && modelGroup.getObjectByName('edges'); if (eo) eo.visible = showEdges;
 });
+document.getElementById('bMeasure').addEventListener('click', () => setMeasure(!measureOn));
 document.getElementById('bGrid').addEventListener('click', e => {
   showGrid = !showGrid;
   e.target.classList.toggle('on', showGrid);
@@ -564,8 +713,9 @@ setView('iso');
 renderer.setAnimationLoop(() => {
   controls.update();
   renderer.render(scene, camera);
+  placeMeasureTag();
 });
 
 window.viewer = { loadModel, setView, setBanner, snapshot, clear, showModel, loadFaces, setFaceStates, setPick,
-  loadFem, setFem, setTheme, _scene: scene };
+  loadFem, setFem, setTheme, setMeasure, addMeasurePoint, _scene: scene };
 post('ready');

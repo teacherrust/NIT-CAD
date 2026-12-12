@@ -82,6 +82,7 @@ class Viewer(QWebEngineView):
     face_clicked = Signal(int, str)   # FEM: Flächennummer, Auswahlart (fixed | load)
     faces_loaded = Signal(dict)
     fem_loaded = Signal(dict)
+    measured = Signal(dict)           # 📏 Messen: distance, delta [dx, dy, dz], a, b (mm)
 
     def __init__(self, model_dir: Path, parent=None):
         super().__init__(parent)
@@ -132,6 +133,8 @@ class Viewer(QWebEngineView):
             self.faces_loaded.emit(msg)
         elif t == "fem_loaded":
             self.fem_loaded.emit(msg)
+        elif t == "measure":
+            self.measured.emit(msg)
 
     def _js(self, code: str):
         if self._ready:
@@ -182,6 +185,13 @@ class Viewer(QWebEngineView):
 
     def set_fem(self, **opts):
         self._js(f"viewer.setFem({json.dumps(opts)})")
+
+    # -- Messen (sonst nur über den Knopf 📏 Messen in der Ansicht)
+    def set_measure(self, on: bool):
+        self._js(f"viewer.setMeasure({str(bool(on)).lower()})")
+
+    def add_measure_point(self, p):
+        self._js(f"viewer.addMeasurePoint({json.dumps(list(p))})")
 
     def snapshot(self, callback):
         """Ruft callback(QImage) mit einem Bild der aktuellen Ansicht auf."""

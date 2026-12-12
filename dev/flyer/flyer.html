@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – Kurzvorstellung</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1b2540;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .blatt { width: 210mm; height: 297mm; position: relative; overflow: hidden; background: #fff; }
+
+  /* Kopf wie das Banner auf GitHub */
+  .kopf {
+    background: linear-gradient(115deg, #f3f7ff 0%, #e2ebff 100%);
+    padding: 8.5mm 14mm 7mm;
+    display: flex; align-items: center; gap: 7mm;
+  }
+  .kopf img { width: 29mm; height: 29mm; flex: none; }
+  .marke { font-weight: 900; font-size: 46pt; line-height: 0.95; letter-spacing: -0.4pt; }
+  .marke .nit { color: #0b5cff; }
+  .marke .cad { color: #13307d; }
+  .claim { font-size: 17pt; font-weight: 600; color: #10193a; margin-top: 2.2mm; }
+  .unter { font-size: 10.5pt; color: #4a5878; margin-top: 1.2mm; }
+
+  /* So geht es: drei Schritte */
+  .schritte { display: flex; align-items: center; gap: 2.5mm; padding: 5.5mm 14mm 0; }
+  .schritt {
+    flex: 1; display: flex; align-items: center; gap: 2.5mm;
+    background: #fff7e6; border: 0.3mm solid #f6cf7a; border-radius: 10mm;
+    padding: 2.2mm 3.5mm; font-size: 10pt; font-weight: 600; color: #4a3200;
+  }
+  .nr {
+    flex: none; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: #f59e0b; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 10pt;
+  }
+  .pfeil { color: #f59e0b; font-size: 14pt; font-weight: 800; }
+
+  /* Bild */
+  .held { margin: 5mm auto 0; width: 146mm; }
+  .held img {
+    width: 100%; display: block; border-radius: 2.5mm; border: 0.3mm solid #cfd9ee;
+    box-shadow: 0 1.2mm 4mm rgba(16, 40, 110, 0.16);
+  }
+  .held p { font-size: 8.5pt; color: #5b6887; text-align: center; margin-top: 2mm; }
+
+  /* Funktionen */
+  .raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6mm 3mm; padding: 5mm 14mm 0; }
+  .karte { background: #f4f7fd; border-left: 0.9mm solid #0b5cff; border-radius: 1.8mm; padding: 2.4mm 3mm 2.6mm; }
+  .karte:nth-child(3n+2) { border-left-color: #f59e0b; }
+  .karte:nth-child(3n) { border-left-color: #13307d; }
+  .icon {
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 11pt;
+    margin-right: 1.4mm;
+  }
+  .karte h3 { font-size: 10.3pt; color: #13307d; line-height: 1.25; margin-bottom: 0.8mm; white-space: nowrap; }
+  .karte p { font-size: 8.7pt; line-height: 1.35; color: #3a4766; }
+
+  /* Fuß */
+  .fuss {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: #13307d; color: #fff; padding: 5.5mm 14mm 5mm;
+    display: flex; align-items: center; gap: 7mm;
+  }
+  .qr { flex: none; background: #fff; padding: 1.6mm; border-radius: 1.8mm; width: 27mm; height: 27mm; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .fuss h2 { font-size: 15pt; font-weight: 700; }
+  .fuss h2 span { color: #ffc24d; }
+  .fuss ul { list-style: none; margin-top: 2mm; font-size: 9.6pt; line-height: 1.55; }
+  .fuss li::before { content: "✓"; color: #ffc24d; font-weight: 800; margin-right: 2mm; }
+  .fuss .klein { font-size: 7.5pt; color: #aebbe0; margin-top: 2mm; }
+</style>
+</head>
+<body>
+<div class="blatt">
+
+  <div class="kopf">
+    <img src="../../app/icons/nitcad.svg" alt="">
+    <div>
+      <div class="marke"><span class="nit">NIT</span><span class="cad">-CAD</span></div>
+      <div class="claim">Konstruieren mit KI – sofort in 3D</div>
+      <div class="unter">Für NwT, Technik und Informatik ab Klasse 8 · kostenlos und Open Source</div>
+    </div>
+  </div>
+
+  <div class="schritte">
+    <div class="schritt"><span class="nr">1</span>Bauteil im KI-Chat beschreiben</div>
+    <span class="pfeil">›</span>
+    <div class="schritt"><span class="nr">2</span>Die KI schreibt den CAD-Code</div>
+    <span class="pfeil">›</span>
+    <div class="schritt"><span class="nr">3</span>NIT-CAD zeigt es sofort in 3D</div>
+  </div>
+
+  <div class="held">
+    <img src="../../docs/bild_fenster.png" alt="">
+    <p>Links das CAD-Programm mit 3D-Ansicht und Schiebereglern, rechts der KI-Chat.</p>
+  </div>
+
+  <div class="raster">
+    <div class="karte"><h3><span class="icon">💬</span>KI-Chat im Fenster</h3><p>AIS.chat oder fobizz. Code per Klick ins Modell.</p></div>
+    <div class="karte"><h3><span class="icon">🧩</span>Fünf CAD-Programme</h3><p>FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape.</p></div>
+    <div class="karte"><h3><span class="icon">💡</span>Erklär mir das</h3><p>Rechtsklick auf Code: Die KI erklärt genau diese Zeile.</p></div>
+    <div class="karte"><h3><span class="icon">📏</span>Messen</h3><p>Zwei Punkte anklicken, Abstand ablesen.</p></div>
+    <div class="karte"><h3><span class="icon">📐</span>Technische Zeichnung</h3><p>Drei Ansichten mit Maßen als PDF, nach DIN.</p></div>
+    <div class="karte"><h3><span class="icon">🖨️</span>Ab in den 3D-Drucker</h3><p>Ein Klick öffnet Cura, PrusaSlicer, Bambu und Co.</p></div>
+    <div class="karte"><h3><span class="icon">✂️</span>Lasercutter</h3><p>Umriss und Gravur als SVG oder DXF.</p></div>
+    <div class="karte"><h3><span class="icon">🔬</span>FEM-Simulation</h3><p>Kraft anklicken, Spannung und Verformung sehen.</p></div>
+    <div class="karte"><h3><span class="icon">📚</span>Aufgabensammlung</h3><p>Neun Bauteile in drei Stufen, mit Musterlösung.</p></div>
+    <div class="karte"><h3><span class="icon">📦</span>Abgabe für Moodle</h3><p>Code, Modell und Lernprotokoll in einer ZIP-Datei.</p></div>
+    <div class="karte"><h3><span class="icon">🧑‍🏫</span>KI-Tutoren</h3><p>Fertige AIS.chat-Dialogpartner je CAD-Programm.</p></div>
+    <div class="karte"><h3><span class="icon">🛡️</span>Schulsicher</h3><p>Code aus dem Chat läuft erst nach Freigabe.</p></div>
+  </div>
+
+  <div class="fuss">
+    <div class="qr"><img src="qr_github.svg" alt=""></div>
+    <div>
+      <h2>Ausprobieren: <span>github.com/teacherrust/NIT-CAD</span></h2>
+      <ul>
+        <li>Kostenlos und Open Source (MIT-Lizenz)</li>
+        <li>Windows-Installer ohne Administratorrechte, Updates per Klick</li>
+        <li>Fehlende CAD-Programme lädt NIT-CAD auf Wunsch selbst</li>
+      </ul>
+      <div class="klein">NIT-CAD {{VERSION}} · © 2026 Volker Rust</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

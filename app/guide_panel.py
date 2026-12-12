@@ -13,10 +13,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QUrl, Signal
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, QUrl, Signal
 from PySide6.QtWebEngineCore import QWebEnginePage
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLayout, QToolButton, QVBoxLayout, QWidget
 
 import theme
 
@@ -31,7 +31,66 @@ PAGES = [
     ("scad", "OpenSCAD"),
     ("onshape", "Onshape"),
     ("fem", "FEM"),
+    ("aufgaben", "Aufgaben"),
 ]
+
+
+class ZeilenLayout(QLayout):
+    """Knöpfe nebeneinander; reicht der Platz nicht, geht es in der nächsten Zeile weiter (wie Wörter im Text).
+    So bestimmt die Knopfleiste nicht die Mindestbreite der ganzen rechten Seite."""
+
+    def __init__(self, parent=None, abstand: int = 2):
+        super().__init__(parent)
+        self._items = []
+        self.setSpacing(abstand)
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item):
+        self._items.append(item)
+
+    def count(self):
+        return len(self._items)
+
+    def itemAt(self, i):
+        return self._items[i] if 0 <= i < len(self._items) else None
+
+    def takeAt(self, i):
+        return self._items.pop(i) if 0 <= i < len(self._items) else None
+
+    def expandingDirections(self):
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, breite):
+        return self._legen(QRect(0, 0, breite, 0), nur_messen=True)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        self._legen(rect, nur_messen=False)
+
+    def sizeHint(self):                   # alles in einer Zeile
+        breite = sum(it.sizeHint().width() for it in self._items) + self.spacing() * max(len(self._items) - 1, 0)
+        return QSize(breite, max((it.sizeHint().height() for it in self._items), default=0))
+
+    def minimumSize(self):                # der breiteste Knopf
+        s = QSize()
+        for it in self._items:
+            s = s.expandedTo(it.minimumSize())
+        return s
+
+    def _legen(self, rect: QRect, nur_messen: bool) -> int:
+        x, y, zeile = rect.x(), rect.y(), 0
+        for it in self._items:
+            g = it.sizeHint()
+            if x > rect.x() and x + g.width() > rect.right() + 1:      # passt nicht mehr: neue Zeile
+                x, y, zeile = rect.x(), y + zeile + self.spacing(), 0
+            if not nur_messen:
+                it.setGeometry(QRect(QPoint(x, y), g))
+            x += g.width() + self.spacing()
+            zeile = max(zeile, g.height())
+        return y + zeile - rect.y()
 
 
 class GuidePage(QWebEnginePage):
@@ -75,7 +134,9 @@ class GuidePanel(QWidget):
 
         bar = QHBoxLayout()
         bar.setContentsMargins(4, 4, 4, 2)
-        bar.setSpacing(2)
+        bar.setSpacing(6)
+        knoepfe = ZeilenLayout()
+        bar.addLayout(knoepfe, 1)
         self.buttons: dict[str, QToolButton] = {}
         for key, text in PAGES:
             b = QToolButton()
@@ -85,13 +146,12 @@ class GuidePanel(QWidget):
             theme.style(b, "QToolButton{padding:3px 8px;} QToolButton:checked{background:$chip_bg;"
                            "border:1px solid $chip_border;border-radius:4px;}")
             b.clicked.connect(lambda _=False, k=key: self.show_page(k))
-            bar.addWidget(b)
+            knoepfe.addWidget(b)
             self.buttons[key] = b
-        bar.addStretch(1)
         self.follow = QCheckBox("folgt dem Reiter")
         self.follow.setChecked(True)
         self.follow.setToolTip("Beim Wechsel des CAD-Reiters die passende Anleitung zeigen")
-        bar.addWidget(self.follow)
+        bar.addWidget(self.follow, 0, Qt.AlignmentFlag.AlignTop)
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -117,7 +177,8 @@ class GuidePanel(QWidget):
             b.setChecked(k == key)
 
     def follow_mode(self, mode_key: str):
-        if self.follow.isChecked() and self.current != "fem":
+        # FEM und Aufgaben bleiben stehen: Dort laden Knöpfe Beispiele, die den Reiter wechseln
+        if self.follow.isChecked() and self.current not in ("fem", "aufgaben"):
             self.show_page(mode_key)
 
     def _on_action(self, what: str, value: str):

@@ -1,5 +1,5 @@
 **Anleitung:** [Übersicht](README.md) · Einrichtung · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) ·
+[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
 
 # Installation und Einrichtung
@@ -202,7 +202,8 @@ Die Schlüssel werden geschützt gespeichert:
 | F5 / Strg+Enter | berechnen bzw. freigegebenen Code ausführen |
 | Esc | Berechnung abbrechen |
 | Strg+1 … Strg+5 | Reiter FreeCAD / SolidCraft / PythonSCAD / OpenSCAD / Onshape |
-| Strg+Umschalt+V | Code aus der Zwischenablage einfügen |
+| Strg+Umschalt+V | Code aus der Zwischenablage einfügen (wie 📋 Einfügen über dem Code) |
+| Strg+Z / Strg+Y | im Code: zurück / vor (wie ↶ Zurück und ↷ Vor über dem Code) |
 | Strg+L | im Browser: in die Adresszeile |
 | Strg+S / Strg+O / Strg+N | speichern / öffnen / neu |
 

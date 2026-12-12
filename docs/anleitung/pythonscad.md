@@ -1,5 +1,5 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-PythonSCAD · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) ·
+PythonSCAD · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
 
 # Reiter PythonSCAD
@@ -12,7 +12,7 @@ Das passt gut zum **Informatikunterricht**, zum Beispiel für ein Namensschild f
 
 > **In NIT-CAD:** 📖 Anleitung → PythonSCAD → **▶ Beispiel laden und berechnen**
 
-![Reiter PythonSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/python_modell.png?v=1.2.1)
+![Reiter PythonSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/python_modell.png?v=1.3.0)
 
 ## Der Kern des Beispiels
 
@@ -43,7 +43,7 @@ Dann:
 Nach **▶ In CAD übernehmen** erscheint die gelbe Leiste. PythonSCAD-Code ist echtes Python und könnte auch
 Dateien löschen oder Programme starten. Deshalb rechnet NIT-CAD ihn erst nach deiner Freigabe.
 
-![Gelbe Prüfleiste im Reiter PythonSCAD](../../app/anleitung/img/python_pruefen.png?v=1.2.1)
+![Gelbe Prüfleiste im Reiter PythonSCAD](../../app/anleitung/img/python_pruefen.png?v=1.3.0)
 
 - Ein Bauteil braucht nur `from openscad import *`, eventuell noch `import math` oder `import random`.
 - Tauchen `import os`, `subprocess`, `open(` oder `eval` auf, wird die Leiste rot. Dann lieber nachfragen.

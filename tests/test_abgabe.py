@@ -49,3 +49,51 @@ def test_nur_code(tmp_path):
     abgabe.erstelle(ziel, _abgabe(lang="freecad", reiter="FreeCAD", masse=[], volumen=0))
     with zipfile.ZipFile(ziel) as z:
         assert sorted(z.namelist()) == ["code.py", "info.txt", "uebersicht.html"]
+
+
+def test_aenderungen():
+    hinzu, weg, zeilen = abgabe.aenderungen("a = 1;\ncube(a);\n", "a = 2;\ncube(a);\nsphere(3);\n")
+    assert (hinzu, weg) == (2, 1)
+    assert zeilen == ["− a = 1;", "+ a = 2;", "+ sphere(3);"]
+    assert abgabe.aenderungen("x", "x") == (0, 0, [])
+
+
+def _png(farbe: str) -> bytes:
+    from PySide6.QtCore import QBuffer, QIODevice
+    from PySide6.QtGui import QColor, QImage
+    img = QImage(160, 120, QImage.Format.Format_RGB32)
+    img.fill(QColor(farbe))
+    puffer = QBuffer()
+    puffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    img.save(puffer, "PNG")
+    return bytes(puffer.data())
+
+
+def test_lernprotokoll_pdf(tmp_path, qt_app):
+    from PySide6.QtGui import QFontDatabase
+    from PySide6.QtPdf import QPdfDocument
+    fassungen = [Fassung(1, 1765400000, "Chat", "cube(5);", _png("#2563eb"), [5, 5, 5]),
+                 Fassung(2, 1765400600, "Editor", "cube(10);\nsphere(2);", _png("#16a34a"), [10, 10, 10]),
+                 Fassung(3, 1765401200, "Parameter", "cube(12);\nsphere(2);", b"kein Bild")]
+    ziel = tmp_path / "abgabe.zip"
+    dateien = abgabe.erstelle(ziel, _abgabe(kommentar="Erst zu klein, dann größer.",
+                                            hinweise=["Code nach der Berechnung geändert"]),
+                              bild=_png("#f59e0b"), fassungen=fassungen, protokoll=True, zeichnung_pdf=b"%PDF-1.4 x")
+    assert "lernprotokoll.pdf" in dateien and "zeichnung.pdf" in dateien
+    with zipfile.ZipFile(ziel) as z:
+        pdf = z.read("lernprotokoll.pdf")
+        assert z.read("zeichnung.pdf") == b"%PDF-1.4 x"
+        assert "lernprotokoll.pdf" in z.read("info.txt").decode()
+    assert pdf[:5] == b"%PDF-"
+    (tmp_path / "p.pdf").write_bytes(pdf)
+    doc = QPdfDocument()
+    doc.load(str(tmp_path / "p.pdf"))
+    assert doc.pageCount() >= 1
+    groesse = doc.pagePointSize(0)
+    assert (round(groesse.width()), round(groesse.height())) == (595, 842)          # A4 hoch
+    if QFontDatabase.families():
+        text = "".join(doc.getAllText(i).text() for i in range(doc.pageCount()))
+        for teil in ("Lernprotokoll", "Jörg Müller-Lüdenscheidt", "Erst zu klein, dann größer.", "erste Fassung",
+                     "+2 / −1 Zeilen", "+ sphere(2);", "+1 / −1 Zeilen",
+                     "Code nach der Berechnung geändert", "<b>fett</b>"):
+            assert teil in text, teil

@@ -1,6 +1,6 @@
-![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png?v=1.2.1)
+![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png?v=1.3.0)
 
-[![Version 1.2.1](https://img.shields.io/badge/Version-1.2.1-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Version 1.3.0](https://img.shields.io/badge/Version-1.3.0-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 
 # NIT-CAD
 
@@ -10,7 +10,7 @@ Die Schülerinnen und Schüler beschreiben ihr Bauteil, die KI schreibt den Code
 einem 3D-Körper. Maße ändert man mit Schiebereglern. Das Ergebnis lässt sich als STL drucken, als STEP
 weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf Festigkeit prüfen.
 
-![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png?v=1.2.1)
+![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png?v=1.3.0)
 
 ## Inhalt
 
@@ -40,12 +40,21 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
 - **Fehlermeldungen** gehen per Klick an den Chat. Die KI verbessert dann ihren Code.
 - **💬 Erklär mir das:** Rechtsklick auf eine Codezeile, und die KI erklärt genau diese Zeile. Verstehen statt nur
   kopieren.
+- **Klare Leisten:** Oben 📁 Datei und die fünf Reiter, darunter nur die Knöpfe des gewählten Reiters. Direkt über
+  dem Code: ↶ Zurück, ↷ Vor, 📋 Einfügen, 📄 Kopieren und 💬 Erklär mir das.
 - **🖨 Direkt in den Slicer:** Ein Klick öffnet das Modell im Slicer des 3D-Druckers. NIT-CAD findet PrusaSlicer,
   UltiMaker Cura, Bambu Studio, OrcaSlicer, Creality Print, FlashPrint und viele weitere von selbst.
-- **✂ Lasercutter:** Das Modell wird an einer Stelle durchgeschnitten, der Umriss als SVG oder DXF gespeichert
-  (rote Haarlinien, Maße in mm, Löcher zuerst). Für flache Teile aus Sperrholz, Pappe oder Acryl.
+- **📏 Messen:** Zwei Punkte im Modell anklicken, Abstand ablesen. Ecken rasten ein.
+- **✂ Lasercutter:** Schnitt an einer Stelle oder der ganze Umriss (Schatten) als SVG oder DXF, Schrift und
+  Vertiefungen auf Wunsch als blaue Gravur (Maße in mm, Gravur und Löcher zuerst). Für flache Teile aus Sperrholz,
+  Pappe oder Acryl.
+- **📐 Technische Zeichnung:** Vorderansicht, Draufsicht und Seitenansicht mit Maßen (Gesamtmaße, Lage der
+  Bohrungen, Stufen, Durchmesser und Tiefen), Mittellinien und Schriftfeld als PDF (Projektionsmethode 1 nach
+  DIN ISO 5456-2). Mit FreeCAD sind die Kanten exakt.
 - **📦 Abgabe-Paket:** Code, Modell, Bild und Verlauf mit Namen in einer ZIP-Datei, zum Beispiel für Moodle.
-  Die Übersichtsseite darin zeigt der Lehrkraft, wie die Konstruktion entstanden ist.
+  Dazu ein Lernprotokoll als PDF, das zeigt, wie die Konstruktion entstanden ist.
+- **Aufgabensammlung:** neun Aufgaben in drei Stufen mit Kontrollmaßen, Hilfen und Musterlösungen, die ein Klick
+  in den richtigen Reiter lädt.
 - **FEM für die Oberstufe:** Einspannung und Kraft anklicken, Werkstoff wählen, rechnen. Das Ergebnis zeigt
   Spannungen, Verformung und Sicherheit.
 - **Sicherheit:** Python-Code aus dem Chat läuft erst nach Freigabe. Verdächtige Befehle werden markiert.
@@ -109,10 +118,11 @@ Knopf jedes Beispiel direkt. Auf GitHub:
 | [OpenSCAD](docs/anleitung/openscad.md) | Der einfache Einstieg |
 | [Onshape](docs/anleitung/onshape.md) | FeatureScript im Industrie-CAD |
 | [FEM](docs/anleitung/fem.md) | Festigkeitsrechnung für die Oberstufe: Theorie, Bedienung, Aufgaben |
+| [Aufgaben](docs/anleitung/aufgaben.md) | Neun Bauteile in drei Stufen, mit Kontrollmaßen, Hilfen und Musterlösungen |
 | [Sicherheit](docs/anleitung/sicherheit.md) | Warum KI-Code eine Freigabe braucht |
 | [Für Lehrkräfte](docs/anleitung/lehrkraefte.md) | Unterrichtsideen, Dialogpartner, Schulrechner, Datenschutz |
 
-![Die Anleitung in NIT-CAD](docs/bild_anleitung.png?v=1.2.1)
+![Die Anleitung in NIT-CAD](docs/bild_anleitung.png?v=1.3.0)
 
 ## FEM für die Oberstufe
 
@@ -128,7 +138,7 @@ Geprüft am einseitig eingespannten Biegebalken (100 × 10 × 10 mm, Stahl, 100 
 0,191 mm, die Rechnung von Hand 60,0 N/mm² und 0,1905 mm.
 → **[FEM-Anleitung mit Theorie und Aufgaben](docs/anleitung/fem.md)**
 
-![FEM am Einkaufswagenchip](docs/bild_fem.png?v=1.2.1)
+![FEM am Einkaufswagenchip](docs/bild_fem.png?v=1.3.0)
 
 ## Sicherheit
 
@@ -150,6 +160,9 @@ PythonSCAD, OpenSCAD und Onshape. Jedes Feld lässt sich einzeln kopieren; die f
 direkt in AIS.chat.
 → **[Unterrichtsideen, Dialogpartner, Schulrechner](docs/anleitung/lehrkraefte.md)**
 
+📄 **[Kurzvorstellung als PDF](docs/NIT-CAD_Kurzvorstellung.pdf):** NIT-CAD auf einer Seite, mit QR-Code zum
+Download. Zum Ausdrucken oder Weiterschicken an Kolleginnen und Kollegen.
+
 ## Für Entwicklerinnen und Entwickler
 
 NIT-CAD ist in Python mit [PySide6](https://doc.qt.io/qtforpython-6/) (Qt 6, QtWebEngine) geschrieben. Die
@@ -157,12 +170,21 @@ NIT-CAD ist in Python mit [PySide6](https://doc.qt.io/qtforpython-6/) (Qt 6, QtW
 
 ```
 app/
-  main.py              Hauptfenster, Leiste, Reiter, Sicherheitsfreigabe, Selbsttest (--selbsttest)
+  main.py              Hauptfenster: Aufbau, Reiter, Berechnen, Sicherheitsfreigabe, Verlauf, Sitzung, Start
+  fenster_leisten.py   Leisten oben (📁 Datei, Reiter, Knöpfe des Reiters) und die Leiste über dem Code
+  fenster_chat.py      alles an den KI-Chat (Fehler, Code, Bild, Erklär mir das, Vorlagen)
+  fenster_weitergeben.py  FreeCAD, SolidCraft, Onshape, Slicer (🖨), Lasercutter, technische Zeichnung
+  fenster_datei.py     Neu, Öffnen, Speichern, Exportieren, Abgabe-Paket
+  fenster_updates.py   Updates nachsehen, fragen, laden, einspielen
+  fenster_basis.py     Gemeinsames (Name, Beispiele, ModeState); einstellungen_dialog.py ⚙ Optionen
+  selbsttest.py        python app/main.py --selbsttest
   config.py            Einstellungen (mit Vorgaben der Schule) und Suche nach den CAD-Programmen
   updater.py           neue Version finden, laden, einspielen (Installer, ZIP-Ordner, git)
-  abgabe.py            Abgabe-Paket (ZIP mit Übersichtsseite); abgabe_dialog.py das Fenster dazu
+  abgabe.py            Abgabe-Paket (ZIP mit Übersichtsseite und Lernprotokoll-PDF); abgabe_dialog.py das Fenster
   slicer.py            Slicer finden (Registry, Programmordner, /Applications, Flatpak, AppImage) und starten
-  laser.py             Lasercutter: STL durchschneiden, Umriss als SVG/DXF; laser_dialog.py das Fenster dazu
+  laser.py             Lasercutter: Schnitt, Schatten, Gravur als SVG/DXF; laser_dialog.py das Fenster dazu
+  zeichnung.py         technische Zeichnung: Ansichten, verdeckte Kanten, Kreise, Maße, Blatt, PDF;
+                       zeichnung_runner.py (läuft in freecadcmd: TechDraw), zeichnung_dialog.py das Fenster
   version.py           Versionsnummer, Autor, Lizenz
   modes.py             die fünf Reiter, codeutil.py Spracherkennung
   renderer.py          startet OpenSCAD/PythonSCAD/FreeCAD/SolidCraft ohne Oberfläche
@@ -175,8 +197,8 @@ app/
   theme.py             Hell- und Dunkelmodus: Farbtabellen, Palette, Umschalten zur Laufzeit
   chat_panel.py        KI-Chat („In CAD übernehmen“); browser_panel.py, guide_panel.py
   portable.py          portable CAD-Programme laden und prüfen
-  viewer/              3D-Ansicht (three.js): Modell, Flächenwahl, FEM-Farben
-  anleitung/           Anleitung in der App (HTML, Bilder); beispiele/ die Beispieldateien
+  viewer/              3D-Ansicht (three.js): Modell, Flächenwahl, Messen, FEM-Farben
+  anleitung/           Anleitung in der App (HTML, Bilder); beispiele/ die Beispiele und Musterlösungen
   lehrer_vorlagen.py   Dialogpartner-Vorlagen; prompts.py Start-Anweisungen
   dialogpartner/       Instruktionen der AIS.chat-Dialogpartner (Textdateien)
 docs/anleitung/        Anleitung für GitHub (Markdown)
@@ -184,6 +206,7 @@ dev/
   anleitung_beispiele.py   setzt den Beispiel-Code in beide Anleitungen ein
   anleitung_bilder.py      erzeugt alle Bilder der Anleitung neu
   logo.py                  erzeugt aus app/icons/nitcad.svg die Symbole, nitcad.ico und das Banner
+  flyer.py                 erzeugt die Kurzvorstellung docs/NIT-CAD_Kurzvorstellung.pdf aus flyer/flyer.html
 onshape_test.py            Onshape-Test ohne Oberfläche (≈ 6–8 Aufrufe; --loeschen räumt auf)
 tests/                     automatische Tests (pytest), ohne CAD-Programme und ohne Internet
 installer/                 Installer für Windows: nitcad.spec (PyInstaller), nitcad.iss (Inno Setup), build.py

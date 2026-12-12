@@ -1,12 +1,18 @@
 """Lasercutter: Umriss eines 3D-Modells als SVG oder DXF.
 
-Das Modell (STL) wird an einer Höhe durchgeschnitten – wie mit einem Messer. Die Schnittkanten werden zu
-geschlossenen Linienzügen verbunden: Außenkontur und Löcher, so wie der Laser sie schneiden soll. Gut für
-flache Teile aus Sperrholz, Pappe oder Acryl (Schnitt in der Mitte der Platte).
+Zwei Arten von Umriss:
+- **Schnitt:** Das Modell (STL) wird an einer Höhe durchgeschnitten – wie mit einem Messer. Die Schnittkanten
+  werden zu geschlossenen Linienzügen verbunden: Außenkontur und Löcher. Gut für flache Teile aus Sperrholz,
+  Pappe oder Acryl (Schnitt in der Mitte der Platte).
+- **Schatten:** der ganze Umriss in Blickrichtung, wie ein Schatten – für Teile mit Schrägen oder Fasen, bei
+  denen ein einzelner Schnitt zu klein wäre. Vereinigung aller projizierten Dreiecke (mit Qt).
 
-Die Löcher stehen in der Datei vor der Außenkontur: So schneidet der Laser zuerst innen und das Teil
-fällt erst am Ende heraus. Maße in Millimetern, Linien rot (in vielen Laserprogrammen „schneiden“).
-Reines Python, ohne Zusatzpakete.
+Dazu auf Wunsch eine **Gravur** (blau): die Linien eines zweiten Schnitts knapp unter der Oberseite, soweit sie
+nicht schon zum Umriss gehören – Vertiefungen, Schrift, Mulden.
+
+Reihenfolge in der Datei: erst gravieren, dann die Löcher, zuletzt die Außenkontur. So schneidet der Laser
+zuerst innen und das Teil fällt erst am Ende heraus. Maße in Millimetern, rot = schneiden, blau = gravieren
+(die üblichen Farben in LightBurn, Trotec Ruby, xTool und Epilog).
 """
 from __future__ import annotations
 
@@ -27,6 +33,8 @@ ACHSEN_NAME = {"oben": "z", "vorn": "y", "seite": "x"}
 RAND_MM = 1.0           # Rand um die Zeichnung in der SVG-Datei
 LINIE_MM = 0.01         # Haarlinie: viele Laser schneiden nur Linien, die so dünn sind
 FARBE = "#ff0000"       # rot = schneiden (Trotec, Epilog, LightBurn-Voreinstellung)
+FARBE_GRAVUR = "#0000ff"  # blau = gravieren
+ARTEN = {"schnitt": "Schnitt an einer Stelle", "schatten": "Schatten: ganzer Umriss (für Teile mit Schrägen)"}
 
 
 class LaserFehler(Exception):
@@ -100,6 +108,9 @@ class Umriss:
     konturen: list[Kontur] = field(default_factory=list)
     hoehe: float = 0.0
     achse: str = "oben"
+    art: str = "schnitt"                                    # schnitt | schatten
+    gravur: list[Kontur] = field(default_factory=list)    # blau, wird vor dem Schneiden gelasert
+    gravur_hoehe: float | None = None
 
     @property
     def leer(self) -> bool:
@@ -108,8 +119,8 @@ class Umriss:
     @property
     def grenzen(self) -> tuple[float, float, float, float]:
         """(x_min, y_min, x_max, y_max) der Zeichnung."""
-        xs = [p[0] for k in self.konturen for p in k.punkte]
-        ys = [p[1] for k in self.konturen for p in k.punkte]
+        xs = [p[0] for k in self.konturen + self.gravur for p in k.punkte]
+        ys = [p[1] for k in self.konturen + self.gravur for p in k.punkte]
         if not xs:
             return 0.0, 0.0, 0.0, 0.0
         return min(xs), min(ys), max(xs), max(ys)
@@ -129,6 +140,15 @@ class Umriss:
 
     def laenge(self) -> float:
         return sum(k.laenge() for k in self.konturen)
+
+    def gravur_laenge(self) -> float:
+        return sum(k.laenge() for k in self.gravur)
+
+    def beschreibung(self) -> str:
+        """Kurz, für Titel und Info: „Schnitt bei z = 1,5 mm“ oder „Schatten von oben“."""
+        if self.art == "schatten":
+            return f"Schatten {ACHSEN_TEXT[self.achse].split(' (')[0]}"
+        return f"Schnitt bei {ACHSEN_NAME[self.achse]} = {_zahl(self.hoehe)} mm"
 
 
 def schnitt(dreiecke: list[Dreieck], hoehe: float, achse: str = "oben") -> Umriss:
@@ -150,6 +170,86 @@ def schnitt(dreiecke: list[Dreieck], hoehe: float, achse: str = "oben") -> Umris
     konturen = [k for k in konturen if len(k.punkte) >= (3 if k.geschlossen else 2)]
     _verschachteln(konturen)
     return Umriss(konturen, hoehe, achse)
+
+
+def schatten(dreiecke: list[Dreieck], achse: str = "oben") -> Umriss:
+    """Ganzer Umriss in Blickrichtung (wie ein Schatten): Vereinigung aller Dreiecke, die in eine Richtung
+    zeigen. Bei einem geschlossenen Modell decken sie zusammen genau die Fläche ab, die das Teil verdeckt –
+    Durchgangslöcher bleiben frei, Vertiefungen nicht."""
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QPainterPath, QPolygonF
+    iu, iv, _iw = ACHSEN[achse]
+    weg = QPainterPath()
+    weg.setFillRule(Qt.FillRule.WindingFill)
+    for tri in dreiecke:
+        (ax, ay), (bx, by), (cx, cy) = ((p[iu], p[iv]) for p in tri)
+        if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) <= 1e-12:     # Rückseite oder senkrecht
+            continue
+        weg.addPolygon(QPolygonF([QPointF(ax, ay), QPointF(bx, by), QPointF(cx, cy), QPointF(ax, ay)]))
+    konturen = []
+    for poly in weg.simplified().toSubpathPolygons():
+        pts = [(q.x(), q.y()) for q in poly]
+        if len(pts) > 1 and pts[0] == pts[-1]:
+            pts.pop()
+        k = _vereinfachen(Kontur(pts, True))
+        if len(k.punkte) >= 3 and abs(k.flaeche()) > 1e-6:
+            konturen.append(k)
+    _verschachteln(konturen)
+    return Umriss(konturen, 0.0, achse, "schatten")
+
+
+def gravur(dreiecke: list[Dreieck], hoehe: float, umriss: Umriss) -> list[Kontur]:
+    """Zweiter Schnitt bei hoehe; davon die geschlossenen Linienzüge, die nicht schon zum Umriss gehören
+    (z. B. Schrift und Mulden knapp unter der Oberseite)."""
+    zweit = schnitt(dreiecke, hoehe, umriss.achse)
+    neu = [k for k in zweit.konturen if k.geschlossen and not any(_gleich(k, o) for o in umriss.konturen)]
+    neu.sort(key=lambda k: -k.tiefe)
+    return neu
+
+
+def gravur_vorschlag(dreiecke: list[Dreieck], umriss: Umriss, ab: float = -math.inf,
+                     abstand: float = 0.1) -> float | None:
+    """Gute Höhe für den zweiten Schnitt: knapp unter einer der waagerechten Stufen des Modells (Oberseite,
+    Boden einer Mulde …), und zwar unter der, die am meisten zu gravieren ergibt – bei Schrift in einer Mulde
+    die Schrift, bei erhabener Schrift die Buchstaben. None, wenn es nirgends etwas zu gravieren gibt."""
+    iw = ACHSEN[umriss.achse][2]
+    stufen = set()
+    for a, b, c in dreiecke:
+        if abs(a[iw] - b[iw]) > 1e-6 or abs(a[iw] - c[iw]) > 1e-6:
+            continue                                   # nicht waagerecht (in Blickrichtung)
+        n = [(b[i] - a[i]) for i in range(3)], [(c[i] - a[i]) for i in range(3)]
+        u, v = [k for k in range(3) if k != iw]
+        nw = n[0][u] * n[1][v] - n[0][v] * n[1][u]
+        if iw == 1:
+            nw = -nw                                   # Rechtssystem: y-Komponente hat das andere Vorzeichen
+        if nw > 1e-12 and a[iw] > ab + 1e-6:
+            stufen.add(round(a[iw], 4))
+    hoehen = sorted(stufen, reverse=True)[:10]
+    unten = min((p[iw] for tri in dreiecke for p in tri), default=0.0)
+    beste, beste_n = None, 0
+    for i, stufe in enumerate(hoehen):
+        darunter = hoehen[i + 1] if i + 1 < len(hoehen) else unten
+        h = stufe - min(abstand, (stufe - darunter) / 2)
+        n = len(gravur(dreiecke, h, umriss))
+        if n > beste_n:
+            beste, beste_n = h, n
+    return beste
+
+
+def _gleich(a: Kontur, b: Kontur, tol: float = 0.05) -> bool:
+    """Gleicher Linienzug (bis auf Rundung)? Vergleicht umgebendes Rechteck und Fläche."""
+    if not b.geschlossen:
+        return False
+    ga, gb = _rechteck(a.punkte), _rechteck(b.punkte)
+    if any(abs(x - y) > tol for x, y in zip(ga, gb)):
+        return False
+    fa, fb = abs(a.flaeche()), abs(b.flaeche())
+    return abs(fa - fb) <= max(0.01, 0.01 * max(fa, fb))
+
+
+def _rechteck(pts: list[Punkt]) -> tuple[float, float, float, float]:
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
 
 
 def _kante(a: Punkt3, b: Punkt3, iu: int, iv: int, iw: int, h: float) -> Punkt:
@@ -262,29 +362,42 @@ def svg(u: Umriss, titel: str = "NIT-CAD") -> str:
         raise LaserFehler("An dieser Stelle schneidet die Ebene das Modell nicht.")
     x0, y0, x1, y1 = u.grenzen
     b, h = x1 - x0 + 2 * RAND_MM, y1 - y0 + 2 * RAND_MM
-    wege = []
-    for k in u.konturen:
-        pts = [(p[0] - x0 + RAND_MM, y1 - p[1] + RAND_MM) for p in k.punkte]   # SVG: y zeigt nach unten
-        d = "M" + " L".join(f"{_zahl(x)},{_zahl(y)}" for x, y in pts) + (" Z" if k.geschlossen else "")
-        art = "offen" if not k.geschlossen else ("loch" if k.loch else "aussen")
-        wege.append(f'  <path class="{art}" d="{d}"/>')
-    ebene = f"{ACHSEN_NAME[u.achse]} = {_zahl(u.hoehe)} mm"
+
+    def wege(konturen: list[Kontur], gravur: bool) -> str:
+        farbe = FARBE_GRAVUR if gravur else FARBE
+        zeilen = []
+        for k in konturen:
+            pts = [(p[0] - x0 + RAND_MM, y1 - p[1] + RAND_MM) for p in k.punkte]   # SVG: y zeigt nach unten
+            d = "M" + " L".join(f"{_zahl(x)},{_zahl(y)}" for x, y in pts) + (" Z" if k.geschlossen else "")
+            art = "gravur" if gravur else "offen" if not k.geschlossen else ("loch" if k.loch else "aussen")
+            # Farbe und Linie an jedem Pfad: Manche Laserprogramme lesen die Angaben der Gruppe nicht
+            # und würden die Form sonst schwarz gefüllt zeigen.
+            zeilen.append(f'    <path class="{art}" fill="none" stroke="{farbe}" stroke-width="{LINIE_MM}" '
+                          f'd="{d}"/>')
+        return "\n".join(zeilen)
+
+    def gruppe(name: str, text: str, farbe: str, inhalt: str) -> str:   # in Inkscape eine Ebene
+        return (f'  <g id="{name}" inkscape:groupmode="layer" inkscape:label="{text}" fill="none" '
+                f'stroke="{farbe}" stroke-width="{LINIE_MM}" stroke-linejoin="round" stroke-linecap="round">\n'
+                f'{inhalt}\n  </g>\n')
+
     titel = titel.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    gravur = gruppe("gravieren", "Gravieren (blau)", FARBE_GRAVUR, wege(u.gravur, True)) if u.gravur else ""
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{_zahl(b)}mm" height="{_zahl(h)}mm" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
+        f'width="{_zahl(b)}mm" height="{_zahl(h)}mm" '
         f'viewBox="0 0 {_zahl(b)} {_zahl(h)}">\n'
-        f'  <title>{titel} – Schnitt bei {ebene}</title>\n'
-        f'  <desc>NIT-CAD Laser-Export. Maße in mm, rote Haarlinien = schneiden. Löcher stehen vor der '
-        f'Außenkontur.</desc>\n'
-        f'  <g id="schneiden" fill="none" stroke="{FARBE}" stroke-width="{LINIE_MM}" '
-        f'stroke-linejoin="round" stroke-linecap="round">\n'
-        + "\n".join(wege) + "\n  </g>\n</svg>\n")
+        f'  <title>{titel} – {u.beschreibung()}</title>\n'
+        f'  <desc>NIT-CAD Laser-Export. Maße in mm, rote Haarlinien = schneiden'
+        + (', blaue = gravieren (zuerst)' if u.gravur else '') +
+        '. Löcher stehen vor der Außenkontur.</desc>\n'
+        + gravur + gruppe("schneiden", "Schneiden (rot)", FARBE, wege(u.konturen, False)) + "</svg>\n")
 
 
 def dxf(u: Umriss) -> str:
-    """DXF im ältesten, überall lesbaren Format (R12): je Kontur eine Polylinie auf der Ebene SCHNEIDEN,
-    Farbe rot, Maße in mm, linke untere Ecke bei (0, 0)."""
+    """DXF im ältesten, überall lesbaren Format (R12): je Kontur eine Polylinie auf der Ebene SCHNEIDEN (rot),
+    die Gravur auf GRAVIEREN (blau) davor. Maße in mm, linke untere Ecke bei (0, 0)."""
     if u.leer:
         raise LaserFehler("An dieser Stelle schneidet die Ebene das Modell nicht.")
     x0, y0, x1, y1 = u.grenzen
@@ -300,16 +413,19 @@ def dxf(u: Umriss) -> str:
     g(9, "$EXTMAX"), g(10, x1 - x0), g(20, y1 - y0), g(30, 0.0)
     g(0, "ENDSEC")
     g(0, "SECTION"), g(2, "TABLES")
-    g(0, "TABLE"), g(2, "LAYER"), g(70, "1")
-    g(0, "LAYER"), g(2, "SCHNEIDEN"), g(70, "0"), g(62, "1"), g(6, "CONTINUOUS")
+    ebenen = ([("GRAVIEREN", "5", u.gravur)] if u.gravur else []) + [("SCHNEIDEN", "1", u.konturen)]
+    g(0, "TABLE"), g(2, "LAYER"), g(70, str(len(ebenen)))
+    for name, farbe, _k in ebenen:                     # 1 = rot, 5 = blau
+        g(0, "LAYER"), g(2, name), g(70, "0"), g(62, farbe), g(6, "CONTINUOUS")
     g(0, "ENDTAB"), g(0, "ENDSEC")
     g(0, "SECTION"), g(2, "ENTITIES")
-    for k in u.konturen:
-        g(0, "POLYLINE"), g(8, "SCHNEIDEN"), g(66, "1"), g(10, 0.0), g(20, 0.0), g(30, 0.0)
-        g(70, "1" if k.geschlossen else "0")
-        for x, y in k.punkte:
-            g(0, "VERTEX"), g(8, "SCHNEIDEN"), g(10, x - x0), g(20, y - y0), g(30, 0.0)
-        g(0, "SEQEND"), g(8, "SCHNEIDEN")
+    for name, farbe, konturen in ebenen:               # erst gravieren, dann schneiden
+        for k in konturen:
+            g(0, "POLYLINE"), g(8, name), g(62, farbe), g(66, "1"), g(10, 0.0), g(20, 0.0), g(30, 0.0)
+            g(70, "1" if k.geschlossen else "0")
+            for x, y in k.punkte:
+                g(0, "VERTEX"), g(8, name), g(10, x - x0), g(20, y - y0), g(30, 0.0)
+            g(0, "SEQEND"), g(8, name)
     g(0, "ENDSEC"), g(0, "EOF")
     return "\n".join(z) + "\n"
 
