@@ -6,6 +6,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- Tobias Schaffner steht jetzt in der Autorenliste im README. Das Copyright bleibt bei Volker Rust.
+
 ## [1.2.1] – 2026-12-11
 
 ### Hinzugefügt

@@ -222,11 +222,11 @@ NIT-CAD steht unter der **[MIT-Lizenz](LICENSE)**. © 2026 Volker Rust.
 
 - Das Beispiel „Einkaufswagenchip“ folgt dem Lernbaustein *CAD 1 – Einfache Körper erstellen* von Frank
   Trittler und Kolja Meyer ([cad1-os.nwt-online.de](https://cad1-os.nwt-online.de)).
-- Die Idee „CAD mit KI“ stammt von Tobi Schaffner und aus [mintki.nitbw.de, Kapitel 8](https://mintki.nitbw.de/kapitel/08-cad-mit-ki.html).
+- Die Idee „CAD mit KI“ stammt von Tobias Schaffner und aus [mintki.nitbw.de, Kapitel 8](https://mintki.nitbw.de/kapitel/08-cad-mit-ki.html).
 - [three.js](https://threejs.org) (MIT-Lizenz) liegt in `app/viewer/vendor`, siehe
   [LICENSE-three.js.txt](app/viewer/vendor/LICENSE-three.js.txt).
 - FreeCAD (LGPL), SolidCraft (MIT/Apache-2.0), PythonSCAD und OpenSCAD (GPL) sind eigenständige Programme.
   NIT-CAD enthält sie nicht. Es startet die installierte oder heruntergeladene Version.
 - Onshape ist ein Produkt von PTC. NIT-CAD nutzt die öffentliche Onshape-API mit dem Schlüssel des Nutzers.
 
-**Autor:** Volker Rust
+**Autoren:** Volker Rust, Tobias Schaffner ([@schaffnerteacher](https://github.com/schaffnerteacher))
