@@ -6,8 +6,22 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- Linux: `bash start.sh menue` trägt NIT-CAD ins App-Menü ein, danach startet es per Klick. Muss noch etwas
+  eingerichtet werden, öffnet sich dabei ein Terminalfenster mit Fortschritt und Fehlermeldung.
+- Linux und macOS: Start ohne Internet. Liegen die Python-Pakete im Ordner `pakete` neben `start.sh` (oder in
+  `NITCAD_PAKETE`), installiert `start.sh` sie von dort, auch in Teilen gelieferte große Pakete. Hilft in
+  Schulnetzen, die den pip-Server sperren. Die automatischen Tests auf GitHub richten NIT-CAD so unter Linux und
+  macOS ein und starten den Selbsttest.
+
 ### Geändert
 
+- Linux: Fehlt `libxcb-cursor0`, bricht `start.sh` unter X11 mit dem Befehl zum Nachinstallieren ab, statt das
+  Fenster stumm scheitern zu lassen. Unter Wayland startet NIT-CAD ohne die Bibliothek direkt auf Wayland und
+  zeigt nur einen Hinweis. Klarere Meldungen, wenn Python, `python3-venv` oder Pakete fehlen.
+- Linux, Start per Klick: Beendet sich NIT-CAD gleich nach dem Start wieder, bleibt das Terminalfenster mit den
+  letzten Meldungen offen (alle in `.venv-linux/letzter-start.log`).
 - Tobias Schaffner steht jetzt in der Autorenliste im README, beide Autoren mit ihrem GitHub-Namen
   ([@teacherrust](https://github.com/teacherrust), [@schaffnerteacher](https://github.com/schaffnerteacher)).
   Das Copyright bleibt bei Volker Rust.

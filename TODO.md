@@ -38,7 +38,9 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 - [ ] **MSI-Paket** zusätzlich zur EXE, falls die Softwareverteilung einer Schule nur MSI annimmt (z. B. mit WiX
   aus `dist/NIT-CAD`). Vorher bei Schul-IT-Betreuern nachfragen, ob das gebraucht wird. *(mittel)*
 - [ ] **Linux und macOS wirklich ausprobieren.** Die Starter `start.sh`/`start.command` und die portablen
-  Downloads sind vorbereitet, aber kaum erprobt. Auf GitHub laufen nur die Tests ohne CAD-Programme. *(mittel)*
+  Downloads sind vorbereitet, aber kaum erprobt. Auf GitHub laufen die Tests ohne CAD-Programme, und
+  `start.sh` wird dort ohne Internet eingerichtet und gestartet (ohne Bildschirm). Offen: Start per Klick aus
+  dem App-Menü auf echten Desktops (GNOME/Wayland, KDE, Xfce), auch ohne `libxcb-cursor0`. *(mittel)*
 - [x] **Onshape:** erledigt am 12.12.2026. `onshape_ergebnis.png` ist neu (`dev/anleitung_bilder.py --onshape`).
   Alle Bausteine aus `app/dialogpartner/onshape.txt` und `app/prompts.py` sind live geprüft, mit Maßen und
   Volumen: Grundkörper, Rundung, Fase, Lochreihe, Lochkreis, Skizzen (Rechteck, Kreis, Linie, Bogen, Sechseck,
