@@ -37,7 +37,9 @@ bekommt einen eigenen Umgebungsordner (`.venv` unter Windows, `.venv-linux`, `.v
 NIT-CAD-Ordner kann also auf einem USB-Stick oder Netzlaufwerk von allen drei Systemen benutzt werden.
 
 Unter Linux öffnet sich beim Start per Klick ein Terminalfenster, solange noch etwas einzurichten ist. Dort
-stehen der Fortschritt und, falls etwas fehlt, der Befehl zum Nachinstallieren.
+stehen der Fortschritt und, falls etwas fehlt, der Befehl zum Nachinstallieren. Beendet sich NIT-CAD gleich
+nach dem Start wieder, bleibt das Fenster mit den letzten Meldungen offen. Alle Meldungen stehen in
+`.venv-linux/letzter-start.log`.
 
 ### Linux und macOS ohne Internet
 
@@ -256,5 +258,5 @@ Programmdaten bleiben als Sicherung liegen.
 | FEM: „Das Vernetzen dauert zu lange“ | Netz „grob“ wählen oder sehr kleine Details (Schrift) für die Rechnung weglassen. |
 | FEM: „nicht ausreichend eingespannt“ | Weitere Flächen einspannen, damit sich das Teil nicht frei bewegen kann. |
 | Onshape: „Schlüssel ungültig“ | Schlüssel unter ⚙ Optionen neu eintragen, Rechte Lesen/Schreiben/Löschen prüfen. |
-| Linux: Fenster startet nicht | `sudo apt install libxcb-cursor0` (`start.sh` prüft das und zeigt den Befehl) |
+| Linux: Fenster startet nicht | `sudo apt install libxcb-cursor0` (`start.sh` prüft das und zeigt den Befehl; unter Wayland startet NIT-CAD auch ohne). Weitere Meldungen: `.venv-linux/letzter-start.log` |
 | Linux/macOS: „Die Pakete konnten nicht aus dem Internet geladen werden“ | Schulnetz sperrt pip: Pakete mitbringen, siehe [ohne Internet](#linux-und-macos-ohne-internet). |

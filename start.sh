@@ -20,18 +20,43 @@ VENV=".venv-$(uname -s | tr '[:upper:]' '[:lower:]')"
 
 # --- Gestartet per Klick (ohne Terminal)? Dann Einrichtung und Fehler in einem Terminalfenster zeigen. ---
 im_terminal_neu_starten() {
-    [ -t 1 ] && return 1                      # läuft schon in einem Terminal
+    [ -t 1 ] && return 1                                    # läuft schon in einem Terminal
     [ "${NITCAD_IM_TERMINAL:-}" = "1" ] && return 1
+    [ "$(uname -s)" = "Linux" ] || return 1                 # macOS: start.command läuft schon im Terminal
+    [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || return 1   # ohne Bildschirm (ssh, Server) gibt es nichts zu öffnen
+    # Die Variable steht im Befehl selbst: nicht jedes Terminalprogramm reicht die Umgebung weiter.
+    local befehl=(env NITCAD_IM_TERMINAL=1 bash "$HIER/start.sh" "$@") t
     for t in gnome-terminal x-terminal-emulator konsole xfce4-terminal mate-terminal xterm; do
-        if command -v "$t" >/dev/null 2>&1; then
-            export NITCAD_IM_TERMINAL=1
-            case "$t" in
-                gnome-terminal) exec gnome-terminal -- bash "$HIER/start.sh" "$@" ;;
-                *)              exec "$t" -e bash "$HIER/start.sh" "$@" ;;
-            esac
-        fi
+        command -v "$t" >/dev/null 2>&1 || continue
+        case "$t" in
+            gnome-terminal)               exec "$t" -- "${befehl[@]}" ;;
+            xfce4-terminal|mate-terminal) exec "$t" -x "${befehl[@]}" ;;   # -e nähme den Befehl nur als einen Text
+            *)                            exec "$t" -e "${befehl[@]}" ;;   # konsole, xterm, x-terminal-emulator
+        esac
     done
     return 1
+}
+
+# Fehlt die Bibliothek libxcb-cursor? (nur Linux; ldconfig liegt unter Debian nicht im PATH normaler Benutzer)
+xcb_cursor_fehlt() {
+    [ "$(uname -s)" = "Linux" ] || return 1
+    local ld p
+    ld="$(command -v ldconfig 2>/dev/null)"
+    for p in /sbin/ldconfig /usr/sbin/ldconfig; do
+        [ -z "$ld" ] && [ -x "$p" ] && ld="$p"
+    done
+    [ -n "$ld" ] || return 1                                # nicht prüfbar: nicht abbrechen
+    ! "$ld" -p 2>/dev/null | grep -q 'libxcb-cursor\.so\.0'
+}
+
+# Wayland-Sitzung? Dort kann Qt ohne libxcb-cursor direkt auf Wayland laufen.
+wayland_sitzung() {
+    [ "${XDG_SESSION_TYPE:-}" = "wayland" ] || [ -n "${WAYLAND_DISPLAY:-}" ]
+}
+
+# Läuft der Prozess noch? (ein beendeter, noch nicht abgeholter Prozess zählt nicht)
+laeuft() {
+    kill -0 "$1" 2>/dev/null && ! grep -qs '^State:[[:space:]]*Z' "/proc/$1/status"
 }
 
 # Fehler melden; im eigens geöffneten Terminal warten, damit man die Meldung lesen kann
@@ -81,10 +106,7 @@ ARBEIT=0
 [ -z "$PY" ] && ARBEIT=1
 [ -x "$VENV/bin/python" ] || ARBEIT=1
 cmp -s requirements.txt "$VENV/.requirements.txt" 2>/dev/null || ARBEIT=1
-if [ "$(uname -s)" = "Linux" ] && command -v ldconfig >/dev/null 2>&1 \
-        && ! ldconfig -p 2>/dev/null | grep -q 'libxcb-cursor\.so\.0'; then
-    ARBEIT=1
-fi
+xcb_cursor_fehlt && ! wayland_sitzung && ARBEIT=1        # unten folgt dann die Meldung mit dem Befehl
 if [ "$ARBEIT" = "1" ]; then
     im_terminal_neu_starten "$@"
 fi
@@ -104,12 +126,19 @@ if [ -z "$PY" ]; then
     fi
 fi
 
-# Qt braucht unter Linux libxcb-cursor; fehlt sie, startet das Fenster nicht
-if [ "$(uname -s)" = "Linux" ] && command -v ldconfig >/dev/null 2>&1 \
-        && ! ldconfig -p 2>/dev/null | grep -q 'libxcb-cursor\.so\.0'; then
-    fehler "Es fehlt die Bibliothek libxcb-cursor0 – ohne sie kann das Fenster nicht starten." \
-           "Bitte einmal im Terminal eingeben (danach NIT-CAD neu starten):" \
-           "    sudo apt install libxcb-cursor0"
+# Qt braucht unter X11 libxcb-cursor; fehlt sie, startet das Fenster nicht.
+# Unter Wayland geht es ohne: dann Qt direkt auf Wayland starten (X11 nur als Ersatz) und nur darauf hinweisen.
+if xcb_cursor_fehlt; then
+    if wayland_sitzung; then
+        [ -z "${QT_QPA_PLATFORM:-}" ] && export QT_QPA_PLATFORM="wayland;xcb"
+        echo "Hinweis: Die Bibliothek libxcb-cursor0 fehlt. NIT-CAD startet deshalb direkt unter Wayland."
+        echo "         Falls das Fenster nicht erscheint:  sudo apt install libxcb-cursor0"
+    else
+        fehler "Es fehlt die Bibliothek libxcb-cursor0 – ohne sie kann das Fenster nicht starten." \
+               "Bitte einmal im Terminal eingeben (danach NIT-CAD neu starten):" \
+               "    sudo apt install libxcb-cursor0" \
+               "Ohne Administratorrechte: die Schul-IT darum bitten."
+    fi
 fi
 
 if [ ! -x "$VENV/bin/python" ]; then
@@ -176,11 +205,22 @@ fi
 if [ "${1:-}" = "debug" ]; then
     exec "$VENV/bin/python" app/main.py
 fi
-# Im eigens geöffneten Terminal: NIT-CAD lösen, damit das Terminal geschlossen werden darf
+# Im eigens geöffneten Terminal: NIT-CAD lösen, damit das Terminal geschlossen werden darf.
+# Die Ausgaben gehen in eine Datei. Beendet sich NIT-CAD gleich wieder, bleibt das Terminal mit der Meldung offen.
 if [ "${NITCAD_IM_TERMINAL:-}" = "1" ]; then
+    LOG="$VENV/letzter-start.log"
     echo "NIT-CAD startet. Dieses Fenster schließt sich gleich."
-    setsid nohup "$VENV/bin/python" app/main.py "$@" >/dev/null 2>&1 &
-    sleep 3
-    exit 0
+    setsid nohup "$VENV/bin/python" app/main.py "$@" >"$LOG" 2>&1 </dev/null &
+    PID=$!
+    sleep 4
+    laeuft "$PID" && exit 0
+    wait "$PID"
+    CODE=$?
+    [ "$CODE" = "0" ] && exit 0
+    echo
+    echo "Die letzten Meldungen:"
+    tail -n 25 "$LOG"
+    fehler "NIT-CAD hat sich beim Start gleich wieder beendet (Fehlercode $CODE)." \
+           "Alle Meldungen stehen in:  $HIER/$LOG"
 fi
 exec "$VENV/bin/python" app/main.py "$@"
