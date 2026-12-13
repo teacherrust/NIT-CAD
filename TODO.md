@@ -39,25 +39,35 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
   aus `dist/NIT-CAD`). Vorher bei Schul-IT-Betreuern nachfragen, ob das gebraucht wird. *(mittel)*
 - [ ] **Linux und macOS wirklich ausprobieren.** Die Starter `start.sh`/`start.command` und die portablen
   Downloads sind vorbereitet, aber kaum erprobt. Auf GitHub laufen nur die Tests ohne CAD-Programme. *(mittel)*
-- [ ] **Onshape:** Das Bild `app/anleitung/img/onshape_ergebnis.png` zeigt noch die alte Leiste und muss mit
-  einer echten Onshape-Berechnung neu erzeugt werden. Die Code-Bausteine, die bisher nur in der Dokumentation
-  stehen (opFillet, opChamfer, Skizzen), sind noch nicht live getestet. *(klein, kostet etwa 25 API-Aufrufe)*
+- [x] **Onshape:** erledigt am 12.12.2026. `onshape_ergebnis.png` ist neu (`dev/anleitung_bilder.py --onshape`).
+  Alle Bausteine aus `app/dialogpartner/onshape.txt` und `app/prompts.py` sind live geprüft, mit Maßen und
+  Volumen: Grundkörper, Rundung, Fase, Lochreihe, Lochkreis, Skizzen (Rechteck, Kreis, Linie, Bogen, Sechseck,
+  Polylinie, Seitenprofil), Drehkörper, opShell, opPattern, Spiegeln, Schrift erhaben und vertieft, beide
+  Beispiele. Gefunden: `fSphere` mit Vektor scheitert (stand in `prompts.py` als erlaubt), und `box`, `map`,
+  `array`, `string`, `number`, `boolean`, `case`, `default`, `type` sind als Namen verboten. Beides steht jetzt in
+  den Anweisungen. Dabei behoben: Onshape übernimmt Code nur als Änderung gegenüber der zuletzt bekannten Fassung
+  (`sourceMicroversion`); NIT-CAD prüft jetzt, ob der Code angekommen ist (Tests in `tests/test_onshape.py`).
+- [ ] **Onshape: Übersetzungsfehler mit Zeilennummer zeigen.** Bisher meldet NIT-CAD nur „Onshape kann den Code
+  nicht übersetzen“, weil die Antwort des Feature Studios keine Meldung enthält. Ausprobiert: Den Rumpf des
+  Features als `function(context is Context, queries is map) { … }` an `POST /partstudios/…/featurescript`
+  schicken (1 Aufruf). Die Antwort nennt unter `notices` Meldung und Zeile. *(klein bis mittel)*
 
 ## Für Schülerinnen und Schüler
 
-- [ ] **Messen in der 3D-Ansicht:** zwei Punkte anklicken, Abstand ablesen. Ansatz: Punktwahl wie bei der
-  Flächenwahl der FEM in `app/viewer/viewer.js` (Signal `face_clicked` in `app/viewer.py`).
-  *(klein bis mittel)*
-- [ ] **Technische Zeichnung:** Ansichten von vorne, oben und links mit Maßen als PDF (Dreitafelprojektion, passt
-  zum technischen Zeichnen im Bildungsplan). FreeCAD kann das ohne Oberfläche mit TechDraw; für STL-Reiter wäre
-  eine einfache Projektion in three.js denkbar. *(mittel)*
-- [x] **Laserschneider-Export (DXF/SVG):** erledigt (`app/laser.py`, Schnitt an einer Stelle). Offen:
-  - [ ] **Umriss als Draufsicht (Schatten)** statt Schnitt, für Teile mit Schrägen: Vereinigung aller
-    projizierten Dreiecke. *(mittel)*
-  - [ ] **Gravur:** Vertiefungen und Schrift als zweite Farbe (blau = gravieren) aus einem zweiten Schnitt knapp
-    unter der Oberseite. *(mittel)*
-  - [ ] **Mit echten Laserprogrammen prüfen** (LightBurn, Trotec Ruby, xTool Creative Space, RDWorks): Größe,
-    Farben, Reihenfolge innen vor außen. *(klein)*
+- [x] **Messen in der 3D-Ansicht:** erledigt (Knopf 📏 Messen, `app/viewer/viewer.js`, Signal `measured`).
+- [x] **Technische Zeichnung:** erledigt (`app/zeichnung.py`, `app/zeichnung_runner.py` für FreeCAD TechDraw,
+  `app/zeichnung_dialog.py`). Offen:
+  - [x] **Lagemaße der Bohrungen und Stufen:** erledigt (`massplan` in `app/zeichnung.py`): Maßketten von der
+    linken bzw. unteren Kante, gleiche Abstände als Teilung, Sacklochtiefe, kurze Maße neben dem Pfeil.
+  - [ ] **Fasen, Rundungen (R…) und Winkel** bemaßen; Maße auch rechts oder oben, wenn die Hilfslinie von links
+    quer durchs Teil liefe (z. B. Laschenbreite am Anhänger). *(mittel)*
+  - [ ] **Schnittansicht** (z. B. A–A durch die Bohrungen) für Teile mit vielen verdeckten Kanten. *(mittel)*
+- [x] **Laserschneider-Export (DXF/SVG):** erledigt (`app/laser.py`): Schnitt an einer Stelle, Schatten (ganzer
+  Umriss) und Gravur in Blau.
+  - [x] **Mit echten Laserprogrammen prüfen:** Inkscape 1.4 geprüft (Größe, Farben, Ebenen, Reihenfolge).
+    LightBurn, Trotec Ruby, xTool Creative Space und RDWorks nur nach deren Handbüchern; die Hinweise stehen in
+    der Anleitung. Offen: einmal an einem echten Lasercutter der Schule ausprobieren und die Anleitung
+    ergänzen. *(klein)*
 - [x] **Modell mit einem Klick im Slicer öffnen:** erledigt (`app/slicer.py`, Knopf 🖨 in der 3D-Ansicht). Offen:
   - [ ] **Slicer unter macOS und Linux ausprobieren** (Namen der `.app`-Pakete, Flatpak-Kennungen, AppImages).
     Unter Windows geprüft mit Cura, Creality Print und FlashPrint. *(klein)*
@@ -72,17 +82,15 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 
 ## Für Lehrkräfte
 
-- [ ] **Lernprotokoll als PDF:** Das Abgabe-Paket enthält schon `uebersicht.html` mit allen Fassungen. Zusätzlich
-  ein PDF zum Ausdrucken oder Abheften, z. B. über `QPrinter`/`QTextDocument` oder QtWebEngine `printToPdf` aus
-  derselben Seite (`app/abgabe.py`). *(klein bis mittel)*
+- [x] **Lernprotokoll als PDF:** erledigt (`lernprotokoll.pdf` im Abgabe-Paket, `abgabe.protokoll_pdf`).
 - [ ] **Einstellungen sperren und Reiter ausblenden:** Vorgaben der Schule gibt es schon (`config.json` neben
   `NIT-CAD.exe`, siehe `app/config.py`). Es fehlt: Einträge, die Schülerinnen und Schüler nicht ändern können
   (z. B. Sicherheit, Updates), und eine Liste sichtbarer Reiter (z. B. ohne Onshape in Klasse 7).
   Ansatz: `"gesperrt": [...]` und `"reiter": [...]` in den Vorgaben, auswerten in `SettingsDialog` und
   `MainWindow._update_mode_tabs`. *(mittel)*
-- [ ] **Aufgabensammlung:** Aufgabenkarten mit drei Schwierigkeitsstufen und Lösungen, in beiden Anleitungen und
-  als Beispiele in `app/beispiele/`, die sich über die Anleitung laden lassen (`nitcad:beispiel/…`).
-  *(mittel, vor allem Schreibarbeit)*
+- [x] **Aufgabensammlung:** erledigt (`app/anleitung/aufgaben.html`, `docs/anleitung/aufgaben.md`, Lösungen
+  `app/beispiele/aufgabe*`, Tests in `tests/test_aufgaben.py`). Offen: weitere Aufgaben für SolidCraft und
+  Onshape, und Arbeitsblätter zum Ausdrucken. *(klein)*
 
 ## FEM und Oberstufe
 
@@ -104,6 +112,6 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
   `tr()` oder eigene Tabelle), Anleitung übersetzen. *(groß)*
 - [ ] **Browser-Version für iPads und Chromebooks**, ohne Installation. Zum Beispiel OpenSCAD als WebAssembly,
   die 3D-Ansicht gibt es schon in three.js. *(sehr groß)*
-- [ ] **main.py aufteilen:** Die Datei hat rund 2.000 Zeilen. Kandidaten für eigene Module: Einstellungsfenster,
-  Datei/Export, Chat-Anbindung, Updates, Selbsttest. Ohne sichtbare Änderung, aber spätere Arbeit wird
-  sicherer. Vorher den Selbsttest laufen lassen, danach auch. *(mittel)*
+- [x] **main.py aufteilen:** erledigt. Die Teile des Hauptfensters liegen in `app/fenster_*.py`,
+  `app/einstellungen_dialog.py` und `app/selbsttest.py` (Übersicht im README unter „Für Entwickler“). Neue
+  Methoden kommen in die passende Datei; `MainWindow` erbt sie über die Mixin-Klassen.
