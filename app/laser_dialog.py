@@ -1,4 +1,4 @@
-"""Fenster „Für den Lasercutter“: Schnittstelle wählen, Umriss ansehen, als SVG oder DXF speichern."""
+"""Fenster „Für den Lasercutter“: Schnitt oder Schatten, auf Wunsch Gravur, Vorschau, als SVG oder DXF speichern."""
 from __future__ import annotations
 
 import html
@@ -6,8 +6,8 @@ from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, QSettings, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
-                               QHBoxLayout, QLabel, QMessageBox, QSlider, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
+                               QFormLayout, QHBoxLayout, QLabel, QMessageBox, QSlider, QVBoxLayout, QWidget)
 
 import laser
 import theme
@@ -16,6 +16,7 @@ FORMATE = (("svg", "SVG – für die meisten Laserprogramme (LightBurn, Inkscape
            ("dxf", "DXF – für CAD- und ältere Laserprogramme (RDWorks, LaserCAD)"),
            ("beide", "SVG und DXF"))
 DICK_MM = 12.0          # dicker kann kaum ein Schullaser schneiden
+GRAVUR_UNTER_MM = 0.1   # Gravur: so weit unter der Oberseite schneiden (Vorgabe)
 
 
 def _mm(v: float, stellen: int = 1) -> str:
@@ -74,6 +75,16 @@ class Vorschau(QWidget):
         p.drawPath(flaeche)
         p.setPen(QPen(QColor("#f59e0b"), 2.0, Qt.PenStyle.DashLine))
         p.drawPath(offen)
+        if u.gravur:
+            gravur = QPainterPath()
+            for k in u.gravur:
+                gravur.moveTo(pt(k.punkte[0]))
+                for q in k.punkte[1:]:
+                    gravur.lineTo(pt(q))
+                gravur.closeSubpath()
+            blau = QColor(laser.FARBE_GRAVUR)
+            p.setPen(QPen(blau, 1.4))
+            p.drawPath(gravur)
         p.setPen(theme.qc("muted"))
         p.drawText(QRectF(0, self.height() - 20, self.width(), 18), Qt.AlignmentFlag.AlignCenter,
                    f"{_mm(b)} × {_mm(h)} mm")
@@ -92,13 +103,19 @@ class LaserDialog(QDialog):
         s = QSettings()
 
         lay = QVBoxLayout(self)
-        intro = QLabel("Das Modell wird an einer Stelle durchgeschnitten – wie mit einem Messer. Der Umriss wird als "
-                       "Zeichnung für den Lasercutter gespeichert: <b>rote Linien = schneiden</b>, Maße in mm. "
-                       "Für flache Teile aus Sperrholz, Pappe oder Acryl die Mitte der Platte nehmen.")
+        intro = QLabel("Der Umriss des Modells wird als Zeichnung für den Lasercutter gespeichert: <b>rote Linien = "
+                       "schneiden</b>, <b style='color:#2563eb'>blaue = gravieren</b>, Maße in mm. <b>Schnitt</b>: wie "
+                       "mit einem Messer an einer Stelle durchgeschnitten – für flache Teile die Mitte der Platte "
+                       "nehmen. <b>Schatten</b>: der ganze Umriss, auch bei Schrägen und Fasen.")
         intro.setWordWrap(True)
         lay.addWidget(intro)
 
         form = QFormLayout()
+        self.art = QComboBox()
+        for key, text in laser.ARTEN.items():
+            self.art.addItem(text, key)
+        self.art.setCurrentIndex(max(self.art.findData(s.value("laser/art", "schnitt", type=str)), 0))
+        form.addRow("Umriss:", self.art)
         self.achse = QComboBox()
         for key, text in laser.ACHSEN_TEXT.items():
             self.achse.addItem(text, key)
@@ -113,7 +130,25 @@ class LaserDialog(QDialog):
         self.hoehe.setToolTip("Abstand der Schnittebene von der Unterseite des Modells (in Blickrichtung)")
         zeile.addWidget(self.slider, 1)
         zeile.addWidget(self.hoehe)
-        form.addRow("Schnitt bei:", zeile)
+        self.l_hoehe = QLabel("Schnitt bei:")
+        form.addRow(self.l_hoehe, zeile)
+        gz = QHBoxLayout()
+        self.cb_gravur = QCheckBox("zweiter Schnitt bei")
+        self.cb_gravur.setChecked(s.value("laser/gravur", False, type=bool))
+        self.cb_gravur.setToolTip("Linien eines zweiten Schnitts, die nicht zum Umriss gehören, werden blau: "
+                                  "Schrift, Mulden und Vertiefungen. Für Schrift in einer Mulde die Höhe knapp unter "
+                                  "den Boden der Mulde stellen.")
+        self.g_slider = QSlider(Qt.Orientation.Horizontal)
+        self.g_slider.setRange(0, 1000)
+        self.g_hoehe = QDoubleSpinBox()
+        self.g_hoehe.setDecimals(2)
+        self.g_hoehe.setSingleStep(0.1)
+        self.g_hoehe.setSuffix(" mm")
+        self.g_hoehe.setToolTip("Abstand des zweiten Schnitts von der Unterseite (Vorgabe: knapp unter der Oberseite)")
+        gz.addWidget(self.cb_gravur)
+        gz.addWidget(self.g_slider, 1)
+        gz.addWidget(self.g_hoehe)
+        form.addRow("Gravur (blau):", gz)
         lay.addLayout(form)
 
         self.vorschau = Vorschau()
@@ -146,12 +181,18 @@ class LaserDialog(QDialog):
         self._timer = QTimer(self, singleShot=True, interval=60)
         self._timer.timeout.connect(self.rechnen)
         self._sync = False
+        self._schatten: dict[str, laser.Umriss] = {}      # je Blickrichtung nur einmal rechnen
+        self._vorschlag_da = False                       # Gravurhöhe schon vorgeschlagen?
+        self.art.currentIndexChanged.connect(self._neue_art)
         self.achse.currentIndexChanged.connect(self._neue_achse)
         self.slider.valueChanged.connect(self._von_slider)
         self.hoehe.valueChanged.connect(self._von_spinbox)
+        self.g_slider.valueChanged.connect(self._von_g_slider)
+        self.g_hoehe.valueChanged.connect(self._von_g_spinbox)
+        self.cb_gravur.toggled.connect(self._gravur_an)
         theme.T.changed.connect(self.vorschau.neu_zeichnen)
-        self.resize(640, 640)
-        self._neue_achse()
+        self.resize(660, 700)
+        self._neue_art()
 
     # ------------------------------------------------------------------ Schnitthöhe
     @property
@@ -163,14 +204,55 @@ class LaserDialog(QDialog):
         i = laser.ACHSEN[self.key][2]
         return self.lo[i], self.hi[i] - self.lo[i]
 
+    def _neue_art(self):
+        schatten = self.art.currentData() == "schatten"
+        for w in (self.l_hoehe, self.slider, self.hoehe):
+            w.setEnabled(not schatten)
+        self._neue_achse()
+
+    def _gravur_an(self, an: bool):
+        self.g_slider.setEnabled(an)
+        self.g_hoehe.setEnabled(an)
+        if an and not self._vorschlag_da:
+            self._gravur_vorschlagen()
+        self.rechnen()
+
+    def _gravur_vorschlagen(self):
+        """Höhe der Gravur vorschlagen: knapp unter der Stufe mit den meisten Gravurlinien (laser.gravur_vorschlag)."""
+        self._vorschlag_da = True
+        unten, dicke = self._bereich()
+        if self.art.currentData() == "schatten":
+            haupt, ab = self._schatten_umriss(), unten
+        else:
+            haupt, ab = laser.schnitt(self.dreiecke, self.schnitthoehe(), self.key), self.schnitthoehe()
+        if haupt.leer:
+            return
+        h = laser.gravur_vorschlag(self.dreiecke, haupt, ab)
+        if h is None:
+            return
+        self._sync = True
+        self.g_hoehe.setValue(round(h - unten, 2))
+        self.g_slider.setValue(round(1000 * (h - unten) / dicke) if dicke > 0 else 0)
+        self._sync = False
+
+    def _schatten_umriss(self) -> laser.Umriss:
+        if self.key not in self._schatten:
+            self._schatten[self.key] = laser.schatten(self.dreiecke, self.key)
+        return self._schatten[self.key]
+
     def _neue_achse(self):
         _unten, dicke = self._bereich()
         self._sync = True
         self.hoehe.setRange(0.0, round(dicke, 2))
         self.hoehe.setValue(round(dicke / 2, 2))
         self.slider.setValue(500)
+        self.g_hoehe.setRange(0.0, round(dicke, 2))
+        g = max(dicke - min(GRAVUR_UNTER_MM, dicke / 20), 0.0)
+        self.g_hoehe.setValue(round(g, 2))
+        self.g_slider.setValue(round(1000 * g / dicke) if dicke > 0 else 0)
         self._sync = False
-        self.rechnen()
+        self._vorschlag_da = False
+        self._gravur_an(self.cb_gravur.isChecked())
 
     def _von_slider(self, v: int):
         if self._sync:
@@ -189,16 +271,44 @@ class LaserDialog(QDialog):
         self._sync = False
         self._timer.start()
 
-    def schnitthoehe(self) -> float:
-        """Absolute Höhe der Schnittebene; ganz oben und ganz unten etwas nach innen (sonst nur eine Fläche)."""
+    def _von_g_slider(self, v: int):
+        if self._sync:
+            return
+        self._sync = True
+        self.g_hoehe.setValue(self._bereich()[1] * v / 1000)
+        self._sync = False
+        self._timer.start()
+
+    def _von_g_spinbox(self, v: float):
+        if self._sync:
+            return
+        dicke = self._bereich()[1]
+        self._sync = True
+        self.g_slider.setValue(round(1000 * v / dicke) if dicke > 0 else 0)
+        self._sync = False
+        self._timer.start()
+
+    def _absolut(self, rel: float) -> float:
+        """Höhe über der Unterseite → absolute Höhe; ganz oben und ganz unten etwas nach innen (sonst nur eine
+        Fläche)."""
         unten, dicke = self._bereich()
-        rel = min(max(self.hoehe.value(), 0.0), dicke)
+        rel = min(max(rel, 0.0), dicke)
         eps = min(0.01, dicke / 100)
         return unten + min(max(rel, eps), dicke - eps)
 
+    def schnitthoehe(self) -> float:
+        """Absolute Höhe der Schnittebene."""
+        return self._absolut(self.hoehe.value())
+
     # ------------------------------------------------------------------ Rechnen und Anzeigen
     def rechnen(self):
-        u = laser.schnitt(self.dreiecke, self.schnitthoehe(), self.key)
+        if self.art.currentData() == "schatten":
+            u = laser.Umriss(self._schatten_umriss().konturen, 0.0, self.key, "schatten")
+        else:
+            u = laser.schnitt(self.dreiecke, self.schnitthoehe(), self.key)
+        if self.cb_gravur.isChecked() and not u.leer:
+            u.gravur_hoehe = self._absolut(self.g_hoehe.value())
+            u.gravur = laser.gravur(self.dreiecke, u.gravur_hoehe, u)
         self.umriss = u
         self.vorschau.zeige(u)
         _unten, dicke = self._bereich()
@@ -208,14 +318,24 @@ class LaserDialog(QDialog):
         else:
             b, h = u.groesse
             loecher = (f", davon {u.loecher} " + ("Loch" if u.loecher == 1 else "Löcher")) if u.loecher else ""
-            self.info.setText(f"Teil: <b>{_mm(b)} × {_mm(h)} mm</b> · Plattendicke {_mm(dicke)} mm · "
-                              f"{len(u.konturen)} Linienzug" + ("" if len(u.konturen) == 1 else "e") +
-                              f"{loecher} · Schnittlänge {_mm(u.laenge(), 0)} mm")
+            self.info.setText(f"Teil: <b>{_mm(b)} × {_mm(h)} mm</b> · Plattendicke {_mm(dicke)} mm · " +
+                              ("1 Linienzug" if len(u.konturen) == 1 else f"{len(u.konturen)} Linienzüge") +
+                              f"{loecher} · Schnittlänge {_mm(u.laenge(), 0)} mm" +
+                              (f"<br><span style='color:#2563eb'>Gravur: "
+                               f"{'1 Linienzug' if len(u.gravur) == 1 else f'{len(u.gravur)} Linienzüge'} · "
+                               f"{_mm(u.gravur_laenge(), 0)} mm</span>"
+                               if u.gravur else ""))
         hinweise = []
+        if u.gravur:
+            hinweise.append("Blau = gravieren: Im Laserprogramm die blaue Ebene auf Gravieren stellen (Füllen oder "
+                            "Linie, wenig Leistung) – sonst schneidet der Laser dort durch.")
+        elif self.cb_gravur.isChecked() and not u.leer:
+            hinweise.append("Bei dieser Höhe gibt es nichts zu gravieren. Für Schrift oder eine Mulde die Höhe knapp "
+                            "unter deren Oberkante stellen.")
         if u.offen:
             hinweise.append(f"{u.offen} Linienzug{'' if u.offen == 1 else 'e'} ist nicht geschlossen (orange). "
                             "Das Modell hat dort eine Lücke – der Laser schneidet das Teil dann nicht ganz heraus.")
-        if dicke > DICK_MM:
+        if dicke > DICK_MM and u.art == "schnitt":
             hinweise.append(f"Das Modell ist in dieser Blickrichtung {_mm(dicke)} mm dick. Ein Lasercutter schneidet "
                             "nur flache Platten – gespeichert wird nur der Umriss an der gewählten Stelle.")
         self.warnung.setText("⚠ " + "<br>⚠ ".join(html.escape(h) for h in hinweise))
@@ -233,7 +353,10 @@ class LaserDialog(QDialog):
 
     def speichern_dialog(self):
         fmt = self.format.currentData()
-        QSettings().setValue("laser/format", fmt)
+        s = QSettings()
+        s.setValue("laser/format", fmt)
+        s.setValue("laser/art", self.art.currentData())
+        s.setValue("laser/gravur", self.cb_gravur.isChecked())
         self.ordner.mkdir(parents=True, exist_ok=True)
         endung = "dxf" if fmt == "dxf" else "svg"
         filter_ = "DXF-Zeichnung (*.dxf)" if fmt == "dxf" else "SVG-Zeichnung (*.svg)"

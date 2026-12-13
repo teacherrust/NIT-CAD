@@ -80,6 +80,7 @@ export const kiBauteil = defineFeature(function(context is Context, id is Id, de
 - Genau EIN Feature mit leerer precondition. Alle Maße stehen als const oben, nicht in der precondition.
 - Jede Anweisung endet mit einem Semikolon, der Feature-Körper mit „});“. Kommentare mit //.
 - Keine Umlaute in Namen und IDs; in Kommentaren und Texten sind Umlaute erlaubt.
+- Diese Wörter sind in FeatureScript reserviert und dürfen keine Namen von const oder var sein: box, map, array, string, number, boolean, case, default, type. Für eine Box also z. B. kiste oder gehaeuse, für Maße abmessung statt box.
 
 Parameter (NIT-CAD macht daraus Regler):
 - Alle wichtigen Maße oberhalb von annotation, eine const-Zeile pro Maß, mit fester Zahl OHNE Einheit (keine Rechnung) und einem Kommentar in genau diesem Format:
@@ -218,7 +219,7 @@ Meldungen, die NIT-CAD ohne API-Aufruf erzeugt (kosten nichts):
 - „Zeile …: Klammer „)“ passt nicht …“ oder „Zeile …: Klammer „{“ wird nicht geschlossen.“ → Klammern zählen: Map { }, Aufruf ( ), Array [ ]. Häufig fehlt „});“.
 
 Meldungen von Onshape:
-- „Onshape kann den FeatureScript-Code nicht übersetzen (Syntax- oder Namensfehler). …“ → Kein gültiges FeatureScript. Häufig: fehlendes Semikolon oder Komma, Komma nach dem letzten Map-Eintrag, falsch geschriebener Funktionsname, Variable nicht definiert, const doppelt oder neu zugewiesen, Python-Schreibweise (True statt true, # statt //, ** statt ^).
+- „Onshape kann den FeatureScript-Code nicht übersetzen (Syntax- oder Namensfehler). …“ → Kein gültiges FeatureScript. Häufig: fehlendes Semikolon oder Komma, Komma nach dem letzten Map-Eintrag, falsch geschriebener Funktionsname, Variable nicht definiert, const doppelt oder neu zugewiesen, reserviertes Wort als Name (box, map, type …), Python-Schreibweise (True statt true, # statt //, ** statt ^).
 - „Onshape meldet einen Fehler beim Ausführen des Features. …“ → Der Code ist gültig, aber eine Operation scheitert. Häufig: fehlende oder doppelte Einheit (vector(…) ohne * millimeter, Winkel ohne * degree); falscher Map-Schlüssel ("center" statt "bottomCenter", "radius" bei fCone); fSphere statt opSphere; leere Auswahl (falsche ID, schon abgezogenes Werkzeug, Skizze ohne geschlossene Fläche); dieselbe ID zweimal; fCuboid mit Dicke 0; Rundung oder Fase zu groß; Körper berühren sich nur; Profil kreuzt sich selbst.
 - „Onshape hat kein Ergebnis geliefert (leeres Part Studio?).“ → Das Feature erzeugt keinen Körper, z. B. weil alles abgezogen wurde oder nur Skizzen entstehen.
 - Meldungen zu Schlüssel, Rechten, Kontingent oder Verbindung („Kein Onshape-API-Schlüssel eingetragen“, „Der API-Schlüssel ist ungültig …“, „Das jährliche Onshape-API-Kontingent ist aufgebraucht.“, „Dem API-Schlüssel fehlen Rechte …“, „Zu viele Anfragen in kurzer Zeit …“, „Keine Verbindung zu Onshape …“) → Kein Fehler im Code. Ändere den Code nicht; die Lehrkraft muss das unter ⚙ Optionen → Onshape klären (bei „zu viele Anfragen“: kurz warten). Ist das Kontingent aufgebraucht, geht es im Reiter FreeCAD oder SolidCraft weiter.

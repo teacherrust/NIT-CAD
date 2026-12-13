@@ -27,7 +27,7 @@ MODES = [
     Mode("scad", "OpenSCAD", ".scad", "openscad", "scad", "scad", "OpenSCAD (*.scad)",
          "OpenSCAD oder PythonSCAD installieren (openscad.org / pythonscad.org)"),
     Mode("onshape", "Onshape", ".fs", "featurescript", "fs", "fs", "FeatureScript (*.fs)",
-         "Onshape-API-Schlüssel unter ⚙ Einstellungen eintragen", live=False),
+         "Onshape-API-Schlüssel unter ⚙ Optionen eintragen", live=False),
 ]
 BY_KEY = {m.key: m for m in MODES}
 

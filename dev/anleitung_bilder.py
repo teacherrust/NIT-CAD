@@ -2,16 +2,23 @@
 
 Startet NIT-CAD mit eigenen, leeren Test-Einstellungen (nicht deinen echten), spielt die Beispiele durch
 und speichert Bildschirmfotos. Rechts wird statt des echten Chats eine neutrale Beispielseite gezeigt.
-Onshape wird dabei nicht angesprochen (kein Schlüssel in den Test-Einstellungen). Das Browser-Profil der
-Test-Einstellungen schreibt Qt erst beim Beenden – es wird beim nächsten Lauf entfernt.
+Onshape wird dabei nicht angesprochen (kein Schlüssel in den Test-Einstellungen), außer mit --onshape. Das
+Browser-Profil der Test-Einstellungen schreibt Qt erst beim Beenden – es wird beim nächsten Lauf entfernt.
 
-    python dev/anleitung_bilder.py          (dauert gut eine Minute, das Fenster bitte nicht bedienen)
+    python dev/anleitung_bilder.py          (dauert ein paar Minuten)
     python dev/anleitung_bilder.py ueberblick bild_fenster    (nur diese Bilder, Namen ohne .png)
+    python dev/anleitung_bilder.py --sichtbar    (Fenster dabei zeigen; dann bitte nicht bedienen)
+    python dev/anleitung_bilder.py --onshape onshape_reiter onshape_ergebnis
+        rechnet das Onshape-Beispiel einmal wirklich (etwa 5 API-Aufrufe) für onshape_ergebnis.png. Schlüssel aus
+        den Umgebungsvariablen ONSHAPE_ACCESS_KEY und ONSHAPE_SECRET_KEY; sie werden nirgends gespeichert. Das
+        Onshape-Dokument „NIT-CAD“ aus deinen echten NIT-CAD-Einstellungen wird mitbenutzt, falls vorhanden.
 """
 from __future__ import annotations
 
 import html
+import json
 import math
+import os
 import shutil
 import sys
 import tempfile
@@ -27,13 +34,14 @@ sys.path.insert(0, str(APP))
 
 from PySide6.QtCore import QCoreApplication, QPoint, QRectF, QStandardPaths, Qt, QTimer, QUrl  # noqa: E402
 from PySide6.QtGui import QColor, QFont, QPainter, QPen  # noqa: E402
-from PySide6.QtWidgets import QApplication, QToolBar  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import fem_panel  # noqa: E402
 import main as M  # noqa: E402
 
 LOG: list[str] = []
 NUR = {a.removesuffix(".png") for a in sys.argv[1:] if not a.startswith("-")}   # leer = alle Bilder
+ONSHAPE = "--onshape" in sys.argv
 GESPEICHERT: set[str] = set()
 TMP = Path(tempfile.mkdtemp(prefix="nitcad_bilder_"))
 
@@ -133,6 +141,7 @@ class Ablauf:
         self.win, self.app, self.steps, self.i = win, app, [], 0
         self.renders = self.fems = 0
         win.renderer.finished.connect(self._r)
+        win.onshape.finished.connect(self._r)
         win.fem.runner.finished.connect(self._f)
 
     def _r(self, *a): self.renders += 1
@@ -182,7 +191,7 @@ class Ablauf:
 
 
 def rendered(a, ctx):
-    return a.renders > ctx["renders"] and not a.win.renderer.busy
+    return a.renders > ctx["renders"] and not a.win.renderer.busy and not a.win.onshape.busy
 
 
 def fem_done(a, ctx):
@@ -217,7 +226,7 @@ def build(a: Ablauf):
     # Überblick mit Chat rechts
     a.add(lambda w: w.chat.view.page().runJavaScript("window.scrollTo(0, 120)"), settle=800)
     a.add(lambda w: save(callouts(w, [
-        (1, w.side_buttons["chat"].parentWidget(), "mm"), (2, w.findChild(QToolBar), "mr"), (3, w.mode_bar, "ma"),
+        (1, w.side_buttons["chat"].parentWidget(), "mm"), (2, w.head, "mr"), (3, w.reiter_bar, "mr"),
         (4, w.viewer, "ml"), (5, w.tabs, "or"), (6, w.right, "or")]), IMG / "ueberblick.png"))
     a.add(lambda w: save(w.grab(), DOCS / "bild_fenster.png", 1600))
     a.add(lambda w: w.chat.view.page().runJavaScript("window.scrollTo(0, document.body.scrollHeight)"), settle=800)
@@ -286,9 +295,12 @@ def build(a: Ablauf):
     a.add(lambda w: save(left(w).grab(), IMG / "scad_regler.png"))
     a.add(tab(0), settle=300)
 
-    # --- Onshape (nur laden – ohne Schlüssel, ohne API)
+    # --- Onshape: laden; mit --onshape auch wirklich rechnen (etwa 5 API-Aufrufe)
     a.add(beispiel("onshape"), settle=1500)
     a.add(lambda w: save(left(w).grab(), IMG / "onshape_reiter.png"))
+    if ONSHAPE:
+        a.add(lambda w: w.render_now("Editor"), rendered, timeout=180, settle=3000)
+        a.add(lambda w: save(left(w).grab(), IMG / "onshape_ergebnis.png"))
 
     # --- Biegebalken mit FEM
     a.add(beispiel("balken"), rendered, settle=2500)
@@ -347,7 +359,11 @@ def main():
     cfg.update(work_dir=str(TMP / "arbeit"), chat_url=QUrl.fromLocalFile(str(fake_chat())).toString(),
                python_auto_run=False, solidcraft_allow_files=False, auto_clipboard=False, theme="light")
     win = M.MainWindow(cfg)
+    if ONSHAPE:
+        onshape_vorbereiten(win, data)
     win.resize(1600, 940)
+    if "--sichtbar" not in sys.argv:               # unsichtbar fotografieren: stört nicht bei der Arbeit
+        win.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
     win.show()
     a = Ablauf(win, app)
     build(a)
@@ -367,6 +383,26 @@ def main():
     log = (TMP / "log.txt").read_text(encoding="utf-8")
     remove_test_data()
     print("Fertig." if "FEHLER" not in log else "Es gab Fehler – siehe Ausgabe oben.")
+
+
+def onshape_vorbereiten(win, data: Path):
+    """Schlüssel nur im Speicher an die Test-Einstellungen geben; das vorhandene Dokument „NIT-CAD“ mitbenutzen,
+    damit nicht bei jedem Lauf ein neues entsteht. Die Test-Einstellungen werden am Ende gelöscht."""
+    keys = (os.environ.get("ONSHAPE_ACCESS_KEY", "").strip(), os.environ.get("ONSHAPE_SECRET_KEY", "").strip())
+    if not all(keys):
+        sys.exit("--onshape braucht die Umgebungsvariablen ONSHAPE_ACCESS_KEY und ONSHAPE_SECRET_KEY.")
+    store = win.onshape_store
+    echt = data.parent.parent / M.APP / M.APP / "onshape.json"       # die echten NIT-CAD-Einstellungen
+    if echt.is_file():
+        try:
+            ids = json.loads(echt.read_text(encoding="utf-8"))
+            store.data.update({k: ids[k] for k in ("did", "wid", "ps_eid", "fs_eid", "feature_id", "std_version",
+                                                   "fs_ser", "fs_mv") if ids.get(k)})
+        except (OSError, ValueError):
+            pass
+    store.keys = lambda: keys
+    win._update_mode_tabs()
+    win._update_onshape_label()
 
 
 def remove_test_data():

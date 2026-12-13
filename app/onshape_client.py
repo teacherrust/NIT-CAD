@@ -206,6 +206,11 @@ def fix_header(code: str, version: str) -> str:
     return IMP_RE.sub(lambda m: m.group(1) + version + m.group(3), code)
 
 
+def _norm(text) -> str:
+    """Code zum Vergleichen: Zeilenenden und Leerraum am Ende sind egal."""
+    return "\n".join(line.rstrip() for line in str(text or "").replace("\r\n", "\n").split("\n")).strip()
+
+
 def lint(code: str) -> list:
     """Schnelle Prüfung ohne API-Aufruf. Liefert [(zeile|None, meldung)]."""
     errs = []
@@ -259,7 +264,7 @@ class OnshapeClient:
     def _auth(self):
         keys = self.store.keys()
         if not keys:
-            raise OnshapeError(0, "Kein Onshape-API-Schlüssel eingetragen (⚙ Einstellungen).")
+            raise OnshapeError(0, "Kein Onshape-API-Schlüssel eingetragen (⚙ Optionen → Onshape).")
         return keys
 
     def _count(self):
@@ -329,23 +334,34 @@ class OnshapeClient:
             st.set(std_version=version, fs_ser=c.get("serializationVersion", ""),
                    fs_mv=c.get("sourceMicroversion", ""))
 
+    def _send_code(self, code: str) -> dict:
+        st = self.store
+        body = {"btType": "BTFeatureStudioContents-2239", "contents": code,
+                "serializationVersion": st.get("fs_ser"), "sourceMicroversion": st.get("fs_mv"),
+                "rejectMicroversionSkew": False}
+        j = self.call("POST", f"/featurestudios/d/{st.get('did')}/w/{st.get('wid')}/e/{st.get('fs_eid')}",
+                      json_body=body).json()
+        st.set(fs_ser=j.get("serializationVersion", st.get("fs_ser")), fs_mv=j.get("sourceMicroversion", st.get("fs_mv")))
+        return j
+
     def render(self, code: str, out_stl: Path) -> dict:
         """Gibt {'code', 'status', 'url'} zurück oder wirft OnshapeError."""
         st = self.store
         self.ensure_workspace()
         did, wid, fs, ps = st.get("did"), st.get("wid"), st.get("fs_eid"), st.get("ps_eid")
         code = fix_header(code, st.get("std_version"))
-        # 1) Quelltext ins Feature Studio
-        body = {"btType": "BTFeatureStudioContents-2239", "contents": code,
-                "serializationVersion": st.get("fs_ser"), "sourceMicroversion": st.get("fs_mv"),
-                "rejectMicroversionSkew": False}
-        j = self.call("POST", f"/featurestudios/d/{did}/w/{wid}/e/{fs}", json_body=body).json()
-        st.set(fs_ser=j.get("serializationVersion", st.get("fs_ser")), fs_mv=j.get("sourceMicroversion", st.get("fs_mv")))
+        # 1) Quelltext ins Feature Studio. Onshape überträgt nur die Änderungen gegenüber der Fassung, die wir
+        #    zuletzt kannten (sourceMicroversion). Wurde das Feature Studio inzwischen anders geändert (im Browser,
+        #    von einem anderen Rechner), steht danach nicht unser Code darin – dann einmal mit der aktuellen
+        #    Fassung nachsenden.
+        j = self._send_code(code)
+        if _norm(j.get("contents")) not in ("", _norm(code)):
+            j = self._send_code(code)
         # 2) Spezifikation → übersetzt? Namespace?
         specs = self.call("GET", f"/featurestudios/d/{did}/w/{wid}/e/{fs}/featurespecs").json().get("featureSpecs") or []
         want = FEATURE_RE.search(code)
-        spec = next((s for s in specs if want and s.get("featureType") == want.group(1)), specs[0] if specs else None)
-        if not spec:
+        spec = next((s for s in specs if want and s.get("featureType") == want.group(1)), None)
+        if not spec:            # nie ein anderes Feature nehmen: das wäre ein altes Bauteil
             return {"code": code, "status": "COMPILE", "url": self.doc_url(fs)}
         feat = {"btType": "BTMFeature-134", "featureType": spec.get("featureType"), "name": "KI-Bauteil",
                 "namespace": spec.get("namespace"), "parameters": []}
@@ -360,6 +376,14 @@ class OnshapeClient:
             except OnshapeError as exc:
                 if exc.status not in (400, 404):
                     raise
+                # anderer Feature-Name als beim letzten Mal: altes Feature löschen, damit kein zweites Bauteil
+                # im Part Studio bleibt (es käme sonst mit ins Ergebnis)
+                if exc.status == 400:
+                    try:
+                        self.call("DELETE", f"/partstudios/d/{did}/w/{wid}/e/{ps}/features/featureid/{fid}")
+                    except OnshapeError as gone:
+                        if gone.status not in (400, 404):
+                            raise
                 st.set(feature_id="")
         if resp is None:
             resp = self.call("POST", f"/partstudios/d/{did}/w/{wid}/e/{ps}/features",

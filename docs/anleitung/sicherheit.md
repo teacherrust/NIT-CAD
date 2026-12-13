@@ -1,5 +1,5 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) ·
+[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 Sicherheit · [Lehrkräfte](lehrkraefte.md)
 
 # Sicherheit
@@ -33,7 +33,7 @@ Vorher prüft NIT-CAD den Code auf Befehle, die eine Konstruktion nicht braucht:
 Findet NIT-CAD so etwas, wird die Leiste **rot**. Sie nennt die Zeilen, und die Zeilen werden im Code markiert.
 Wer trotzdem ausführt, muss das noch einmal bestätigen.
 
-![Rote Prüfleiste mit verdächtigen Zeilen](../../app/anleitung/img/sicherheit_rot.png?v=1.2.1)
+![Rote Prüfleiste mit verdächtigen Zeilen](../../app/anleitung/img/sicherheit_rot.png?v=1.3.0)
 
 > **Ehrlich gesagt:** Die Prüfung ist eine Hilfe, keine Sandbox. Wer es darauf anlegt, kann Python-Code so
 > verschleiern, dass keine Regel anschlägt. Der eigentliche Schutz ist, dass ein Mensch den Code ansieht und

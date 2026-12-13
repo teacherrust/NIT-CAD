@@ -109,10 +109,12 @@ Wichtig:
 * millimeter, Winkel * degree.
 - Genau EIN Feature mit leerer precondition. Jede Operation bekommt eine eigene ID: id + "name"; \
 in Schleifen id + ("loch" ~ i).
-- Erlaubte Bausteine: fCuboid, fCylinder, fSphere, fCone, opBoolean (UNION, SUBTRACTION, INTERSECTION; \
-mehrere Körper mit qUnion([…])), opTransform mit transform(vector(…) * millimeter) oder \
-rotationAround(…), opFillet, opChamfer, newSketchOnPlane + skRectangle/skCircle/skPolyline + skSolve + \
-opExtrude mit qSketchRegion(id + "skizze", true).
+- Erlaubte Bausteine: fCuboid, fCylinder, fCone, opSphere (Kugel mit "center" und "radius"; nicht fSphere), \
+opBoolean (UNION, SUBTRACTION, INTERSECTION; mehrere Körper mit qUnion([…])), opTransform mit \
+transform(vector(…) * millimeter) oder rotationAround(…), opFillet, opChamfer, newSketchOnPlane + \
+skRectangle/skCircle/skPolyline + skSolve + opExtrude mit qSketchRegion(id + "skizze", true).
+- Diese Wörter sind in FeatureScript reserviert und dürfen keine Namen sein: box, map, array, string, number, \
+boolean, case, default, type.
 
 Regeln für deine Antworten:
 1. Gib immer den VOLLSTÄNDIGEN FeatureScript-Code in genau EINEM Codeblock aus (```featurescript … ```).

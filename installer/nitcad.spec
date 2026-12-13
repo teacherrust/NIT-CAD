@@ -15,6 +15,7 @@ datas = [
     (str(APP / "viewer"), "viewer"),
     (str(APP / "fem_runner.py"), "."),         # laufen in freecadcmd, nicht in NIT-CAD
     (str(APP / "freecad_runner.py"), "."),
+    (str(APP / "zeichnung_runner.py"), "."),
     (str(ROOT / "README.md"), "."),             # Hilfe → Anleitung und Über NIT-CAD
     (str(ROOT / "LICENSE"), "."),
     (str(ROOT / "CHANGELOG.md"), "."),
