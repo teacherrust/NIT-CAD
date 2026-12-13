@@ -252,4 +252,5 @@ NIT-CAD steht unter der **[MIT-Lizenz](LICENSE)**. © 2026 Volker Rust.
   NIT-CAD enthält sie nicht. Es startet die installierte oder heruntergeladene Version.
 - Onshape ist ein Produkt von PTC. NIT-CAD nutzt die öffentliche Onshape-API mit dem Schlüssel des Nutzers.
 
-**Autoren:** Volker Rust, Tobias Schaffner ([@schaffnerteacher](https://github.com/schaffnerteacher))
+**Autoren:** Volker Rust ([@teacherrust](https://github.com/teacherrust)), Tobias Schaffner
+([@schaffnerteacher](https://github.com/schaffnerteacher))

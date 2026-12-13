@@ -8,7 +8,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
-- Tobias Schaffner steht jetzt in der Autorenliste im README. Das Copyright bleibt bei Volker Rust.
+- Tobias Schaffner steht jetzt in der Autorenliste im README, beide Autoren mit ihrem GitHub-Namen
+  ([@teacherrust](https://github.com/teacherrust), [@schaffnerteacher](https://github.com/schaffnerteacher)).
+  Das Copyright bleibt bei Volker Rust.
 
 ## [1.3.0] – 2026-12-12
 
