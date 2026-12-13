@@ -6,6 +6,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- README: Volker Rust ([@teacherrust](https://github.com/teacherrust)) steht als Maintainer, Tobias Schaffner
+  ([@schaffnerteacher](https://github.com/schaffnerteacher)) als Mitwirkender. Neue Datei `.github/CODEOWNERS`:
+  GitHub bittet bei jedem Pull Request automatisch den Maintainer um Prüfung. „Mitmachen“ beschreibt den Weg
+  über Pull Requests.
+
 ## [1.3.1] – 2026-12-13
 
 ### Hinzugefügt

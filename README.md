@@ -236,8 +236,9 @@ Das ergibt `dist/NIT-CAD-Setup-<version>.exe`. Sobald auf GitHub eine Version ve
 `app/version.py` und muss zum Tag passen (`v1.2.0` ↔ `1.2.0`).
 
 **Mitmachen:** Offene Aufgaben stehen in der [Aufgabenliste (TODO.md)](TODO.md). Fehler und Ideen bitte als
-[Issue](https://github.com/teacherrust/NIT-CAD/issues) melden. Alle Änderungen stehen im
-[CHANGELOG](CHANGELOG.md).
+[Issue](https://github.com/teacherrust/NIT-CAD/issues) melden. Änderungen am Code bitte als Pull Request: Die Tests
+laufen dann automatisch auf Windows, Linux und macOS, und der Maintainer prüft und übernimmt sie. Alle Änderungen
+stehen im [CHANGELOG](CHANGELOG.md).
 
 ## Lizenz und Danksagung
 
@@ -252,5 +253,7 @@ NIT-CAD steht unter der **[MIT-Lizenz](LICENSE)**. © 2026 Volker Rust.
   NIT-CAD enthält sie nicht. Es startet die installierte oder heruntergeladene Version.
 - Onshape ist ein Produkt von PTC. NIT-CAD nutzt die öffentliche Onshape-API mit dem Schlüssel des Nutzers.
 
-**Autoren:** Volker Rust ([@teacherrust](https://github.com/teacherrust)), Tobias Schaffner
-([@schaffnerteacher](https://github.com/schaffnerteacher))
+**Maintainer:** Volker Rust ([@teacherrust](https://github.com/teacherrust)) – betreut das Projekt, übernimmt
+Beiträge und veröffentlicht neue Versionen.
+
+**Mitwirkende:** Tobias Schaffner ([@schaffnerteacher](https://github.com/schaffnerteacher))
