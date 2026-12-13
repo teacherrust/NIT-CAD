@@ -1,8 +1,11 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) ·
+[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · Lehrkräfte
 
 # Für Lehrkräfte
+
+> **Zum Weitergeben:** Die [Kurzvorstellung als PDF](../NIT-CAD_Kurzvorstellung.pdf) zeigt NIT-CAD auf einer
+> Seite, mit QR-Code zum Download. Gut für die Fachschaft oder die Schul-IT.
 
 ## Unterrichtsideen
 
@@ -84,11 +87,20 @@ Gespeichert wird sie in `Dokumente\NIT-CAD\Abgaben`.
 | `code.py`, `code.scad`, … | der aktuelle Code |
 | `modell.stl`, `modell.step` | das Modell zum Drucken oder Weiterbearbeiten (STEP nur FreeCAD und SolidCraft) |
 | `ansicht.png` | Bild der 3D-Ansicht |
+| `lernprotokoll.pdf` | Das Lernprotokoll zum Ausdrucken oder Abheften: Angaben, eigene Gedanken, Bild, alle Fassungen mit Vorschaubild und den geänderten Codezeilen (+/−), am Ende der fertige Code. Voreingestellt. |
+| `zeichnung.pdf` | Die technische Zeichnung in drei Ansichten mit Maßen (nur wenn angekreuzt) |
 | `verlauf/` | alle Fassungen mit Vorschaubildern |
 
 Passt das Modell nicht zum Code, steht ein Hinweis in der Übersicht. Das ist etwa der Fall, wenn der Code nach der
 letzten Berechnung geändert wurde oder einen Fehler hat. Der Verlauf zeigt, wie die Konstruktion entstanden ist:
 Wie oft wurde nachgebessert, was kam aus dem Chat, was wurde mit den Reglern geändert?
+
+## Aufgabensammlung
+
+Die [Aufgabensammlung](aufgaben.md) (in NIT-CAD unter 📖 Anleitung → Aufgaben) hat neun Aufgaben in drei Stufen,
+vom Namensschild bis zum Regalwinkel mit FEM. Jede Aufgabe nennt Lernziel, Maße und Kontrollwerte, hat Hilfen zum
+Aufklappen und eine Musterlösung. In NIT-CAD lädt ein Knopf die Lösung in den richtigen Reiter; die Dateien liegen
+in [`app/beispiele`](../../app/beispiele) (`aufgabe1_…` bis `aufgabe9_…`).
 
 ## Schulrechner einrichten
 

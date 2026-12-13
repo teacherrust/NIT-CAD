@@ -1,5 +1,5 @@
 **Anleitung:** Übersicht · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) ·
+[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
 
 # So funktioniert NIT-CAD
@@ -11,15 +11,15 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 > Dieselbe Anleitung steht in NIT-CAD unter **📖 Anleitung**. Dort laden Knöpfe die Beispiele direkt in den
 > richtigen Reiter.
 
-![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.2.1)
+![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.3.0)
 
 | Nr. | Bereich | Wozu? |
 |---|---|---|
 | 1 | **Leiste ganz links** | Wählt, was rechts zu sehen ist: 💬 KI-Chat, 🌐 Browser, 📖 Anleitung. Ein zweiter Klick blendet die rechte Seite aus. Unten: 🎓 Lehrkräfte, ❓ Hilfe, ⚙ Optionen. |
-| 2 | **Werkzeugleiste** | 📁 Datei ganz links (Speichern, STL/STEP, Lasercutter), daneben ▶ Berechnen, 📋 Einfügen, 💬 An Chat, ☁️ Onshape und 🧩 im CAD-Programm öffnen. |
-| 3 | **Reiter** | Ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape. Jeder Reiter merkt sich seinen eigenen Code. Rechts daneben: **Auto-Übernahme** und **Live**. |
-| 4 | **3D-Ansicht** | Linke Maustaste: drehen · rechte Maustaste: verschieben · Mausrad: zoomen. Unten links stehen die Maße, unten rechts der Knopf **🖨** für den 3D-Drucker. |
-| 5 | **Code · Parameter · Verlauf · Meldungen · FEM** | Der Code, die Schieberegler, alle früheren Versionen, Fehlermeldungen und die Festigkeitsrechnung. |
+| 2 | **Datei und Reiter** | 📁 Datei ganz links (Neu, Öffnen, Speichern, STL/STEP, 3D-Druck, Lasercutter, technische Zeichnung, Abgabe-Paket). Daneben ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape. Jeder Reiter merkt sich seinen eigenen Code. |
+| 3 | **Knöpfe des Reiters** | Direkt unter dem aktiven Reiter: ▶ Berechnen, **Live** (beim Tippen neu berechnen), 💬 An Chat, ☁️ Onshape und 🧩 im CAD-Programm öffnen. |
+| 4 | **3D-Ansicht** | Linke Maustaste: drehen · rechte Maustaste: verschieben · Mausrad: zoomen. Oben rechts: Ansichten und **📏 Messen**. Unten links stehen die Maße, unten rechts der Knopf **🖨** für den 3D-Drucker. |
+| 5 | **Code · Parameter · Verlauf · Meldungen · FEM** | Der Code, die Schieberegler, alle früheren Versionen, Fehlermeldungen und die Festigkeitsrechnung. Über dem Code: ↶ Zurück, ↷ Vor, 📋 Einfügen, **Auto-Übernahme**, 📄 Kopieren und 💬 Erklär mir das. |
 | 6 | **Rechte Seite** | Der KI-Chat (AIS.chat), ein Browser oder die Anleitung. |
 
 ## Der Ablauf in sechs Schritten
@@ -36,28 +36,38 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
    > Seitlich hängt ein Griff mit einer Öse (10 mm) und einem 5-mm-Loch für den Schlüsselring, 20 mm von der Mitte
    > entfernt. In die Mulde kommen meine Initialen, 0,5 mm tief. Bitte alle Maße als Parameter.
 4. **Code übernehmen.** Unter jedem Codeblock im Chat erscheint der Knopf **▶ In CAD übernehmen**. Ist die
-   Auto-Übernahme eingeschaltet, reicht auch das Kopieren. FreeCAD- und PythonSCAD-Code wird erst nach einem Klick
-   auf **▶ Ausführen** gerechnet (siehe [Sicherheit](sicherheit.md)).
+   **Auto-Übernahme** (über dem Code) eingeschaltet, reicht auch das Kopieren. Sonst holt **📋 Einfügen** den
+   kopierten Code. War der neue Code schlechter, bringt **↶ Zurück** den alten wieder. FreeCAD- und
+   PythonSCAD-Code wird erst nach einem Klick auf **▶ Ausführen** gerechnet (siehe [Sicherheit](sicherheit.md)).
 
-   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.2.1)
+   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.3.0)
 
 5. **Ansehen, Maße ändern, verbessern.**
    - Im Reiter **Parameter** stehen Schieberegler für alle Maße.
    - Größere Änderungen wünschst du dir im Chat, zum Beispiel: „Mach den Griff 2 mm breiter.“
    - Bei einer Fehlermeldung klickst du auf **Fehler an Chat senden**. Die KI bekommt die Meldung und korrigiert
      ihren Code.
-   - **Verstehen statt nur kopieren:** Rechtsklick auf eine Zeile im Code (oder mehrere markieren) →
-     **💬 Erklär mir das**. Die KI erklärt genau diese Zeilen, ohne neuen Code zu schreiben.
+   - **Nachmessen:** Oben rechts in der 3D-Ansicht auf **📏 Messen** klicken, dann auf zwei Punkte des Körpers.
+     NIT-CAD zeigt den Abstand und seine Anteile in X, Y und Z. Ecken rasten ein, so misst du genau von Kante zu
+     Kante.
+   - **Verstehen statt nur kopieren:** Zeilen im Code markieren und über dem Code auf **💬 Erklär mir das**
+     klicken (oder Rechtsklick auf die Zeile). Die KI erklärt genau diese Zeilen, ohne neuen Code zu schreiben.
 6. **Drucken, lasern, weitergeben.**
    - **🖨 An Cura** (oder ein anderer Slicer) unten rechts in der 3D-Ansicht öffnet das Modell direkt im Slicer
      deines 3D-Druckers ([mehr](#3d-drucker-und-lasercutter)).
    - **📁 Datei → ✂ Für den Lasercutter** speichert den Umriss als Zeichnung (SVG oder DXF).
+   - **📁 Datei → 📐 Technische Zeichnung** zeichnet das Teil in drei Ansichten mit Maßen als PDF
+     ([mehr](#technische-zeichnung)).
    - **📁 Datei → STL exportieren** speichert das Modell als Datei.
    - **STEP** für andere CAD-Programme.
    - **🧩 In FreeCAD öffnen** bzw. **In SolidCraft öffnen**, um mit der Maus weiterzuarbeiten.
    - Jede berechnete Version landet automatisch im **Verlauf**.
-   - **📁 Datei → 📦 Abgabe-Paket erstellen** packt Code, Modell, ein Bild und auf Wunsch den Verlauf mit deinem
-     Namen in eine ZIP-Datei, zum Beispiel für Moodle ([mehr](lehrkraefte.md#abgabe-paket)).
+   - **📁 Datei → 📦 Abgabe-Paket erstellen** packt Code, Modell, ein Bild, ein Lernprotokoll als PDF und auf
+     Wunsch den Verlauf mit deinem Namen in eine ZIP-Datei, zum Beispiel für Moodle
+     ([mehr](lehrkraefte.md#abgabe-paket)).
+
+> **Üben:** Die [Aufgabensammlung](aufgaben.md) hat neun Bauteile in drei Stufen, mit Kontrollmaßen, Hilfen und
+> Musterlösungen.
 
 ## Welcher Reiter für was?
 
@@ -95,20 +105,55 @@ Wahl. Fehlt dein Slicer, nimm **Anderes Programm wählen …** oder **Standardpr
 
 Ein Lasercutter schneidet flache Platten aus Sperrholz, Pappe oder Acryl. Er braucht keinen Körper, sondern eine
 Zeichnung mit den Schnittlinien. **📁 Datei → ✂ Für den Lasercutter (SVG, DXF)** (auch im Pfeil-Menü am Knopf 🖨)
-schneidet das Modell dafür an einer Stelle durch, wie mit einem Messer:
+macht daraus eine solche Zeichnung:
 
+- **Art:** *Schnitt an einer Stelle* schneidet das Modell durch, wie mit einem Messer. *Schatten* nimmt den ganzen
+  Umriss, so wie das Teil von oben einen Schatten wirft. Das ist richtig für Teile mit Schrägen oder Fasen.
 - **Blickrichtung:** meist *von oben*. Für ein aufrecht konstruiertes Teil *von vorn* oder *von der Seite*.
 - **Schnitt bei:** am besten in der Mitte der Platte (so ist es voreingestellt). Mit dem Regler verschiebst du die
   Stelle, die Vorschau zeigt den Umriss sofort.
+- **Gravur (blau):** Ein zweiter Schnitt knapp unter der Oberseite findet Schrift und Vertiefungen. Sie kommen als
+  blaue Linien in die Datei, der Laser graviert sie nur. Die Höhe schlägt NIT-CAD selbst vor.
 - **Format:** **SVG** für die meisten Laserprogramme (LightBurn, Inkscape, xTool, Trotec Ruby), **DXF** für CAD-
   und ältere Laserprogramme (RDWorks, LaserCAD).
 
-Die Linien sind rot und haarfein, die Maße in Millimetern. Die Löcher stehen in der Datei vor der Außenkontur. So
-schneidet der Laser zuerst innen, und das Teil fällt erst am Ende heraus. Leistung, Geschwindigkeit und Material
-stellst du im Programm des Lasercutters ein.
+Schnittlinien sind rot, Gravurlinien blau, beide haarfein und in Millimetern. In der Datei steht zuerst die
+Gravur, dann die Löcher, zuletzt die Außenkontur. So schneidet der Laser zuerst innen, und das Teil fällt erst am
+Ende heraus. Leistung, Geschwindigkeit und Material stellst du im Programm des Lasercutters ein:
 
-> **Achtung:** Gelasert wird nur der Umriss an einer Stelle. Gravuren, Vertiefungen und Schrägen gehen dabei
-> verloren. Konstruiere fürs Lasern deshalb ein flaches Teil, so dick wie deine Platte, zum Beispiel 3 mm.
+| Programm | Datei | Darauf achten |
+|---|---|---|
+| **LightBurn** | SVG oder DXF | Jede Farbe wird eine Ebene. Rot: Modus *Linie* zum Schneiden. Blau: *Füllen* graviert die Fläche, *Linie* nur den Umriss, beides mit wenig Leistung. Blau in der Ebenenliste nach oben, dann wird zuerst graviert. Innen vor außen ist voreingestellt. |
+| **xTool Creative Space** | SVG | Fragt das Programm nach der Größe: die Originalgröße behalten. Jede Linienfarbe ist eine eigene Ebene; gearbeitet wird von oben nach unten. |
+| **Trotec Ruby** | SVG | Welche Farbe geschnitten und welche graviert wird, steht in den Materialeinstellungen. Üblich ist Rot = Schneiden, Blau = Gravieren. Einmal mit der Lehrkraft prüfen. |
+| **RDWorks, LaserCAD** | DXF | Jede Farbe wird eine Ebene. In der Ebenenliste Blau vor Rot schieben und für Blau wenig Leistung einstellen. |
+
+> **Achtung:** Gelasert wird ein flacher Umriss. Schrägen und Rundungen gehen dabei verloren, Schrift und
+> Vertiefungen bleiben nur als Gravur. Konstruiere fürs Lasern deshalb ein flaches Teil, so dick wie deine Platte,
+> zum Beispiel 3 mm.
+
+## Technische Zeichnung
+
+**📁 Datei → 📐 Technische Zeichnung (PDF)** zeichnet das berechnete Modell so, wie du es im Technikunterricht
+lernst: drei Ansichten auf einem A4-Blatt (Projektionsmethode 1 nach DIN ISO 5456-2).
+
+- Oben links die **Vorderansicht**, darunter die **Draufsicht**, rechts daneben die **Seitenansicht von links**.
+- **Maße:** die Gesamtmaße (Breite, Höhe, Tiefe), die Lage der Bohrungen vom linken bzw. unteren Rand aus, Stufen
+  (zum Beispiel Wanddicke oder Fußhöhe) und die Durchmesser der Bohrungen (gleiche zusammengefasst, zum Beispiel
+  „6× Ø10“). Gleiche Abstände stehen als Teilung da („7× 15 (=105)“), bei Sacklöchern die Tiefe („Ø10, 40 tief“).
+  Dazu Mittellinien.
+- Verdeckte Kanten gestrichelt. Wird es zu unübersichtlich, schaltest du sie ab.
+- Unten rechts das **Schriftfeld** mit Benennung, Name, Klasse, Datum und Maßstab. Den Maßstab wählt NIT-CAD selbst
+  (zum Beispiel 1:1, 2:1 oder 1:2), du kannst ihn aber auch einstellen.
+
+Ist FreeCAD installiert, rechnet es in den Reitern FreeCAD und SolidCraft die Kanten genau. In den anderen Reitern
+zeichnet NIT-CAD die Kanten aus dem Dreiecksnetz und erkennt Kreise dabei selbst.
+
+> **Achtung:** Fasen, Rundungen und schräge Kanten (Winkel) bemaßt NIT-CAD nicht. Prüfe deshalb: Steht alles auf
+> dem Blatt, was man zum Bauen braucht? Fehlende Maße trägst du von Hand nach.
+
+> **Tipp:** Drucke die PDF in **tatsächlicher Größe** (100 %), nicht „an Seite anpassen“. Nur dann stimmt der
+> Maßstab, und du kannst auf dem Papier nachmessen.
 
 ## Das Beispiel: Einkaufswagenchip
 
