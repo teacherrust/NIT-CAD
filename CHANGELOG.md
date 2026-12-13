@@ -6,6 +6,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.3.1] – 2026-12-13
+
 ### Hinzugefügt
 
 - Linux: `bash start.sh menue` trägt NIT-CAD ins App-Menü ein, danach startet es per Klick. Muss noch etwas
@@ -250,7 +252,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.0...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.1.3...v1.2.0
