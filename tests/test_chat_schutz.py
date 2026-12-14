@@ -61,8 +61,16 @@ def seite(qt_app):
     assert _warten(qt_app, lambda: geladen), "Testseite lädt nicht"
     assert _js(qt_app, page, "typeof window.__nitcadFix") == "function", "Schutz-Skript fehlt"
     yield page
-    page.deleteLater()
-    profil.deleteLater()
+    _aufraeumen(page, profil)
+
+
+def _aufraeumen(*objekte):
+    """Seite vor Profil löschen, und zwar sofort: Bleibt das bis zum Ende von Python liegen, stürzt der
+    Testprozess beim Beenden ab (Qt WebEngine räumt dann in falscher Reihenfolge auf)."""
+    import shiboken6
+    for o in objekte:
+        if shiboken6.isValid(o):
+            shiboken6.delete(o)
 
 
 def _js(qt_app, page, code):
@@ -197,7 +205,7 @@ def test_zuruecksetzen_loescht_nur_die_chat_seite(qt_app, tmp_path):
     panel.view.setHtml(SEITE, QUrl("https://app.chat.example/"))
     assert _warten(qt_app, lambda: geladen)
     assert _js(qt_app, panel.view.page(), "localStorage.length") == 0
-    panel.deleteLater()
+    _aufraeumen(panel.view, panel)          # die Ansicht samt Seite vor dem Panel mit dem Profil
 
 
 def test_abgestuerzter_chat_wird_erkannt(qt_app, seite):

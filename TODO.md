@@ -6,75 +6,33 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 
 **Aufwand:** klein = ein Nachmittag · mittel = einige Tage · groß = Wochen
 
-## So arbeiten wir
-
-- Für jede Aufgabe einen eigenen Branch und einen Pull Request. Die Tests müssen grün sein (`python -m pytest`,
-  läuft auch auf GitHub unter Windows, Linux und macOS).
-- Neue Logik möglichst in eigene Module ohne Oberfläche (wie `abgabe.py`, `updater.py`) und dazu Tests in
-  `tests/`. `python app/main.py --selbsttest` startet das ganze Fenster einmal durch.
-- Jede sichtbare Änderung kommt in `CHANGELOG.md` unter *Unveröffentlicht*.
-- Es gibt **zwei Anleitungen**, die von Hand gleich gehalten werden: in der App (`app/anleitung/*.html`) und
-  auf GitHub (`docs/anleitung/*.md`). Bilder erzeugt `dev/anleitung_bilder.py` neu, Codebeispiele
-  `dev/anleitung_beispiele.py`.
-- Sprache in Oberfläche und Anleitung: Deutsch, kurz und für Schülerinnen und Schüler ab Klasse 7 verständlich.
-- **Nie** API-Schlüssel, Onshape-Dokument-IDs oder persönliche Daten committen. Das Repository ist öffentlich.
-- Onshape-Tests kosten API-Aufrufe (2.500 pro Jahr und Konto): nur mit eigenem Schlüssel und sparsam.
-
 ## Absichern
 
-- [ ] **Probelauf mit einer Klasse.** Eine Doppelstunde mit echten Aufgaben. Festhalten, wo es hakt: Bedienung,
-  Wartezeiten, Fehlermeldungen der KI. Ergebnisse als Issues anlegen. *(Aufwand: eine Doppelstunde)*
-- [ ] **Aufgaben-Test für die Dialogpartner.** Für jedes Werkzeug 10 bis 15 typische Schüleraufgaben
-  (Schlüsselanhänger, Handyhalter, Zahnrad, Namensschild …) mit den AIS.chat-Sprachmodellen durchspielen und
-  zählen, wie oft der Code ohne Nachbessern läuft. Danach die Instruktionen in `app/dialogpartner/*.txt` und
-  die Start-Anweisungen in `app/prompts.py` gezielt verbessern. Die Aufgaben als Sammlung ablegen, damit sich
-  der Test bei neuen Sprachmodellen wiederholen lässt. *(mittel)*
-- [ ] **Installer auf einem frischen Rechner prüfen:** *nur für mich*, *für alle Benutzer*, still mit
-  `/VERYSILENT /ALLUSERS`, Vorgaben über `config.json` neben `NIT-CAD.exe`, Deinstallation. Dazu ein Update von
-  einer Version auf die nächste, einmal mit *fragen* und einmal mit *automatisch*. *(klein)*
-- [ ] **Installer signieren.** Ohne Code-Signatur warnt Windows SmartScreen beim ersten Start („Unbekannter
-  Herausgeber“), und manche Schulnetze blockieren unsignierte Programme. Möglichkeiten: SignPath (kostenlos für
-  Open Source) oder ein eigenes Zertifikat; Schritt in `.github/workflows/installer.yml` ergänzen. *(mittel)*
-- [ ] **MSI-Paket** zusätzlich zur EXE, falls die Softwareverteilung einer Schule nur MSI annimmt (z. B. mit WiX
-  aus `dist/NIT-CAD`). Vorher bei Schul-IT-Betreuern nachfragen, ob das gebraucht wird. *(mittel)*
 - [ ] **Linux und macOS wirklich ausprobieren.** Die Starter `start.sh`/`start.command` und die portablen
   Downloads sind vorbereitet, aber kaum erprobt. Auf GitHub laufen die Tests ohne CAD-Programme, und
   `start.sh` wird dort ohne Internet eingerichtet und gestartet (ohne Bildschirm). Offen: Start per Klick aus
   dem App-Menü auf echten Desktops (GNOME/Wayland, KDE, Xfce), auch ohne `libxcb-cursor0`. *(mittel)*
-- [x] **Onshape:** erledigt am 12.12.2026. `onshape_ergebnis.png` ist neu (`dev/anleitung_bilder.py --onshape`).
-  Alle Bausteine aus `app/dialogpartner/onshape.txt` und `app/prompts.py` sind live geprüft, mit Maßen und
-  Volumen: Grundkörper, Rundung, Fase, Lochreihe, Lochkreis, Skizzen (Rechteck, Kreis, Linie, Bogen, Sechseck,
-  Polylinie, Seitenprofil), Drehkörper, opShell, opPattern, Spiegeln, Schrift erhaben und vertieft, beide
-  Beispiele. Gefunden: `fSphere` mit Vektor scheitert (stand in `prompts.py` als erlaubt), und `box`, `map`,
-  `array`, `string`, `number`, `boolean`, `case`, `default`, `type` sind als Namen verboten. Beides steht jetzt in
-  den Anweisungen. Dabei behoben: Onshape übernimmt Code nur als Änderung gegenüber der zuletzt bekannten Fassung
-  (`sourceMicroversion`); NIT-CAD prüft jetzt, ob der Code angekommen ist (Tests in `tests/test_onshape.py`).
 - [ ] **Onshape: Übersetzungsfehler mit Zeilennummer zeigen.** Bisher meldet NIT-CAD nur „Onshape kann den Code
   nicht übersetzen“, weil die Antwort des Feature Studios keine Meldung enthält. Ausprobiert: Den Rumpf des
   Features als `function(context is Context, queries is map) { … }` an `POST /partstudios/…/featurescript`
   schicken (1 Aufruf). Die Antwort nennt unter `notices` Meldung und Zeile. *(klein bis mittel)*
+- [ ] **MSI-Paket** zusätzlich zur EXE, falls die Softwareverteilung einer Schule nur MSI annimmt (z. B. mit WiX
+  aus `dist/NIT-CAD`). Vorher bei Schul-IT-Betreuern nachfragen, ob das gebraucht wird. *(mittel)*
 
 ## Für Schülerinnen und Schüler
 
-- [x] **Messen in der 3D-Ansicht:** erledigt (Knopf 📏 Messen, `app/viewer/viewer.js`, Signal `measured`).
-- [x] **Technische Zeichnung:** erledigt (`app/zeichnung.py`, `app/zeichnung_runner.py` für FreeCAD TechDraw,
-  `app/zeichnung_dialog.py`). Offen:
-  - [x] **Lagemaße der Bohrungen und Stufen:** erledigt (`massplan` in `app/zeichnung.py`): Maßketten von der
-    linken bzw. unteren Kante, gleiche Abstände als Teilung, Sacklochtiefe, kurze Maße neben dem Pfeil.
-  - [ ] **Fasen, Rundungen (R…) und Winkel** bemaßen; Maße auch rechts oder oben, wenn die Hilfslinie von links
-    quer durchs Teil liefe (z. B. Laschenbreite am Anhänger). *(mittel)*
-  - [ ] **Schnittansicht** (z. B. A–A durch die Bohrungen) für Teile mit vielen verdeckten Kanten. *(mittel)*
-- [x] **Laserschneider-Export (DXF/SVG):** erledigt (`app/laser.py`): Schnitt an einer Stelle, Schatten (ganzer
-  Umriss) und Gravur in Blau.
-  - [x] **Mit echten Laserprogrammen prüfen:** Inkscape 1.4 geprüft (Größe, Farben, Ebenen, Reihenfolge).
-    LightBurn, Trotec Ruby, xTool Creative Space und RDWorks nur nach deren Handbüchern; die Hinweise stehen in
-    der Anleitung. Offen: einmal an einem echten Lasercutter der Schule ausprobieren und die Anleitung
-    ergänzen. *(klein)*
-- [x] **Modell mit einem Klick im Slicer öffnen:** erledigt (`app/slicer.py`, Knopf 🖨 in der 3D-Ansicht). Offen:
-  - [ ] **Slicer unter macOS und Linux ausprobieren** (Namen der `.app`-Pakete, Flatpak-Kennungen, AppImages).
-    Unter Windows geprüft mit Cura, Creality Print und FlashPrint. *(klein)*
-  - [ ] **Hilfe für den 3D-Druck:** Gewicht und Filamentverbrauch aus dem Volumen (Dichte je Material, Füllung),
-    Warnung, wenn das Teil nicht aufs Druckbett passt (Druckbettgröße als Einstellung). *(klein bis mittel)*
+- [ ] **Technische Zeichnung: Fasen, Rundungen (R…) und Winkel** bemaßen; Maße auch rechts oder oben, wenn die
+  Hilfslinie von links quer durchs Teil liefe (z. B. Laschenbreite am Anhänger). In `app/zeichnung.py`.
+  *(mittel)*
+- [ ] **Technische Zeichnung: Schnittansicht** (z. B. A–A durch die Bohrungen) für Teile mit vielen verdeckten
+  Kanten. *(mittel)*
+- [ ] **Laser-Export an einem echten Lasercutter der Schule ausprobieren** und die Anleitung ergänzen. Bisher
+  geprüft mit Inkscape 1.4; LightBurn, Trotec Ruby, xTool Creative Space und RDWorks nur nach deren
+  Handbüchern. *(klein)*
+- [ ] **Slicer unter macOS und Linux ausprobieren** (Namen der `.app`-Pakete, Flatpak-Kennungen, AppImages).
+  Unter Windows geprüft mit Cura, Creality Print und FlashPrint. *(klein)*
+- [ ] **Hilfe für den 3D-Druck:** Gewicht und Filamentverbrauch aus dem Volumen (Dichte je Material, Füllung),
+  Warnung, wenn das Teil nicht aufs Druckbett passt (Druckbettgröße als Einstellung). *(klein bis mittel)*
 - [ ] **In ein anderes Werkzeug übersetzen:** Ein Menüpunkt unter 💬 An Chat bittet die KI, den Code z. B. von
   OpenSCAD nach FreeCAD zu übertragen. Gut zum Vergleichen der CAD-Sprachen. Ansatz: neuer Textbaustein in
   `app/prompts.py` wie `explain_report`. *(klein)*
@@ -84,15 +42,8 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 
 ## Für Lehrkräfte
 
-- [x] **Lernprotokoll als PDF:** erledigt (`lernprotokoll.pdf` im Abgabe-Paket, `abgabe.protokoll_pdf`).
-- [ ] **Einstellungen sperren und Reiter ausblenden:** Vorgaben der Schule gibt es schon (`config.json` neben
-  `NIT-CAD.exe`, siehe `app/config.py`). Es fehlt: Einträge, die Schülerinnen und Schüler nicht ändern können
-  (z. B. Sicherheit, Updates), und eine Liste sichtbarer Reiter (z. B. ohne Onshape in Klasse 7).
-  Ansatz: `"gesperrt": [...]` und `"reiter": [...]` in den Vorgaben, auswerten in `SettingsDialog` und
-  `MainWindow._update_mode_tabs`. *(mittel)*
-- [x] **Aufgabensammlung:** erledigt (`app/anleitung/aufgaben.html`, `docs/anleitung/aufgaben.md`, Lösungen
-  `app/beispiele/aufgabe*`, Tests in `tests/test_aufgaben.py`). Offen: weitere Aufgaben für SolidCraft und
-  Onshape, und Arbeitsblätter zum Ausdrucken. *(klein)*
+- [ ] **Aufgabensammlung erweitern:** weitere Aufgaben für SolidCraft und Onshape, und Arbeitsblätter zum
+  Ausdrucken. *(klein)*
 
 ## FEM und Oberstufe
 
@@ -114,6 +65,48 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
   `tr()` oder eigene Tabelle), Anleitung übersetzen. *(groß)*
 - [ ] **Browser-Version für iPads und Chromebooks**, ohne Installation. Zum Beispiel OpenSCAD als WebAssembly,
   die 3D-Ansicht gibt es schon in three.js. *(sehr groß)*
-- [x] **main.py aufteilen:** erledigt. Die Teile des Hauptfensters liegen in `app/fenster_*.py`,
+
+## So arbeiten wir
+
+- Für jede Aufgabe einen eigenen Branch und einen Pull Request. Die Tests müssen grün sein (`python -m pytest`,
+  läuft auch auf GitHub unter Windows, Linux und macOS).
+- Neue Logik möglichst in eigene Module ohne Oberfläche (wie `abgabe.py`, `updater.py`) und dazu Tests in
+  `tests/`. `python app/main.py --selbsttest` startet das ganze Fenster einmal durch.
+- Jede sichtbare Änderung kommt in `CHANGELOG.md` unter *Unveröffentlicht*.
+- Es gibt **zwei Anleitungen**, die von Hand gleich gehalten werden: in der App (`app/anleitung/*.html`) und
+  auf GitHub (`docs/anleitung/*.md`). Bilder erzeugt `dev/anleitung_bilder.py` neu, Codebeispiele
+  `dev/anleitung_beispiele.py`.
+- Sprache in Oberfläche und Anleitung: Deutsch, kurz und für Schülerinnen und Schüler ab Klasse 7 verständlich.
+- **Nie** API-Schlüssel, Onshape-Dokument-IDs oder persönliche Daten committen. Das Repository ist öffentlich.
+- Onshape-Tests kosten API-Aufrufe (2.500 pro Jahr und Konto): nur mit eigenem Schlüssel und sparsam.
+
+## Erledigt
+
+<sub>Zum Nachlesen, was schon umgesetzt ist. Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).</sub>
+
+- [x] <sub>**Probelauf mit einer Klasse:** eine Doppelstunde mit echten Aufgaben.</sub>
+- [x] <sub>**Aufgaben-Test für die Dialogpartner:** typische Schüleraufgaben je Werkzeug mit den
+  AIS.chat-Sprachmodellen durchgespielt, Instruktionen (`app/dialogpartner/*.txt`) und Start-Anweisungen
+  (`app/prompts.py`) danach verbessert.</sub>
+- [x] <sub>**Installer auf einem frischen Rechner geprüft:** *nur für mich*, *für alle Benutzer*, still mit
+  `/VERYSILENT /ALLUSERS`, Vorgaben über `config.json` neben `NIT-CAD.exe`, Deinstallation, Update mit *fragen*
+  und *automatisch*.</sub>
+- [x] <sub>**Onshape live geprüft** (12.12.2026): alle Bausteine aus `app/dialogpartner/onshape.txt` und
+  `app/prompts.py` mit Maßen und Volumen; `onshape_ergebnis.png` neu (`dev/anleitung_bilder.py --onshape`).
+  Gefunden: `fSphere` mit Vektor scheitert, und `box`, `map`, `array`, `string`, `number`, `boolean`, `case`,
+  `default`, `type` sind als Namen verboten. Onshape übernimmt Code nur als Änderung gegenüber der zuletzt
+  bekannten Fassung (`sourceMicroversion`); NIT-CAD prüft jetzt, ob der Code angekommen ist
+  (`tests/test_onshape.py`).</sub>
+- [x] <sub>**Messen in der 3D-Ansicht** (Knopf 📏 Messen, `app/viewer/viewer.js`, Signal `measured`).</sub>
+- [x] <sub>**Technische Zeichnung** (`app/zeichnung.py`, `app/zeichnung_runner.py` für FreeCAD TechDraw,
+  `app/zeichnung_dialog.py`), mit Lagemaßen der Bohrungen und Stufen (`massplan`): Maßketten, Teilungen,
+  Sacklochtiefe, kurze Maße neben dem Pfeil.</sub>
+- [x] <sub>**Laserschneider-Export (DXF/SVG)** (`app/laser.py`): Schnitt an einer Stelle, Schatten und Gravur;
+  mit Inkscape 1.4 geprüft.</sub>
+- [x] <sub>**Modell mit einem Klick im Slicer öffnen** (`app/slicer.py`, Knopf 🖨 in der 3D-Ansicht).</sub>
+- [x] <sub>**Lernprotokoll als PDF** (`lernprotokoll.pdf` im Abgabe-Paket, `abgabe.protokoll_pdf`).</sub>
+- [x] <sub>**Aufgabensammlung** (`app/anleitung/aufgaben.html`, `docs/anleitung/aufgaben.md`, Lösungen
+  `app/beispiele/aufgabe*`, Tests in `tests/test_aufgaben.py`).</sub>
+- [x] <sub>**main.py aufgeteilt:** Die Teile des Hauptfensters liegen in `app/fenster_*.py`,
   `app/einstellungen_dialog.py` und `app/selbsttest.py` (Übersicht im README unter „Für Entwickler“). Neue
-  Methoden kommen in die passende Datei; `MainWindow` erbt sie über die Mixin-Klassen.
+  Methoden kommen in die passende Datei; `MainWindow` erbt sie über die Mixin-Klassen.</sub>
