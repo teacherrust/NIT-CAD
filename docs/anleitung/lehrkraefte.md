@@ -69,6 +69,8 @@ Verhalten. Danach folgen eine Befehlsreferenz für das Werkzeug, Regeln für den
 Fehlermeldungen und ein vollständiges Beispiel. Befehle und Beispiele sind mit den echten Programmen geprüft,
 bei Onshape die Grundbausteine live und der Rest nach der Onshape-Dokumentation.
 Sie liegen auch als Textdateien im Ordner [app/dialogpartner](../../app/dialogpartner).
+Wird eine Vorlage verbessert (das steht im [CHANGELOG](../../CHANGELOG.md)), kopieren Sie im fertigen
+Dialogpartner nur das Feld **Instruktionen** neu.
 
 Ohne Dialogpartner geht es auch: Die Schülerinnen und Schüler schicken mit **💬 An Chat → Start-Anweisung für …**
 eine fertige Anweisung an einen normalen Chat.

@@ -3,6 +3,8 @@
 - eigenes, dauerhaftes Browser-Profil (Anmeldung bleibt erhalten)
 - an jeden Codeblock im Chat wird ein Knopf „▶ In CAD übernehmen“ angehängt
 - Texte (Fehlermeldungen, Bilder) können direkt in das Chat-Eingabefeld eingefügt werden
+- eingefügter Code landet immer in einem Codeblock mit Sprachangabe (sonst stürzt die Anzeige von AIS.chat ab);
+  zeigt ein Chat nur noch den Absturz, erscheint ein Hinweis mit „Neuer Chat“
 """
 from __future__ import annotations
 
@@ -15,10 +17,16 @@ from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtWebEngineCore import (QWebEngineDownloadRequest, QWebEnginePage, QWebEngineProfile,
                                      QWebEngineScript, QWebEngineSettings)
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMessageBox, QToolButton,
+from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QToolButton,
                                QVBoxLayout, QWidget)
 
 import theme
+
+# erkennt CAD-Code (für den Knopf „▶ In CAD übernehmen“ und den Einfüge-Schutz)
+CAD_JS = (r'/\b(cube|cylinder|sphere|polyhedron|linear_extrude|rotate_extrude|difference|union|intersection|'
+          r'translate|square|circle|polygon|hull|minkowski)\s*\(|from\s+(open|python)scad\s+import|'
+          r'^\s*module\s+\w+\s*\(|^\s*import\s+(FreeCAD|Part)\b|\bPart\.(make\w+|show)\s*\(|'
+          r'^\s*FeatureScript\s+\d+\s*;|\bdefineFeature\s*\(|"command"\s*:\s*"(parameters|sketch|solid)\./m')
 
 BUTTON_JS = r"""
 (() => {
@@ -35,7 +43,7 @@ BUTTON_JS = r"""
     .cadwb-btn.done { background:#1d4ed8; border-color:#1e40af; }`;
   (document.head || document.documentElement).appendChild(style);
 
-  const CAD = /\b(cube|cylinder|sphere|polyhedron|linear_extrude|rotate_extrude|difference|union|intersection|translate|square|circle|polygon|hull|minkowski)\s*\(|from\s+(open|python)scad\s+import|^\s*module\s+\w+\s*\(|^\s*import\s+(FreeCAD|Part)\b|\bPart\.(make\w+|show)\s*\(|^\s*FeatureScript\s+\d+\s*;|\bdefineFeature\s*\(|"command"\s*:\s*"(parameters|sketch|solid)\./m;
+  const CAD = __CAD__;
 
   function codeOf(pre) {
     const code = pre.querySelector('code');
@@ -73,6 +81,146 @@ BUTTON_JS = r"""
 })();
 """
 
+# Schutz für den Chat: Ein Codeblock ohne Sprachangabe (auch Text, der in Markdown durch Einrückung zum Codeblock
+# wird) lässt die Anzeige von AIS.chat abstürzen: „Expected `string` for `aliasOrLanguage`, got `undefined`“.
+# Weil der Chat gespeichert ist, kommt der Fehler nach jedem Neuladen wieder. Deshalb:
+# - Code oder Meldungen, die in ein Eingabefeld eingefügt werden, kommen in einen Codeblock MIT Sprachangabe,
+#   bei leerem Eingabefeld mit einem einleitenden Satz; Codeblöcke ohne Sprache bekommen „text“.
+# - Zeigt die Seite nur noch die Fehlermeldung, meldet das Skript es an NIT-CAD (Hinweis mit „Neuer Chat“).
+GUARD_JS = r"""
+(() => {
+  if (window.__nitcadGuard) return;
+  window.__nitcadGuard = true;
+  const TOKEN = "__TOKEN__";
+  const CAD = __CAD__;
+  const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+
+  function labelFences(text) {
+    const lines = text.split('\n');
+    let open = null, changed = false;
+    for (let i = 0; i < lines.length; i++) {
+      const m = FENCE.exec(lines[i]);
+      if (!m) continue;
+      if (open === null) {
+        open = m[1];
+        if (!m[2].trim()) { lines[i] = lines[i].replace(/\s+$/, '') + 'text'; changed = true; }
+      } else if (m[1][0] === open[0] && m[1].length >= open.length && !m[2].trim()) {
+        open = null;
+      }
+    }
+    return changed ? lines.join('\n') : text;
+  }
+
+  function language(code) {
+    if (/^\s*FeatureScript\s+\d+\s*;|\bdefineFeature\s*\(/m.test(code)) return 'featurescript';
+    if (/"command"\s*:\s*"/.test(code)) return 'json';
+    if (/^\s*(from\s+\S+\s+import\b|import\s+\w+)|^\s*def\s+\w+\s*\(/m.test(code)) return 'python';
+    if (CAD.test(code)) return 'openscad';
+    return 'text';
+  }
+
+  function looksLikeCode(text) {
+    const lines = text.split('\n');
+    if (lines.filter(l => l.trim()).length < 2) return false;
+    if (CAD.test(text)) return true;
+    // eingerückte Zeile nach einer Leerzeile (oder ganz oben): wird in Markdown ein Codeblock ohne Sprache
+    for (let i = 0; i < lines.length; i++)
+      if (/^( {4}|\t)/.test(lines[i]) && lines[i].trim() && (i === 0 || !lines[i - 1].trim())) return true;
+    return lines.filter(l => /[;{}]\s*$/.test(l)).length >= 3;
+  }
+
+  // Liefert den Text, der statt des eingefügten eingesetzt werden soll, oder null (unverändert einfügen).
+  function fix(text, before) {
+    text = text.replace(/\r\n?/g, '\n');
+    if (/^ {0,3}(```|~~~)/m.test(text)) {
+      const t = labelFences(text);
+      return t === text ? null : t;
+    }
+    if (((before.match(/```/g) || []).length % 2) === 1) return null;   // steht schon in einem Codeblock
+    if (!looksLikeCode(text)) return null;
+    const lang = language(text);
+    let lead;
+    if (!before.trim()) {
+      lead = (lang === 'text' ? 'Hier kommt der aktuelle Code oder die Fehlermeldung:'
+                              : 'Hier kommt mein aktueller Code:') + '\n\n';
+    } else {
+      lead = before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+    }
+    return lead + '```' + lang + '\n' + text.replace(/\s+$/, '') + '\n```\n';
+  }
+  window.__nitcadFix = fix;   // nur in der eigenen Skriptwelt sichtbar (für Tests)
+
+  function field(t) {
+    const el = t && t.closest ? t.closest('textarea, [contenteditable]') : null;
+    if (!el) return null;
+    if (el.tagName === 'TEXTAREA') return el.disabled || el.readOnly ? null : el;
+    return el.isContentEditable ? el : null;
+  }
+
+  function textBefore(el) {
+    if (el.tagName === 'TEXTAREA') return el.value.slice(0, el.selectionStart);
+    try {
+      const s = getSelection();
+      if (s.rangeCount && el.contains(s.getRangeAt(0).startContainer)) {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        r.setEnd(s.getRangeAt(0).startContainer, s.getRangeAt(0).startOffset);
+        return r.toString();
+      }
+    } catch (e) {}
+    return el.innerText || '';
+  }
+
+  let own = false;
+  window.addEventListener('paste', ev => {
+    if (own) return;
+    const el = field(ev.target);
+    const dt = ev.clipboardData;
+    if (!el || !dt || (dt.files && dt.files.length)) return;
+    const text = dt.getData('text/plain');
+    if (!text) return;
+    const fixed = fix(text, textBefore(el));
+    if (fixed === null) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (el.tagName === 'TEXTAREA') {
+      if (document.execCommand('insertText', false, fixed) && el.value.includes(fixed)) return;
+      const a = el.selectionStart, b = el.selectionEnd;
+      const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+      set.call(el, el.value.slice(0, a) + fixed + el.value.slice(b));
+      el.selectionStart = el.selectionEnd = a + fixed.length;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    } else {
+      // Editoren wie ProseMirror werten das Einfügen selbst aus: den neuen Text noch einmal einfügen lassen
+      const d = new DataTransfer();
+      d.setData('text/plain', fixed);
+      own = true;
+      let handled = false;
+      try {
+        handled = !el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+      } finally { own = false; }
+      if (!handled) document.execCommand('insertText', false, fixed);
+    }
+  }, true);
+
+  // Zeigt die Seite nur noch den Absturz, Bescheid geben
+  let broken = false, timer = null;
+  const hasInput = () => [...document.querySelectorAll('textarea, [contenteditable="true"], [contenteditable=""]')]
+    .some(e => e.getBoundingClientRect().width > 60);
+  const check = () => {
+    timer = null;
+    if (!document.body || document.getElementsByTagName('*').length > 3000) return;
+    const t = document.body.innerText || '';
+    const now = t.includes('aliasOrLanguage') ||
+                (t.includes('Es ist leider ein Fehler aufgetreten') && !hasInput());
+    if (now !== broken) { broken = now; console.log(TOKEN + (now ? '!defekt' : '!ok')); }
+  };
+  new MutationObserver(() => { if (!timer) timer = setTimeout(check, 700); })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  check();
+})();
+"""
+
 FOCUS_INPUT_JS = r"""
 (() => {
   const vis = e => { const r = e.getBoundingClientRect();
@@ -102,8 +250,23 @@ Eintrag <code>"chat_url"</code> setzen.</p>
 </body></html>"""
 
 
+def page_scripts(token: str) -> list[QWebEngineScript]:
+    """Die Skripte, die NIT-CAD in jede Seite des Chats einfügt (eigene Skriptwelt, unsichtbar für die Seite)."""
+    out = []
+    for name, src in (("cadwerkbank-buttons", BUTTON_JS), ("nitcad-chat-schutz", GUARD_JS)):
+        s = QWebEngineScript()
+        s.setName(name)
+        s.setSourceCode(src.replace("__TOKEN__", token).replace("__CAD__", CAD_JS))
+        s.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentReady)
+        s.setWorldId(QWebEngineScript.ScriptWorldId.ApplicationWorld)
+        s.setRunsOnSubFrames(True)
+        out.append(s)
+    return out
+
+
 class ChatPage(QWebEnginePage):
     code_received = Signal(str)
+    broken_changed = Signal(bool)   # die Seite zeigt nur noch die Absturz-Meldung des Chats
 
     def __init__(self, profile, token: str, parent=None):
         super().__init__(profile, parent)
@@ -122,8 +285,12 @@ class ChatPage(QWebEnginePage):
 
     def javaScriptConsoleMessage(self, level, text, line, source):
         if text.startswith(self._token):
+            rest = text[len(self._token):]
+            if rest in ("!defekt", "!ok"):
+                self.broken_changed.emit(rest == "!defekt")
+                return
             try:
-                code = json.loads(text[len(self._token):])
+                code = json.loads(rest)
             except ValueError:
                 return
             if isinstance(code, str) and code.strip():
@@ -188,18 +355,15 @@ class ChatPanel(QWidget):
         profile.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.ForcePersistentCookies)
         # manche Anmeldeseiten lehnen „QtWebEngine“ im User-Agent ab
         profile.setHttpUserAgent(re.sub(r"\s*QtWebEngine/\S+", "", profile.httpUserAgent()))
-        script = QWebEngineScript()
-        script.setName("cadwerkbank-buttons")
-        script.setSourceCode(BUTTON_JS.replace("__TOKEN__", token))
-        script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentReady)
-        script.setWorldId(QWebEngineScript.ScriptWorldId.ApplicationWorld)
-        script.setRunsOnSubFrames(True)
-        profile.scripts().insert(script)
+        for script in page_scripts(token):
+            profile.scripts().insert(script)
         profile.downloadRequested.connect(self._on_download)
         self.profile = profile
 
         self.view = ChatView(profile, token, self)
         self.view.page().code_received.connect(self.code_received)
+        self.view.page().broken_changed.connect(self._on_broken)
+        self.view.loadStarted.connect(lambda: self._on_broken(False))
 
         bar = QHBoxLayout()
         bar.setContentsMargins(4, 4, 4, 2)
@@ -216,17 +380,39 @@ class ChatPanel(QWidget):
         tb("◀", "Zurück", self.view.back)
         tb("▶", "Vorwärts", self.view.forward)
         tb("⟳", "Neu laden", self.view.reload)
-        tb("⌂", "Startseite des Chats", self.go_home)
+        tb("⌂", "Startseite des Chats – dort beginnt ein neuer Chat\n(hilft auch, wenn ein Chat nur noch einen Fehler "
+                "zeigt)", self.go_home)
         self.title = QLabel("KI-Chat")
         theme.style(self.title, "color:$muted; padding-left:6px;")
         bar.addWidget(self.title, 1)
         self.view.titleChanged.connect(lambda t: self.title.setText(t[:80]))
 
+        # Hinweis, wenn der Chat nur noch seine Absturz-Meldung zeigt (Neuladen hilft dann nicht)
+        self.broken_bar = QFrame()
+        self.broken_bar.setObjectName("chatDefekt")
+        theme.style(self.broken_bar, "#chatDefekt { background:$warn_bg; border-bottom:1px solid $warn_line; }"
+                                     "QLabel { color:$warn_text; }")
+        hb = QHBoxLayout(self.broken_bar)
+        hb.setContentsMargins(8, 6, 8, 6)
+        msg = QLabel("⚠ Dieser Chat lässt sich nicht mehr anzeigen – auch Neuladen hilft nicht. "
+                     "Beginne einfach einen neuen Chat. Dein Code links bleibt erhalten.")
+        msg.setWordWrap(True)
+        hb.addWidget(msg, 1)
+        neu = QPushButton("＋ Neuer Chat")
+        neu.setToolTip("Zur Startseite des Chats; dort einen neuen Chat beginnen")
+        neu.clicked.connect(self.go_home)
+        hb.addWidget(neu)
+        self.broken_bar.hide()
+
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
         lay.addLayout(bar)
+        lay.addWidget(self.broken_bar)
         lay.addWidget(self.view, 1)
+
+    def _on_broken(self, broken: bool):
+        self.broken_bar.setVisible(broken)
 
     def set_home(self, url: str):
         self.home_url = url.strip()

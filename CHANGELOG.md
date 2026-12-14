@@ -6,7 +6,22 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- KI-Chat: AIS.chat stürzt an Codeblöcken ohne Sprachangabe ab („Es ist leider ein Fehler aufgetreten“,
+  „Expected `string` for `aliasOrLanguage`, got `undefined`“). Weil der Chat gespeichert ist, kam der Fehler nach
+  jedem Neuladen wieder. Das passierte z. B., wenn Code oder eine aus Onshape kopierte Meldung von Hand eingefügt
+  wurde: Eingerückte Zeilen werden dort zu einem Codeblock ohne Sprache. Jetzt setzt NIT-CAD eingefügten Code
+  und eingerückte Meldungen selbst in einen Codeblock mit Sprachangabe, bei leerem Eingabefeld mit dem Satz
+  „Hier kommt mein aktueller Code:“ bzw. „Hier kommt der aktuelle Code oder die Fehlermeldung:“. Codeblöcke ohne
+  Sprache bekommen beim Einfügen `text`. „Fehler an Chat senden“ schreibt jede Meldung in eine Zeile.
+- Zeigt der Chat nur noch diese Fehlermeldung, erscheint darüber ein Hinweis mit dem Knopf **＋ Neuer Chat**.
+
 ### Geändert
+
+- Dialogpartner-Vorlagen (alle fünf) und Start-Anweisungen: Die KI schreibt jeden Codeblock mit Sprachangabe,
+  auch kurze Ausschnitte, und kennt die neuen Einleitungssätze. **Lehrkräfte:** Bei schon eingerichteten
+  Dialogpartnern in AIS.chat das Feld **Instruktionen** neu kopieren (🎓 Lehrkräfte → Dialogpartner: …).
 
 - README: Volker Rust ([@teacherrust](https://github.com/teacherrust)) steht als Maintainer, Tobias Schaffner
   ([@schaffnerteacher](https://github.com/schaffnerteacher)) als Mitwirkender. Neue Datei `.github/CODEOWNERS`:
