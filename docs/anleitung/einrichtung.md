@@ -32,7 +32,8 @@ Mit dem Installer: **NIT-CAD** im Startmenü. Aus dem ZIP-Ordner:
 | macOS | `start.command` im Finder doppelklicken | einmal im Terminal `chmod +x start.command start.sh` |
 
 Beim allerersten Start und nach einem Update richtet das Skript die Python-Umgebung ein. Das dauert ein paar
-Minuten. Jedes System
+Minuten; das Fenster dabei nicht schließen. Unter Windows bleibt es bei einem Fehler mit einer Meldung offen.
+Jedes System
 bekommt einen eigenen Umgebungsordner (`.venv` unter Windows, `.venv-linux`, `.venv-darwin`). Derselbe
 NIT-CAD-Ordner kann also auf einem USB-Stick oder Netzlaufwerk von allen drei Systemen benutzt werden.
 
@@ -259,5 +260,6 @@ Programmdaten bleiben als Sicherung liegen.
 | FEM: „nicht ausreichend eingespannt“ | Weitere Flächen einspannen, damit sich das Teil nicht frei bewegen kann. |
 | KI-Chat zeigt nur noch „Es ist leider ein Fehler aufgetreten“ (auch nach Neuladen) | Der gespeicherte Chat enthält einen Codeblock, an dem die Anzeige von AIS.chat abstürzt. Oben im Chat auf **🧹** (Chat zurücksetzen) klicken und neu anmelden: Das löscht Anmeldung und Speicher der Chat-Seite. Mit einem Klassen-Code ist man danach ein neuer Schüler mit einem neuen Chat; andere Seiten im eingebauten Browser bleiben angemeldet. NIT-CAD setzt eingefügten Code inzwischen selbst in einen passenden Codeblock. |
 | Onshape: „Schlüssel ungültig“ | Schlüssel unter ⚙ Optionen neu eintragen, Rechte Lesen/Schreiben/Löschen prüfen. |
+| Windows: „No module named pip“ beim Start | Die Ersteinrichtung wurde abgebrochen. Neuere Versionen von `start.bat` reparieren das selbst. Sonst den Ordner `.venv` im NIT-CAD-Ordner löschen und `start.bat` noch einmal starten. |
 | Linux: Fenster startet nicht | `sudo apt install libxcb-cursor0` (`start.sh` prüft das und zeigt den Befehl; unter Wayland startet NIT-CAD auch ohne). Weitere Meldungen: `.venv-linux/letzter-start.log` |
 | Linux/macOS: „Die Pakete konnten nicht aus dem Internet geladen werden“ | Schulnetz sperrt pip: Pakete mitbringen, siehe [ohne Internet](#linux-und-macos-ohne-internet). |

@@ -20,6 +20,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
   und den Speicher der Chat-Seite. Wer sich mit einem Klassen-Code anmeldet, ist danach ein neuer
   Schüler mit einem neuen, leeren Chat. Andere Seiten im eingebauten Browser bleiben angemeldet. Zeigt der
   Chat nur noch die Fehlermeldung, erscheint darüber ein Hinweis mit diesem Knopf.
+- Windows: Wurde die Ersteinrichtung abgebrochen, fehlte in der Python-Umgebung pip, und `start.bat` meldete bei
+  jedem Start nur „No module named pip“. Jetzt installiert `start.bat` pip nach und legt eine kaputte Umgebung
+  (z. B. nach dem Deinstallieren von Python) neu an. Scheitert die Einrichtung, bleibt das Fenster mit einer
+  verständlichen Meldung offen, statt sich still zu schließen; das gilt auch, wenn kein Python gefunden wird.
 
 ### Geändert
 
