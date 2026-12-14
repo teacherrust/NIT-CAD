@@ -6,6 +6,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.3.2] – 2026-12-14
+
 ### Behoben
 
 - KI-Chat: AIS.chat stürzt an Codeblöcken ohne Sprachangabe ab („Es ist leider ein Fehler aufgetreten“,
@@ -282,7 +284,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.1...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.0...v1.2.1
