@@ -6,7 +6,30 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- KI-Chat: AIS.chat stürzt an Codeblöcken ohne Sprachangabe ab („Es ist leider ein Fehler aufgetreten“,
+  „Expected `string` for `aliasOrLanguage`, got `undefined`“). Weil der Chat gespeichert ist, kam der Fehler nach
+  jedem Neuladen wieder. Das passierte z. B., wenn Code oder eine aus Onshape kopierte Meldung von Hand eingefügt
+  wurde: Eingerückte Zeilen werden dort zu einem Codeblock ohne Sprache. Jetzt setzt NIT-CAD eingefügten Code
+  und eingerückte Meldungen selbst in einen Codeblock mit Sprachangabe, bei leerem Eingabefeld mit dem Satz
+  „Hier kommt mein aktueller Code:“ bzw. „Hier kommt der aktuelle Code oder die Fehlermeldung:“. Codeblöcke ohne
+  Sprache bekommen beim Einfügen `text`. „Fehler an Chat senden“ schreibt jede Meldung in eine Zeile.
+- AIS.chat: „▶ In CAD übernehmen“ erschien an jedem Codeblock doppelt, weil AIS.chat Codeblöcke verschachtelt.
+- Neuer Knopf **🧹** über dem Chat: „Chat zurücksetzen und neu anmelden“ löscht die Anmeldung (Cookies)
+  und den Speicher der Chat-Seite. Wer sich mit einem Klassen-Code anmeldet, ist danach ein neuer
+  Schüler mit einem neuen, leeren Chat. Andere Seiten im eingebauten Browser bleiben angemeldet. Zeigt der
+  Chat nur noch die Fehlermeldung, erscheint darüber ein Hinweis mit diesem Knopf.
+- Windows: Wurde die Ersteinrichtung abgebrochen, fehlte in der Python-Umgebung pip, und `start.bat` meldete bei
+  jedem Start nur „No module named pip“. Jetzt installiert `start.bat` pip nach und legt eine kaputte Umgebung
+  (z. B. nach dem Deinstallieren von Python) neu an. Scheitert die Einrichtung, bleibt das Fenster mit einer
+  verständlichen Meldung offen, statt sich still zu schließen; das gilt auch, wenn kein Python gefunden wird.
+
 ### Geändert
+
+- Dialogpartner-Vorlagen (alle fünf) und Start-Anweisungen: Die KI schreibt jeden Codeblock mit Sprachangabe,
+  auch kurze Ausschnitte, und kennt die neuen Einleitungssätze. **Lehrkräfte:** Bei schon eingerichteten
+  Dialogpartnern in AIS.chat das Feld **Instruktionen** neu kopieren (🎓 Lehrkräfte → Dialogpartner: …).
 
 - README: Volker Rust ([@teacherrust](https://github.com/teacherrust)) steht als Maintainer, Tobias Schaffner
   ([@schaffnerteacher](https://github.com/schaffnerteacher)) als Mitwirkender. Neue Datei `.github/CODEOWNERS`:

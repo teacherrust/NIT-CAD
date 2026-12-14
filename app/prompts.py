@@ -4,6 +4,8 @@ _REGELN_ENDE = """\
 5. Erkläre danach in 2–3 kurzen Sätzen, was der Code macht.
 6. Wenn ich dir eine Fehlermeldung schicke, korrigiere den Fehler und gib wieder den \
 vollständigen Code aus.
+7. Schreibe Code nur in Codeblöcke MIT Sprachangabe (auch kurze Ausschnitte und Meldungen, dann ```text), \
+nie einen Codeblock ohne Sprache und nie Code, der nur durch Einrücken abgesetzt ist.
 
 Antworte zuerst nur mit „Bereit“. Danach beschreibe ich mein Bauteil."""
 
@@ -189,13 +191,19 @@ FENCES = {"scad": "openscad", "python": "python", "freecad": "python", "onshape"
           "solidcraft": "json"}
 
 
+def _eine_zeile(msg) -> str:
+    """Meldung auf eine Zeile bringen: Eingerückte Folgezeilen würden im Chat sonst zu einem Codeblock ohne
+    Sprachangabe, und den kann AIS.chat nicht anzeigen (der ganze Chat bleibt dann mit einem Fehler hängen)."""
+    return " ".join(str(msg).split())
+
+
 def error_report(result, lang: str) -> str:
     name = NAMES.get(lang, "CAD")
     lines = []
     for ln, msg in result.errors[:6]:
-        lines.append(f"- Zeile {ln}: {msg}" if ln else f"- {msg}")
+        lines.append(f"- Zeile {ln}: {_eine_zeile(msg)}" if ln else f"- {_eine_zeile(msg)}")
     for ln, msg in result.warnings[:4]:
-        lines.append(f"- Warnung{' Zeile ' + str(ln) if ln else ''}: {msg}")
+        lines.append(f"- Warnung{' Zeile ' + str(ln) if ln else ''}: {_eine_zeile(msg)}")
     return (f"Mein {name}-Code lässt sich nicht berechnen. Meldungen:\n" + "\n".join(lines) +
             "\n\nBitte korrigiere den Fehler und gib den vollständigen Code wieder in einem Codeblock aus.")
 

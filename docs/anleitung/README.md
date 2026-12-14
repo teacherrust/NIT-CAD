@@ -52,6 +52,9 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
      Kante.
    - **Verstehen statt nur kopieren:** Zeilen im Code markieren und über dem Code auf **💬 Erklär mir das**
      klicken (oder Rechtsklick auf die Zeile). Die KI erklärt genau diese Zeilen, ohne neuen Code zu schreiben.
+   - **Chat hängt?** Zeigt der Chat nur noch „Es ist leider ein Fehler aufgetreten“, hilft Neuladen nicht. Oben
+     im Chat auf **🧹** (Chat zurücksetzen) klicken und neu anmelden, zum Beispiel mit dem Code deiner Klasse.
+     Dann hast du einen neuen Chat. Dein Code links bleibt erhalten.
 6. **Drucken, lasern, weitergeben.**
    - **🖨 An Cura** (oder ein anderer Slicer) unten rechts in der 3D-Ansicht öffnet das Modell direkt im Slicer
      deines 3D-Druckers ([mehr](#3d-drucker-und-lasercutter)).
