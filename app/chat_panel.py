@@ -57,6 +57,7 @@ BUTTON_JS = r"""
 
   function enhance(pre) {
     if (pre.querySelector(':scope > .cadwb-btn')) return;
+    if (pre.querySelector('pre')) return;   // AIS.chat verschachtelt pre: Knopf nur an den inneren Block
     if (!CAD.test(codeOf(pre))) return;
     if (getComputedStyle(pre).position === 'static') pre.style.position = 'relative';
     const b = document.createElement('button');
@@ -473,15 +474,17 @@ class ChatPanel(QWidget):
             self.reset_session()
 
     def reset_session(self):
-        """Wie ein neuer Browser für die Chat-Seite: deren Cookies (Anmeldung), Speicher und den Cache löschen,
-        dann die Startseite laden. Andere Seiten im eingebauten Browser bleiben angemeldet."""
+        """Wie ein neuer Browser für die Chat-Seite: deren Cookies (Anmeldung) und Speicher löschen, dann die
+        Startseite laden. Andere Seiten im eingebauten Browser bleiben angemeldet.
+        AIS.chat merkt sich bei der Anmeldung mit Klassen-Code die Sitzung im sessionStorage
+        („shared-chat:v3:<Code>“ → sharedSessionId); ohne sie gibt es nach der Anmeldung einen neuen Chat.
+        Den HTTP-Cache nicht leeren: Während clearHttpCache() läuft, bleibt das nächste Laden hängen."""
         sites = {site_of(h) for h in (QUrl(self._home()).host(), self.view.url().host()) if h}
         store = self.profile.cookieStore()
         for c in list(self._cookies.values()):
             d = c.domain().lower().lstrip(".")
             if any(d == s or d.endswith("." + s) for s in sites):
                 store.deleteCookie(c)
-        self.profile.clearHttpCache()
         self._resetting = True
         if site_of(self.view.url().host() or "-") in sites:
             # Speicher der Seite (localStorage, IndexedDB …) kann nur die Seite selbst leeren

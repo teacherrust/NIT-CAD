@@ -15,8 +15,9 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
   und eingerückte Meldungen selbst in einen Codeblock mit Sprachangabe, bei leerem Eingabefeld mit dem Satz
   „Hier kommt mein aktueller Code:“ bzw. „Hier kommt der aktuelle Code oder die Fehlermeldung:“. Codeblöcke ohne
   Sprache bekommen beim Einfügen `text`. „Fehler an Chat senden“ schreibt jede Meldung in eine Zeile.
-- Neuer Knopf **🧹** über dem Chat: „Chat zurücksetzen und neu anmelden“ löscht die Anmeldung (Cookies),
-  den Speicher und den Cache der Chat-Seite. Wer sich mit einem Klassen-Code anmeldet, ist danach ein neuer
+- AIS.chat: „▶ In CAD übernehmen“ erschien an jedem Codeblock doppelt, weil AIS.chat Codeblöcke verschachtelt.
+- Neuer Knopf **🧹** über dem Chat: „Chat zurücksetzen und neu anmelden“ löscht die Anmeldung (Cookies)
+  und den Speicher der Chat-Seite. Wer sich mit einem Klassen-Code anmeldet, ist danach ein neuer
   Schüler mit einem neuen, leeren Chat. Andere Seiten im eingebauten Browser bleiben angemeldet. Zeigt der
   Chat nur noch die Fehlermeldung, erscheint darüber ein Hinweis mit diesem Knopf.
 

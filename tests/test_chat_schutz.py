@@ -141,6 +141,19 @@ def test_einfuegen_in_editierbaren_bereich(qt_app, seite):
     assert "```text" in wert and "Cannot resolve" in wert
 
 
+def test_ein_knopf_bei_verschachtelten_codebloecken(qt_app, seite):
+    """AIS.chat legt den Codeblock in ein zweites pre (mit Sprach-Kopfzeile): nur ein Knopf, am inneren Block."""
+    anzahl = _js(qt_app, seite, """document.body.insertAdjacentHTML('beforeend',
+        '<pre id="aussen"><div>featurescript</div><pre id="innen"><code class="language-text">' +
+        'FeatureScript 2909;\\ndefineFeature(function(context is Context, id is Id, definition is map) {});' +
+        '</code></pre></pre>'); true""")
+    assert anzahl is True
+    assert _warten(qt_app, lambda: _js(qt_app, seite, "document.querySelectorAll('.cadwb-btn').length") >= 1)
+    _warten(qt_app, lambda: False, 1000)    # keinen zweiten Knopf nachliefern
+    assert _js(qt_app, seite, "[...document.querySelectorAll('.cadwb-btn')].map(b => b.parentElement.id).join()") \
+        == "innen"
+
+
 def test_website_zum_rechnernamen():
     import chat_panel
     assert chat_panel.site_of("app.ais-chat.schule") == "ais-chat.schule"
