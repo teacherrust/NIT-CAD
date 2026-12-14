@@ -257,7 +257,7 @@ Programmdaten bleiben als Sicherung liegen.
 | Ein Reiter ist grau | Das Programm fehlt: **❓ Hilfe → CAD-Programme** → portable Version laden oder Pfad unter ⚙ eintragen. |
 | FEM: „Das Vernetzen dauert zu lange“ | Netz „grob“ wählen oder sehr kleine Details (Schrift) für die Rechnung weglassen. |
 | FEM: „nicht ausreichend eingespannt“ | Weitere Flächen einspannen, damit sich das Teil nicht frei bewegen kann. |
-| KI-Chat zeigt nur noch „Es ist leider ein Fehler aufgetreten“ (auch nach Neuladen) | Der gespeicherte Chat enthält einen Codeblock, an dem die Anzeige von AIS.chat abstürzt. Oben im Chat **＋ Neuer Chat** oder ⌂ klicken und einen neuen Chat beginnen. NIT-CAD setzt eingefügten Code inzwischen selbst in einen passenden Codeblock. |
+| KI-Chat zeigt nur noch „Es ist leider ein Fehler aufgetreten“ (auch nach Neuladen) | Der gespeicherte Chat enthält einen Codeblock, an dem die Anzeige von AIS.chat abstürzt. Oben im Chat auf **🧹** (Chat zurücksetzen) klicken und neu anmelden: Das löscht Anmeldung, Speicher und Cache der Chat-Seite. Mit einem Klassen-Code ist man danach ein neuer Schüler mit einem neuen Chat; andere Seiten im eingebauten Browser bleiben angemeldet. NIT-CAD setzt eingefügten Code inzwischen selbst in einen passenden Codeblock. |
 | Onshape: „Schlüssel ungültig“ | Schlüssel unter ⚙ Optionen neu eintragen, Rechte Lesen/Schreiben/Löschen prüfen. |
 | Linux: Fenster startet nicht | `sudo apt install libxcb-cursor0` (`start.sh` prüft das und zeigt den Befehl; unter Wayland startet NIT-CAD auch ohne). Weitere Meldungen: `.venv-linux/letzter-start.log` |
 | Linux/macOS: „Die Pakete konnten nicht aus dem Internet geladen werden“ | Schulnetz sperrt pip: Pakete mitbringen, siehe [ohne Internet](#linux-und-macos-ohne-internet). |

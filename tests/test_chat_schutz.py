@@ -141,6 +141,52 @@ def test_einfuegen_in_editierbaren_bereich(qt_app, seite):
     assert "```text" in wert and "Cannot resolve" in wert
 
 
+def test_website_zum_rechnernamen():
+    import chat_panel
+    assert chat_panel.site_of("app.ais-chat.schule") == "ais-chat.schule"
+    assert chat_panel.site_of("ais-chat.schule") == "ais-chat.schule"
+    assert chat_panel.site_of("127.0.0.1") == "127.0.0.1"
+
+
+def test_zuruecksetzen_loescht_nur_die_chat_seite(qt_app, tmp_path):
+    """🧹: Anmeldung (Cookies) und Speicher der Chat-Seite weg, andere Seiten im Browser bleiben angemeldet."""
+    from PySide6.QtCore import QUrl
+    from PySide6.QtNetwork import QNetworkCookie
+    import chat_panel
+
+    panel = chat_panel.ChatPanel(tmp_path, tmp_path)
+    panel.home_url = "https://app.chat.example/"
+    store = panel.profile.cookieStore()
+    for name, domain in ((b"sitzung", "app.chat.example"), (b"auth", ".chat.example"),
+                         (b"moodle", "moodle.schule.example")):
+        c = QNetworkCookie(name, b"1")
+        c.setDomain(domain)
+        c.setPath("/")
+        store.setCookie(c, QUrl(f"https://{domain.lstrip('.')}/"))
+    assert _warten(qt_app, lambda: len(panel._cookies) == 3)
+
+    geladen = []
+    panel.view.loadFinished.connect(geladen.append)
+    panel.view.setHtml(SEITE, QUrl("https://app.chat.example/chat/123"))
+    assert _warten(qt_app, lambda: geladen)
+    assert _js(qt_app, panel.view.page(), "localStorage.setItem('letzterChat', '123'); localStorage.length") == 1
+
+    geleert, gestartet = [], []
+    panel.view.page().storage_cleared.connect(lambda: geleert.append(True))
+    panel.view.loadStarted.connect(lambda: gestartet.append(panel.view.url().toString()))
+    panel.reset_session()
+    assert _warten(qt_app, lambda: geleert), "Die Seite hat ihren Speicher nicht geleert"
+    assert _warten(qt_app, lambda: gestartet), "Startseite wird nicht geladen"
+    assert not panel._resetting
+    assert _warten(qt_app, lambda: sorted(bytes(c.name()) for c in panel._cookies.values()) == [b"moodle"])
+
+    geladen.clear()
+    panel.view.setHtml(SEITE, QUrl("https://app.chat.example/"))
+    assert _warten(qt_app, lambda: geladen)
+    assert _js(qt_app, panel.view.page(), "localStorage.length") == 0
+    panel.deleteLater()
+
+
 def test_abgestuerzter_chat_wird_erkannt(qt_app, seite):
     _js(qt_app, seite, """document.body.innerHTML = '<h1>Es ist leider ein Fehler aufgetreten</h1>' +
         '<p>Expected `string` for `aliasOrLanguage`, got `undefined`</p>'; true""")

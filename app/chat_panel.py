@@ -3,8 +3,9 @@
 - eigenes, dauerhaftes Browser-Profil (Anmeldung bleibt erhalten)
 - an jeden Codeblock im Chat wird ein Knopf „▶ In CAD übernehmen“ angehängt
 - Texte (Fehlermeldungen, Bilder) können direkt in das Chat-Eingabefeld eingefügt werden
-- eingefügter Code landet immer in einem Codeblock mit Sprachangabe (sonst stürzt die Anzeige von AIS.chat ab);
-  zeigt ein Chat nur noch den Absturz, erscheint ein Hinweis mit „Neuer Chat“
+- eingefügter Code landet immer in einem Codeblock mit Sprachangabe (sonst stürzt die Anzeige von AIS.chat ab)
+- 🧹 setzt den Chat zurück (Anmeldung und Speicher der Chat-Seite löschen); zeigt ein Chat nur noch den Absturz,
+  erscheint ein Hinweis mit diesem Knopf
 """
 from __future__ import annotations
 
@@ -13,7 +14,8 @@ import re
 import secrets
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl, Signal
+from PySide6.QtCore import Qt, QTimer, QUrl, Signal
+from PySide6.QtNetwork import QNetworkCookie
 from PySide6.QtWebEngineCore import (QWebEngineDownloadRequest, QWebEnginePage, QWebEngineProfile,
                                      QWebEngineScript, QWebEngineSettings)
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -86,7 +88,7 @@ BUTTON_JS = r"""
 # Weil der Chat gespeichert ist, kommt der Fehler nach jedem Neuladen wieder. Deshalb:
 # - Code oder Meldungen, die in ein Eingabefeld eingefügt werden, kommen in einen Codeblock MIT Sprachangabe,
 #   bei leerem Eingabefeld mit einem einleitenden Satz; Codeblöcke ohne Sprache bekommen „text“.
-# - Zeigt die Seite nur noch die Fehlermeldung, meldet das Skript es an NIT-CAD (Hinweis mit „Neuer Chat“).
+# - Zeigt die Seite nur noch die Fehlermeldung, meldet das Skript es an NIT-CAD (Hinweis mit 🧹 Zurücksetzen).
 GUARD_JS = r"""
 (() => {
   if (window.__nitcadGuard) return;
@@ -241,6 +243,34 @@ FOCUS_INPUT_JS = r"""
 })();
 """
 
+# „Zurücksetzen und neu anmelden“: alles, was die Chat-Seite im Browser gespeichert hat, löschen. Bei einer
+# Anmeldung mit Klassen-Code ist man danach ein neuer Schüler mit einem neuen, leeren Chat.
+CLEAR_STORAGE_JS = r"""
+(async () => {
+  try { localStorage.clear(); } catch (e) {}
+  try { sessionStorage.clear(); } catch (e) {}
+  try { if (indexedDB.databases) for (const d of await indexedDB.databases()) if (d.name) indexedDB.deleteDatabase(d.name); } catch (e) {}
+  try { if (self.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
+  console.log("__TOKEN__!geleert");
+})();
+true;
+"""
+
+RESET_QUESTION = ("Der Chat vergisst deine Anmeldung und alles, was er auf diesem Rechner gespeichert hat. "
+                  "Danach meldest du dich neu an, zum Beispiel mit dem Code deiner Klasse, und beginnst einen "
+                  "neuen Chat.\n\nDein Code links bleibt erhalten.\n\nChat jetzt zurücksetzen?")
+
+
+def site_of(host: str) -> str:
+    """Die Website zu einem Rechnernamen: app.ais-chat.schule → ais-chat.schule."""
+    host = host.lower().strip(".")
+    teile = host.split(".")
+    if len(teile) <= 2 or teile[-1].isdigit():
+        return host
+    return ".".join(teile[-2:])
+
+
 NO_URL_HTML = """<!DOCTYPE html><html><body style="font-family:Segoe UI,sans-serif;color:$label;background:$web_bg;
 padding:40px;line-height:1.6"><h2>KI-Chat</h2>
 <p>Es ist noch keine Adresse für den KI-Chat eingetragen.</p>
@@ -267,6 +297,7 @@ def page_scripts(token: str) -> list[QWebEngineScript]:
 class ChatPage(QWebEnginePage):
     code_received = Signal(str)
     broken_changed = Signal(bool)   # die Seite zeigt nur noch die Absturz-Meldung des Chats
+    storage_cleared = Signal()      # CLEAR_STORAGE_JS ist fertig
 
     def __init__(self, profile, token: str, parent=None):
         super().__init__(profile, parent)
@@ -288,6 +319,9 @@ class ChatPage(QWebEnginePage):
             rest = text[len(self._token):]
             if rest in ("!defekt", "!ok"):
                 self.broken_changed.emit(rest == "!defekt")
+                return
+            if rest == "!geleert":
+                self.storage_cleared.emit()
                 return
             try:
                 code = json.loads(rest)
@@ -359,10 +393,18 @@ class ChatPanel(QWidget):
             profile.scripts().insert(script)
         profile.downloadRequested.connect(self._on_download)
         self.profile = profile
+        # Cookies mitzählen, damit „Zurücksetzen“ nur die der Chat-Seite löscht (der Browser nutzt dasselbe Profil)
+        self._cookies: dict[tuple, QNetworkCookie] = {}
+        store = profile.cookieStore()
+        store.cookieAdded.connect(lambda c: self._cookies.__setitem__(self._cookie_key(c), QNetworkCookie(c)))
+        store.cookieRemoved.connect(lambda c: self._cookies.pop(self._cookie_key(c), None))
+        store.loadAllCookies()
+        self._resetting = False
 
         self.view = ChatView(profile, token, self)
         self.view.page().code_received.connect(self.code_received)
         self.view.page().broken_changed.connect(self._on_broken)
+        self.view.page().storage_cleared.connect(self._reset_done)
         self.view.loadStarted.connect(lambda: self._on_broken(False))
 
         bar = QHBoxLayout()
@@ -380,8 +422,10 @@ class ChatPanel(QWidget):
         tb("◀", "Zurück", self.view.back)
         tb("▶", "Vorwärts", self.view.forward)
         tb("⟳", "Neu laden", self.view.reload)
-        tb("⌂", "Startseite des Chats – dort beginnt ein neuer Chat\n(hilft auch, wenn ein Chat nur noch einen Fehler "
-                "zeigt)", self.go_home)
+        tb("⌂", "Startseite des Chats", self.go_home)
+        tb("🧹", "Chat zurücksetzen und neu anmelden: löscht die Anmeldung und alles, was die Chat-Seite auf diesem "
+                 "Rechner gespeichert hat.\nMit einem Klassen-Code bist du danach ein neuer Schüler mit einem neuen "
+                 "Chat. Hilft, wenn ein Chat nur noch einen Fehler zeigt.", self.ask_reset)
         self.title = QLabel("KI-Chat")
         theme.style(self.title, "color:$muted; padding-left:6px;")
         bar.addWidget(self.title, 1)
@@ -394,13 +438,13 @@ class ChatPanel(QWidget):
                                      "QLabel { color:$warn_text; }")
         hb = QHBoxLayout(self.broken_bar)
         hb.setContentsMargins(8, 6, 8, 6)
-        msg = QLabel("⚠ Dieser Chat lässt sich nicht mehr anzeigen – auch Neuladen hilft nicht. "
-                     "Beginne einfach einen neuen Chat. Dein Code links bleibt erhalten.")
+        msg = QLabel("⚠ Dieser Chat ist defekt, Neuladen hilft nicht. Setze ihn zurück und melde dich neu an. "
+                     "Dein Code links bleibt erhalten.")
         msg.setWordWrap(True)
         hb.addWidget(msg, 1)
-        neu = QPushButton("＋ Neuer Chat")
-        neu.setToolTip("Zur Startseite des Chats; dort einen neuen Chat beginnen")
-        neu.clicked.connect(self.go_home)
+        neu = QPushButton("🧹 Zurücksetzen und neu anmelden")
+        neu.setToolTip("Anmeldung und gespeicherte Daten der Chat-Seite löschen, dann neu anmelden")
+        neu.clicked.connect(self.ask_reset)
         hb.addWidget(neu)
         self.broken_bar.hide()
 
@@ -414,14 +458,51 @@ class ChatPanel(QWidget):
     def _on_broken(self, broken: bool):
         self.broken_bar.setVisible(broken)
 
+    @staticmethod
+    def _cookie_key(c) -> tuple:
+        return c.domain(), bytes(c.name()), c.path()
+
+    def _home(self) -> str:
+        if not self.home_url or "://" in self.home_url:
+            return self.home_url
+        return "https://" + self.home_url
+
+    def ask_reset(self):
+        ans = QMessageBox.question(self, "Chat zurücksetzen", RESET_QUESTION)
+        if ans == QMessageBox.StandardButton.Yes:
+            self.reset_session()
+
+    def reset_session(self):
+        """Wie ein neuer Browser für die Chat-Seite: deren Cookies (Anmeldung), Speicher und den Cache löschen,
+        dann die Startseite laden. Andere Seiten im eingebauten Browser bleiben angemeldet."""
+        sites = {site_of(h) for h in (QUrl(self._home()).host(), self.view.url().host()) if h}
+        store = self.profile.cookieStore()
+        for c in list(self._cookies.values()):
+            d = c.domain().lower().lstrip(".")
+            if any(d == s or d.endswith("." + s) for s in sites):
+                store.deleteCookie(c)
+        self.profile.clearHttpCache()
+        self._resetting = True
+        if site_of(self.view.url().host() or "-") in sites:
+            # Speicher der Seite (localStorage, IndexedDB …) kann nur die Seite selbst leeren
+            self.view.page().runJavaScript(CLEAR_STORAGE_JS.replace("__TOKEN__", self.token),
+                                           int(QWebEngineScript.ScriptWorldId.ApplicationWorld.value))
+            QTimer.singleShot(3000, self._reset_done)    # falls die Seite nicht antwortet
+        else:
+            self._reset_done()
+
+    def _reset_done(self):
+        if self._resetting:
+            self._resetting = False
+            self.go_home()
+
     def set_home(self, url: str):
         self.home_url = url.strip()
         self.go_home()
 
     def go_home(self):
         if self.home_url:
-            url = self.home_url if "://" in self.home_url else "https://" + self.home_url
-            self.view.load(QUrl(url))
+            self.view.load(QUrl(self._home()))
         else:
             self.view.setHtml(NO_URL_HTML.replace("$web_bg", theme.WEB_BG_DARK if theme.is_dark() else "#ffffff")
                               .replace("$label", theme.c("label")))
