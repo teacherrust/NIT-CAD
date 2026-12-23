@@ -1,5 +1,5 @@
 **Guide:** [Overview](README.md) · [Setup](einrichtung.md) · [FreeCAD](freecad.md) · SolidCraft ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
 [Security](sicherheit.md) · [Teachers](lehrkraefte.md) · [Deutsch](../solidcraft.md)
 
 # SolidCraft tab
@@ -13,7 +13,7 @@ has real faces. That is why **STEP** export and [FEM](fem.md) work.
 
 > **In NIT-CAD:** 📖 Guide → SolidCraft → **▶ Load and build the example**
 
-![SolidCraft tab with the trolley token](../../../app/anleitung/en/img/solidcraft_modell.png?v=1.4.0)
+![SolidCraft tab with the trolley token](../../../app/anleitung/en/img/solidcraft_modell.png?v=1.5.0)
 
 ## What a SolidCraft script looks like
 
@@ -51,7 +51,7 @@ Click **▶ Send to CAD** in the chat. NIT-CAD builds SolidCraft scripts straigh
 commands and no program code. The **Parameters** tab shows the sliders from the `parameters.add` commands. The
 `comment` sets the range, e.g. `"[10:1:200] Width in mm"`.
 
-![Parameter sliders in the SolidCraft tab](../../../app/anleitung/en/img/solidcraft_regler.png?v=1.4.0)
+![Parameter sliders in the SolidCraft tab](../../../app/anleitung/en/img/solidcraft_regler.png?v=1.5.0)
 
 ### 4. Find mistakes
 

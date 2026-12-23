@@ -122,7 +122,7 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
             waited[0] += 1
             QTimer.singleShot(500, render_example)
             return
-        mode = next((m for m in ("freecad", "python", "scad", "solidcraft") if win.mode_available(m)), None)
+        mode = next((m for m in ("freecad", "python", "solidcraft") if win.mode_available(m)), None)
         if mode is None:
             finish("ohne CAD-Programm")
             return

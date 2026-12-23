@@ -49,8 +49,8 @@ class DateiMixin:
     def open_dialog(self):
         path, _ = QFileDialog.getOpenFileName(
             self, t("Öffnen", "Open"), str(self.work_dir),
-            t("CAD-Code (*.scad *.py *.fs *.FCMacro *.json);;",
-              "CAD code (*.scad *.py *.fs *.FCMacro *.json);;") + ";;".join(m.file_filter for m in MODES) +
+            t("CAD-Code (*.py *.fs *.FCMacro *.json *.scad);;",
+              "CAD code (*.py *.fs *.FCMacro *.json *.scad);;") + ";;".join(m.file_filter for m in MODES) +
             t(";;Alle Dateien (*)", ";;All files (*)"))
         if path:
             self.open_file(Path(path))
@@ -64,6 +64,9 @@ class DateiMixin:
         key = {".scad": "scad", ".fs": "onshape", ".fcmacro": "freecad", ".json": "solidcraft"}.get(ext) or detect_mode(code)
         if key == "scad" and ext == ".py":
             key = "python"
+        if key == "scad":
+            self.offer_openscad(code)
+            return
         self.set_mode(key)
         self.editor.set_code(code)
         self.st.file = path
@@ -119,9 +122,9 @@ class DateiMixin:
             if not done or not Path(path).exists():
                 QMessageBox.warning(self, APP, t("Export fehlgeschlagen:\n", "Export failed:\n") + msg)
                 return
-        elif fmt == "3mf" and res.lang in ("scad", "python"):
+        elif fmt == "3mf" and res.lang == "python":
             tool = self.renderer.tool_for(res.lang)
-            src = self.render_dir / ("export.py" if res.lang == "python" else "export.scad")
+            src = self.render_dir / "export.py"
             src.write_text(res.code, encoding="utf-8")
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
             try:

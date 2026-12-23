@@ -218,7 +218,77 @@ def left(win):
     return win.main_split.widget(0)
 
 
+FEM_NEU = {"fem_kraefte", "fem_schwingung", "fem_waerme"}
+
+
+def fem_neu(a: Ablauf):
+    """Mehrere Kräfte am Biegebalken, Eigenfrequenzen der Stimmgabel, Wärme im Kühlkörper."""
+    def laden(key):
+        return lambda w: (w.viewer.set_view("iso"), w._on_guide_action("beispiel", key))
+
+    def flaechen(w):
+        w.tabs.setCurrentWidget(w.fem)
+        h = sum(w.left_split.sizes())
+        w.left_split.setSizes([h - 430, 430])
+        w.fem._clear_selection()
+        w.fem._pick("fixed")
+
+    def flaeche(w, wert):
+        F = w.fem.st.faces
+        return min(range(len(F)), key=lambda i: wert(F[i]))
+
+    def zwei_kraefte(w):
+        w.fem._on_face(flaeche(w, lambda f: f["c"][0]), "fixed")
+        w.fem._pick("load")
+        ende = flaeche(w, lambda f: -f["c"][0])
+        w.fem._on_face(ende, "load")
+        w.fem.force.setValue(60)
+        w.fem.dir.setCurrentIndex(0)       # ↓ −Z
+        w.fem._add_load()
+        w.fem._on_face(ende, "load")
+        w.fem.force.setValue(80)
+        w.fem.dir.setCurrentIndex(5)       # ↙ −Y
+        w.fem.mat.setCurrentIndex(3)       # Baustahl
+        w.viewer.set_view("iso", 1.6)       # Platz für die Pfeile F1 und F2
+
+    def ergebnis(w):
+        s = w.fem.st.result["summary"]
+        LOG.append(", ".join(f"{k} {v}" for k, v in s.items() if not k.endswith("_at")))
+
+    a.add(laden("balken"), rendered, settle=2000)
+    a.add(flaechen, fem_done, settle=1500)
+    a.add(zwei_kraefte, settle=1500)
+    a.add(lambda w: save(left(w).grab(), IMG / "fem_kraefte.png"))
+    a.add(lambda w: w.fem.solve(), fem_done, timeout=120, settle=1000)
+    a.add(ergebnis, settle=300)
+
+    a.add(laden("stimmgabel"), rendered, settle=2000)
+    a.add(lambda w: (w.fem.art.setCurrentIndex(1), flaechen(w)), fem_done, settle=1500)
+    a.add(lambda w: w.fem._on_face(flaeche(w, lambda f: f["c"][2]), "fixed"), settle=800)
+    a.add(lambda w: w.fem.solve(), fem_done, timeout=120, settle=1000)
+    a.add(lambda w: (ergebnis(w), w.fem.cb_play.setChecked(False), w.fem.modes.setCurrentIndex(2),
+                     w.viewer.set_view("front", 1.4)), settle=2000)
+    a.add(lambda w: save(left(w).grab(), IMG / "fem_schwingung.png"))
+
+    a.add(laden("kuehlkoerper"), rendered, settle=2000)
+    a.add(lambda w: (w.fem.art.setCurrentIndex(2), flaechen(w)), fem_done, settle=1500)
+
+    def warm(w):
+        w.fem._pick("load")
+        w.fem._on_face(flaeche(w, lambda f: f["c"][2]), "load")
+        w.fem.dir.setCurrentIndex(1)       # Heizleistung, 5 W
+        w.fem.mat.setCurrentIndex(4)       # Aluminium
+
+    a.add(warm, settle=800)
+    a.add(lambda w: w.fem.solve(), fem_done, timeout=120, settle=1000)
+    a.add(lambda w: (ergebnis(w), w.viewer.set_view("iso")), settle=2000)
+    a.add(lambda w: save(left(w).grab(), IMG / "fem_waerme.png"))
+    a.add(lambda w: w.fem.art.setCurrentIndex(0), settle=800)
+
+
 def build(a: Ablauf):
+    if NUR and NUR <= FEM_NEU:
+        return fem_neu(a)
     beispiel = lambda key: (lambda w: w._on_guide_action("beispiel", key))  # noqa: E731
 
     def code_aus_chat(key):
@@ -299,19 +369,15 @@ def build(a: Ablauf):
     a.add(lambda w: save(left(w).grab(), IMG / "python_pruefen.png"))
     a.add(lambda w: w.render_now("Editor"), rendered, settle=2500)
     a.add(lambda w: save(left(w).grab(), IMG / "python_modell.png"))
+    a.add(tab(1), settle=800)
+    a.add(lambda w: save(left(w).grab(), IMG / "python_regler.png"))
+    a.add(tab(0), settle=300)
     boese = t("from openscad import *\nimport os\n\nbreite = 30  # [10:1:100] Breite in mm\n"
               "os.remove(\"C:/Schule/noten.xlsx\")\nshow(cube([breite, 20, 5]))\n",
               "from openscad import *\nimport os\n\nwidth = 30  # [10:1:100] Width in mm\n"
               "os.remove(\"C:/School/marks.xlsx\")\nshow(cube([width, 20, 5]))\n")
     a.add(lambda w: w.load_code(boese, "Chat", "python"), settle=1500)
     a.add(lambda w: save(left(w).grab(), IMG / "sicherheit_rot.png"))
-
-    # --- OpenSCAD
-    a.add(beispiel("scad"), rendered, timeout=180, settle=2500)
-    a.add(lambda w: save(left(w).grab(), IMG / "scad_modell.png"))
-    a.add(tab(1), settle=800)
-    a.add(lambda w: save(left(w).grab(), IMG / "scad_regler.png"))
-    a.add(tab(0), settle=300)
 
     # --- Onshape: laden; mit --onshape auch wirklich rechnen (etwa 5 API-Aufrufe)
     a.add(beispiel("onshape"), settle=1500)
@@ -349,6 +415,7 @@ def build(a: Ablauf):
     a.add(lambda w: w.viewer.set_view("front"), settle=1500)
     a.add(lambda w: save(left(w).grab(), IMG / "fem_balken.png"))
     a.add(lambda w: w.set_side("chat"), settle=800)
+    fem_neu(a)
 
     # --- Anleitung und Browser (jetzt sind die Bilder da)
     a.add(lambda w: (w.left_split.setSizes([sum(w.left_split.sizes()) - 330, 330]), w.tabs.setCurrentIndex(0)),

@@ -15,14 +15,17 @@
 <div class="box ziel"><b>What this is about:</b> Before a part is printed or manufactured, you want to know: Where is
 it stressed most? How much does it bend? Will it hold? The <b>finite element method (FEM)</b> calculates this for
 any shape. Engineers use it every day, for everything from bicycle frames to bridges. NIT-CAD uses <b>FreeCAD</b> for the
-calculation: <b>Gmsh</b> divides the part into a mesh, <b>CalculiX</b> solves the equations.</div>
+calculation: <b>Gmsh</b> divides the part into a mesh, <b>CalculiX</b> solves the equations. With the same method NIT-CAD
+also finds out <a href="#schwingung">how a part vibrates</a> and <a href="#waerme">how warm it gets</a>.</div>
 
 <p><a class="knopf gruen" href="nitcad:beispiel/freecad">▶ Load trolley token</a>
 <a class="knopf gruen" href="nitcad:beispiel/balken">▶ Load cantilever beam (to check by hand)</a>
+<a class="knopf gruen" href="nitcad:beispiel/stimmgabel">▶ Load tuning fork (vibration)</a>
+<a class="knopf gruen" href="nitcad:beispiel/kuehlkoerper">▶ Load heat sink (heat)</a>
 <a class="knopf hell" href="nitcad:fem/">Open the FEM tab</a></p>
 
 <p class="klein">FEM is available in the <b>FreeCAD</b> and <b>SolidCraft</b> tabs. Only they produce real faces
-(STEP) that you can put forces on. OpenSCAD and PythonSCAD only produce triangle meshes.</p>
+(STEP) that you can put forces on. PythonSCAD only produces triangle meshes.</p>
 
 <h2 id="idee">1 · The idea</h2>
 <p>For a straight beam there are ready-made formulas. For a trolley token with a loop, a recess and letters there are
@@ -42,6 +45,8 @@ stresses:</p>
   <h3>Build the model, open the FEM tab</h3>
   <p>First the part has to be built completely in the FreeCAD or SolidCraft tab. Then click the <b>FEM</b> tab at the
   bottom. The 3D view now shows the individual faces of the part.</p>
+  <p>At the top, <b>Calculate</b> is set to <b>Strength (forces)</b>. This is what we look at first. The two other
+  calculations, <a href="#schwingung">natural frequencies</a> and <a href="#waerme">heat</a>, come further down.</p>
 </div></div>
 
 <div class="schritt"><div class="nr">2</div><div>
@@ -86,6 +91,18 @@ stresses:</p>
     exaggerated: The token bends to the left at the handle.</figcaption></figure>
 </div></div>
 
+<h3 id="kraefte">Several forces at once</h3>
+<p>A rucksack hangs on the left of a shelf and a jacket on the right: two forces in two places. <b>＋</b> adds another
+force, <b>－</b> removes the one that is shown. You can use up to six forces. The list next to these buttons sets which
+force you are working on. In the 3D view the arrows are called F1, F2 and so on; the selected force is bright red.</p>
+<figure><img src="img/fem_kraefte.png" alt="Cantilever beam with two forces F1 and F2 on the end face"><figcaption>Two forces
+  on the same face: F1 = 60 N downwards and F2 = 80 N to the front.</figcaption></figure>
+<p><b>Force at an angle:</b> Put two forces on the same face. Together they act like one single force at an angle.
+Pythagoras’ theorem gives its size:</p>
+<p class="formel">F = √( F<sub>1</sub>² + F<sub>2</sub>² ) = √( 60² + 80² ) N = 100 N</p>
+<p class="klein">As soon as you change a setting, the old result disappears. This way the numbers and the picture always
+belong to the current settings. Then click <b>▶ Calculate FEM</b> again.</p>
+
 <h2 id="vergleichsspannung">3 · Equivalent stress and safety factor</h2>
 <p>At every point of a part, tension, compression and shear act at the same time, in different directions. To be able to
 compare this with a <b>tensile test</b>, we combine everything into one number, the
@@ -98,7 +115,72 @@ tensile stress. The <b>safety factor</b> compares the strength with the largest 
 <p>At S = 1 the strength is just reached. Because materials vary, loads are uncertain and the model is
 simplified, we ask for more. NIT-CAD uses <b>S ≥ 1.5</b> for metals and <b>S ≥ 2</b> for 3D printing and wood.</p>
 
-<h2 id="werkstoffe">4 · Materials (approximate values for lessons)</h2>
+<h2 id="schwingung">4 · Natural frequencies – how does my part vibrate?</h2>
+<p>When you knock a part, it carries on vibrating by itself, always at the same frequencies: its <b>natural
+frequencies</b>. Each one has its own <b>mode shape</b>, which is the way the part bends while it vibrates. A tuning fork
+makes use of this. In machines, bridges and drones it is dangerous: If something drives them exactly at a natural
+frequency, the vibration builds up (<b>resonance</b>).</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/stimmgabel">▶ Load tuning fork</a></p>
+<ol>
+  <li>Open the <b>FEM</b> tab and set <b>Calculate</b> to “Natural frequencies (vibration)”.</li>
+  <li><b>📌 Choose fixed faces</b> and click the face where the part is held. For the tuning fork this is the small round
+    face at the bottom of the handle. You do not need any forces. Without a fixed face the part vibrates floating
+    freely.</li>
+  <li>Choose the <b>material</b> “Structural steel S235” and click <b>▶ Calculate FEM</b>.</li>
+  <li>Next to <b>Show</b>, look at the mode shapes one after the other. The 3D view moves.</li>
+</ol>
+<figure><img src="img/fem_schwingung.png" alt="Tuning fork, mode shape 3 at 440 Hz"><figcaption>Third mode shape of the tuning
+  fork: The prongs swing towards and away from each other, at 440 Hz. This is concert pitch, A4.</figcaption></figure>
+<p>The tuning fork has several natural frequencies: 170, 174, <b>440</b>, 502, 1,185 and 1,381 Hz. In the first two, the
+whole fork sways on its handle. When you hold the handle in your hand, they die away at once. Only in the third one does
+the handle stay almost still, and this is why you hear that note.</p>
+<p>For a single prong there is a formula. It is valid for any bar with a rectangular cross-section that is fixed at one end
+(l: length, h: thickness in the direction of vibration):</p>
+<p class="formel">f<sub>1</sub> = 0.1615 · h / l² · √( E / ρ )</p>
+<p>With l = 84.4 mm and h = 4 mm it gives 469 Hz. FEM gives 440 Hz, because the bend below the prongs moves too. Important:
+Here you have to calculate in <b>metres, pascals and kg/m³</b> (E = 210 · 10⁹ Pa, ρ = 7,850 kg/m³).</p>
+<p class="klein">The colours only show which places vibrate a lot and which hardly at all. How far the part really moves
+depends on the knock and on the damping. This calculation does not tell you that.</p>
+
+<h2 id="waerme">5 · Heat – how warm does my part get?</h2>
+<p>A chip, an LED strip or a motor gives off heat. The heat flows through the part and from its surface into the air. NIT-CAD
+calculates the temperature at every point once you have waited long enough.</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/kuehlkoerper">▶ Load heat sink</a></p>
+<ol>
+  <li>Open the <b>FEM</b> tab and set <b>Calculate</b> to “Heat (temperature)”.</li>
+  <li><b>🔥 Choose heat faces</b> and click the underside. This is where the chip sits.</li>
+  <li>Set “heating power” and 5 W. The other option is a “fixed temperature”, for example for a hot plate at 60 °C. Use
+    <b>＋</b> to add more warm or cold faces.</li>
+  <li>Set the <b>surroundings</b> and the <b>cooling</b>: All faces that are neither warm nor fixed give off heat to the
+    surroundings.</li>
+  <li>Choose the <b>material</b> “Aluminium” and click <b>▶ Calculate FEM</b>.</li>
+</ol>
+<figure><img src="img/fem_waerme.png" alt="Temperature distribution in the heat sink"><figcaption>Aluminium heat sink with 5 W in
+  still air: The underside reaches 56.5 °C, and the tips of the fins are hardly any cooler.</figcaption></figure>
+<p><b>By hand:</b> In equilibrium, the surface A gives off exactly as much heat as flows in. How well this works is described
+by the <b>heat transfer coefficient h</b>: about 10 W/(m²·K) in still air, 50 with a fan, 1,000 in flowing water.</p>
+<p class="formel">P = h · A · ΔT &nbsp; so &nbsp; ΔT = P / ( h · A )</p>
+<p>Without its underside, the heat sink has a surface of A = 0.01386 m². ΔT = 5 W / (10 · 0.01386) W/K = 36 K, which makes
+<b>56 °C</b> in surroundings of 20 °C. FEM gives:</p>
+<table>
+  <tr><th>Heat sink, 5 W</th><th>by hand</th><th>FEM (highest temperature)</th></tr>
+  <tr><td>7 fins, still air</td><td>56.1 °C</td><td>56.5 °C</td></tr>
+  <tr><td>12 fins, still air</td><td>42.6 °C</td><td>42.9 °C</td></tr>
+  <tr><td>7 fins, fan</td><td>27.2 °C</td><td>27.6 °C</td></tr>
+  <tr><td>7 fins, still air, made of PLA</td><td>56.1 °C</td><td>290 °C</td></tr>
+</table>
+<p>For PLA the simple formula is completely wrong: PLA conducts heat about 1,500 times worse than aluminium. The heat builds
+up at the underside before it reaches the fins. A printed heat sink would melt. NIT-CAD warns you when a plastic gets too
+warm.</p>
+<h3 id="waermespannung">Thermal stress</h3>
+<p>Warm parts expand. A bar of length l becomes longer by Δl = α · l · ΔT. If you hold it at both ends, it cannot do this, and
+a stress builds up:</p>
+<p class="formel">σ = E · α · ΔT</p>
+<p>For structural steel that is heated by 100 K, this is 210,000 · 12 · 10⁻⁶ · 100 ≈ 250 N/mm², more than the yield strength.
+This is why bridges have expansion joints. If you choose <b>📌 fixed faces</b> in addition to the heat, NIT-CAD also shows the
+stress, the displacement and the safety factor.</p>
+
+<h2 id="werkstoffe">6 · Materials (approximate values for lessons)</h2>
 <table>
   <tr><th>Material</th><th>Young’s modulus E in N/mm²</th><th>Poisson’s ratio ν</th><th>Density in kg/m³</th><th>Strength R in N/mm²</th></tr>
   <tr><td>PLA (3D print)</td><td>3,500</td><td>0.36</td><td>1,240</td><td>50 (tensile strength)</td></tr>
@@ -109,10 +191,21 @@ simplified, we ask for more. NIT-CAD uses <b>S ≥ 1.5</b> for metals and <b>S �
   <tr><td>Brass CuZn39Pb3</td><td>97,000</td><td>0.35</td><td>8,470</td><td>250 (yield strength)</td></tr>
   <tr><td>Wood, spruce (along the grain)</td><td>11,000</td><td>0.30</td><td>470</td><td>40</td></tr>
 </table>
+<p>For heat and thermal stress you also need these values:</p>
+<table>
+  <tr><th>Material</th><th>Thermal conductivity λ in W/(m·K)</th><th>Thermal expansion α in 10⁻⁶/K</th><th>softens at about</th></tr>
+  <tr><td>PLA (3D print)</td><td>0.13</td><td>68</td><td>55 °C</td></tr>
+  <tr><td>PETG (3D print)</td><td>0.20</td><td>60</td><td>70 °C</td></tr>
+  <tr><td>ABS (3D print)</td><td>0.17</td><td>90</td><td>95 °C</td></tr>
+  <tr><td>Structural steel S235</td><td>50</td><td>12</td><td>–</td></tr>
+  <tr><td>Aluminium EN AW-6060</td><td>200</td><td>23</td><td>–</td></tr>
+  <tr><td>Brass CuZn39Pb3</td><td>120</td><td>21</td><td>–</td></tr>
+  <tr><td>Wood, spruce</td><td>0.22</td><td>4</td><td>–</td></tr>
+</table>
 <p class="klein">Data sheets vary a lot. Printed parts are clearly weaker across the layers than
 the material itself.</p>
 
-<h2 id="grenzen">5 · Limits – what FEM cannot do here</h2>
+<h2 id="grenzen">7 · Limits – what FEM cannot do here</h2>
 <ul>
   <li><b>Linear elastic:</b> The calculation assumes that the material follows Hooke’s law without any limit,
     with small deformations. It does not tell you what happens <i>after</i> the strength is exceeded (yielding, tearing,
@@ -126,9 +219,12 @@ the material itself.</p>
     assumes that the material is the same in all directions.</li>
   <li><b>Boundary conditions</b> are assumptions. Is the face really completely rigid? Does the force really act evenly?
     Even small changes here often change the result more than a finer mesh does.</li>
+  <li><b>Heat:</b> NIT-CAD only calculates the final state, not how long the warming up takes. The heat transfer coefficient
+    is a rough estimate, and heat radiation is left out. The material values stay the same at every temperature, although
+    plastic becomes softer long before it melts.</li>
 </ul>
 
-<h2 id="balken">6 · Checking: Does FEM calculate correctly?</h2>
+<h2 id="balken">8 · Checking: Does FEM calculate correctly?</h2>
 <p>You can calculate a beam that is fixed at one end by hand. Load the <a href="nitcad:beispiel/balken">cantilever beam</a>
 (100 × 10 × 10 mm). Fix the left end face (x = 0). Put 100 N downwards on the right end face,
 material structural steel.</p>
@@ -148,8 +244,14 @@ material structural steel.</p>
 <p class="klein">Why is “fine” slightly above 60 N/mm²? Right at the fixed end, the beam is held rigidly. It cannot
 contract sideways there, and this causes a small stress peak. The simple beam formula does not know about
 this.</p>
+<p>You can use the same beam for the other calculations too:</p>
+<table>
+  <tr><th>Cantilever beam, structural steel</th><th>by hand</th><th>FEM (medium mesh)</th></tr>
+  <tr><td>first natural frequency, fixed on the left</td><td>0.1615 · h / l² · √(E / ρ) = 835 Hz</td><td>834 Hz</td></tr>
+  <tr><td>expansion from 20 to 120 °C, fixed on the left</td><td>α · l · ΔT = 0.120 mm</td><td>0.122 mm</td></tr>
+</table>
 
-<h2 id="aufgaben">7 · Exercises</h2>
+<h2 id="aufgaben">9 · Exercises</h2>
 <ol>
   <li><b>Linear?</b> Double the force. What happens to the stress and the displacement? Explain why with K · u = F.</li>
   <li><b>Material:</b> Calculate the token with PLA and with aluminium. Compare the stress, the displacement and the
@@ -162,10 +264,19 @@ this.</p>
     the token meets the handle? What does this mean for the design?</li>
   <li><b>Optimising:</b> Make the token as light as possible (the mass is shown in the result), but with
     S ≥ 2 at a pull of 50 N. Let the AI make suggestions (💬 Result to chat).</li>
+  <li><b>Force at an angle:</b> On the right end face of the beam, put F1 = 60 N downwards and F2 = 80 N to the front.
+    Compare the displacement with the one for 100 N downwards. Why is it the same, although the largest stress is
+    higher?</li>
+  <li><b>One octave higher:</b> A tuning fork is supposed to have 880 Hz. How long do the prongs have to be according to the
+    formula? Set this value with the slider and check with FEM. Why do you have to make them a little shorter still?</li>
+  <li><b>Which material sounds like what?</b> Calculate the tuning fork with steel, aluminium, brass and PLA. Compare with
+    √(E / ρ). Why do steel and aluminium have almost the same pitch?</li>
+  <li><b>Heat sink:</b> The chip with 5 W may get no warmer than 50 °C, without a fan. Find dimensions that use as little
+    material as possible. What helps more: taller fins, more fins or thicker fins?</li>
 </ol>
 
 <div class="box tipp"><b>For teachers:</b> The calculation runs entirely on the school computer, without a cloud. You only
-need FreeCAD (tested with version 1.1), because it includes Gmsh and CalculiX. A mesh with around 10,000
+need FreeCAD (tested with versions 1.1 and 26.3), because it includes Gmsh and CalculiX. A mesh with around 10,000
 nodes takes 5–10 seconds on a normal laptop.</div>
 </main>
 </body>

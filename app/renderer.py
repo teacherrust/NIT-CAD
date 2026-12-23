@@ -1,4 +1,4 @@
-"""Startet OpenSCAD / PythonSCAD / FreeCAD / SolidCraft im Hintergrund und wertet die Ausgabe aus."""
+"""Startet PythonSCAD / FreeCAD / SolidCraft im Hintergrund und wertet die Ausgabe aus."""
 from __future__ import annotations
 
 import json
@@ -49,16 +49,12 @@ _PY_LOC = re.compile(r'File "(?:<string>|[^"]*modell\.py)", line (\d+)')
 
 HINTS = [
     ("top level object is empty",
-     t("Es wurde kein Körper erzeugt. (OpenSCAD: wird das Modul auch aufgerufen? "
-       "PythonSCAD: fehlt show(...)?)",
-       "No body was created. (OpenSCAD: is the module actually called? PythonSCAD: is show(...) missing?)")),
+     t("Es wurde kein Körper erzeugt. Fehlt show(...) am Ende?", "No body was created. Is show(...) missing at the end?")),
     ("not a 3D object",
      t("Das Ergebnis ist nur 2D. Für einen Körper z. B. linear_extrude(height=...) verwenden.",
        "The result is only 2D. To get a body, use e.g. linear_extrude(height=...).")),
-    ("syntax error", t("Syntaxfehler – oft fehlt ein ; oder eine Klammer.",
-                       "Syntax error – often a ; or a bracket is missing.")),
-    ("does not support child modules", t("Vermutlich fehlt ein ; am Ende der Zeile.",
-                                         "There is probably a ; missing at the end of the line.")),
+    ("syntax error", t("Syntaxfehler – oft fehlt eine Klammer oder ein Doppelpunkt.",
+                       "Syntax error – often a bracket or a colon is missing.")),
     ("FreeCADGui", t("In NIT-CAD läuft FreeCAD ohne Oberfläche – FreeCADGui nicht verwenden.",
                      "FreeCAD runs without its window in NIT-CAD – do not use FreeCADGui.")),
     ("BRep_API: command not done", t("Die Boolesche Operation ist fehlgeschlagen (Körper berühren sich nur oder sind ungültig).",
@@ -139,11 +135,10 @@ class Renderer(QObject):
         super().__init__(parent)
         self.render_dir = render_dir
         self.render_dir.mkdir(parents=True, exist_ok=True)
-        self.openscad = ToolInfo("openscad")
         self.pythonscad = ToolInfo("pythonscad")
         self.freecad = ToolInfo("freecad")
         self.solidcraft = ToolInfo("solidcraft")
-        self.extra_args = {"openscad": [], "pythonscad": []}
+        self.extra_args = {"pythonscad": []}
         self.solidcraft_allow_files = False
         self.timeout_s = 120
         self.include_dir: str = ""
@@ -155,9 +150,9 @@ class Renderer(QObject):
         self._timer.timeout.connect(self._on_timeout)
 
     # -- Werkzeuge
-    def set_tools(self, openscad: ToolInfo, pythonscad: ToolInfo, freecad: ToolInfo | None = None,
+    def set_tools(self, pythonscad: ToolInfo, freecad: ToolInfo | None = None,
                   solidcraft_tool: ToolInfo | None = None):
-        self.openscad, self.pythonscad = openscad, pythonscad
+        self.pythonscad = pythonscad
         if freecad is not None:
             self.freecad = freecad
         if solidcraft_tool is not None:
@@ -170,10 +165,7 @@ class Renderer(QObject):
             return self.freecad if self.freecad.ok else None
         if lang == "solidcraft":
             return self.solidcraft if self.solidcraft.ok else None
-        # .scad: das schnellere Programm (Manifold) bevorzugen; PythonSCAD rechnet .scad ebenso
-        cands = [t for t in (self.openscad, self.pythonscad) if t.ok]
-        cands.sort(key=lambda t: (not t.manifold, t.kind != "openscad"))
-        return cands[0] if cands else None
+        return None
 
     @property
     def busy(self) -> bool:
@@ -186,8 +178,7 @@ class Renderer(QObject):
         job = self._job
         tool = self.tool_for(lang)
         if tool is None:
-            need = {"python": "PythonSCAD", "freecad": "FreeCAD", "solidcraft": "SolidCraft"}.get(
-                lang, t("OpenSCAD oder PythonSCAD", "OpenSCAD or PythonSCAD"))
+            need = {"freecad": "FreeCAD", "solidcraft": "SolidCraft"}.get(lang, "PythonSCAD")
             self.finished.emit(RenderResult(False, lang, code, source, errors=[
                 (None, t(f"{need} wurde nicht gefunden. Pfad in den Einstellungen (⚙) eintragen.",
                          f"{need} was not found. Enter its path in the settings (⚙)."))]))
@@ -203,8 +194,8 @@ class Renderer(QObject):
             run_code = json.dumps(script, ensure_ascii=False, indent=1)
         else:
             run_code = code
-        src = self.render_dir / {"python": "modell.py", "freecad": "modell_freecad.py",
-                                 "solidcraft": "modell_solidcraft.json"}.get(lang, "modell.scad")
+        src = self.render_dir / {"freecad": "modell_freecad.py",
+                                 "solidcraft": "modell_solidcraft.json"}.get(lang, "modell.py")
         src.write_text(run_code, encoding="utf-8")
         resfile = self.render_dir / "ergebnis_solidcraft.json"
         if lang == "solidcraft":
@@ -288,11 +279,11 @@ class Renderer(QObject):
     def _on_timeout(self):
         info = dict(self._job_info)
         self.cancel(silent=True)
-        self.finished.emit(RenderResult(False, info.get("lang", "scad"), info.get("code", ""),
+        self.finished.emit(RenderResult(False, info.get("lang", "python"), info.get("code", ""),
                                         info.get("source", ""), errors=[
             (None, t(f"Abgebrochen nach {self.timeout_s} s – das Modell ist zu aufwendig",
                      f"Cancelled after {self.timeout_s} s – the model is too complex") +
-             (t(" (z. B. $fn verkleinern, minkowski() vermeiden).", " (e.g. reduce $fn, avoid minkowski()).") if info.get("lang") in ("scad", "python") else "."))]))
+             (t(" (z. B. fn verkleinern, minkowski() vermeiden).", " (e.g. reduce fn, avoid minkowski()).") if info.get("lang") == "python" else "."))]))
 
     def _on_error(self, job: int, err):
         if job != self._job or self._proc is None:

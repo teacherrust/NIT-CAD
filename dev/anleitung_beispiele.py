@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 MARK = re.compile(r"(<!--BEISPIEL:([\w.\-]+)-->)(.*?)(<!--/BEISPIEL-->)", re.S)
-SPRACHE = {".py": "python", ".scad": "openscad", ".json": "json"}
+SPRACHE = {".py": "python", ".json": "json"}
 
 
 def fill(page: Path) -> int:

@@ -21,11 +21,6 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 
 ## Für Schülerinnen und Schüler
 
-- [ ] **Technische Zeichnung: Fasen, Rundungen (R…) und Winkel** bemaßen; Maße auch rechts oder oben, wenn die
-  Hilfslinie von links quer durchs Teil liefe (z. B. Laschenbreite am Anhänger). In `app/zeichnung.py`.
-  *(mittel)*
-- [ ] **Technische Zeichnung: Schnittansicht** (z. B. A–A durch die Bohrungen) für Teile mit vielen verdeckten
-  Kanten. *(mittel)*
 - [ ] **Laser-Export an einem echten Lasercutter der Schule ausprobieren** und die Anleitung ergänzen. Bisher
   geprüft mit Inkscape 1.4; LightBurn, Trotec Ruby, xTool Creative Space und RDWorks nur nach deren
   Handbüchern. *(klein)*
@@ -34,8 +29,8 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 - [ ] **Hilfe für den 3D-Druck:** Gewicht und Filamentverbrauch aus dem Volumen (Dichte je Material, Füllung),
   Warnung, wenn das Teil nicht aufs Druckbett passt (Druckbettgröße als Einstellung). *(klein bis mittel)*
 - [ ] **In ein anderes Werkzeug übersetzen:** Ein Menüpunkt unter 💬 An Chat bittet die KI, den Code z. B. von
-  OpenSCAD nach FreeCAD zu übertragen. Gut zum Vergleichen der CAD-Sprachen. Ansatz: neuer Textbaustein in
-  `app/prompts.py` wie `explain_report`. *(klein)*
+  PythonSCAD nach FreeCAD zu übertragen. Gut zum Vergleichen der CAD-Sprachen. Ansatz: `translate_openscad` in
+  `app/prompts.py` macht das schon für alte OpenSCAD-Dateien. *(klein)*
 - [ ] **Soll-Ist-Vergleich:** Die Lehrkraft gibt Zielmaße oder ein Zielmodell (STL) vor, NIT-CAD vergleicht
   Größe und Volumen mit dem eigenen Modell und gibt eine Rückmeldung („2 mm zu breit“). Daten liefert schon das
   `loaded`-Signal der 3D-Ansicht (`size`, `volume`). *(mittel)*
@@ -52,19 +47,11 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
   rechnet `app/fem_panel.py` schon aus. *(klein bis mittel)*
 - [ ] **Zwei Varianten nebeneinander vergleichen:** Spannung, Verformung und Masse zweier Fassungen aus dem
   Verlauf. *(mittel)*
-- [ ] **Mehr FEM:** mehrere Kräfte gleichzeitig, Eigenfrequenzen (Modalanalyse), Wärme. CalculiX kann das, die
-  Vorbereitung steckt in `app/fem_runner.py`. *(mittel bis groß)*
 
 ## Größere Projekte
 
-- [ ] **Sechster Reiter mit build123d oder CadQuery:** Python-CAD-Bibliotheken, die sich mit pip installieren
-  lassen, also ohne eigenes CAD-Programm. Sie liefern echtes STEP, damit ginge auch FEM. Ansatz: neuer Eintrag in
-  `app/modes.py`, Runner wie `app/freecad_runner.py`, Erkennung in `app/codeutil.py`, Start-Anweisung in
-  `app/prompts.py`. *(mittel)*
-- [ ] **Englische Oberfläche:** für bilinguale Klassen und Schulen außerhalb Deutschlands. Texte sammeln (Qt
-  `tr()` oder eigene Tabelle), Anleitung übersetzen. *(groß)*
-- [ ] **Browser-Version für iPads und Chromebooks**, ohne Installation. Zum Beispiel OpenSCAD als WebAssembly,
-  die 3D-Ansicht gibt es schon in three.js. *(sehr groß)*
+- [ ] **Browser-Version für iPads und Chromebooks**, ohne Installation. Kommt ganz zum Schluss. Die 3D-Ansicht gibt es
+  schon in three.js. *(sehr groß)*
 
 ## So arbeiten wir
 
@@ -103,13 +90,17 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 - [x] <sub>**Messen in der 3D-Ansicht** (Knopf 📏 Messen, `app/viewer/viewer.js`, Signal `measured`).</sub>
 - [x] <sub>**Technische Zeichnung** (`app/zeichnung.py`, `app/zeichnung_runner.py` für FreeCAD TechDraw,
   `app/zeichnung_dialog.py`), mit Lagemaßen der Bohrungen und Stufen (`massplan`): Maßketten, Teilungen,
-  Sacklochtiefe, kurze Maße neben dem Pfeil.</sub>
+  Sacklochtiefe, kurze Maße neben dem Pfeil. Dazu Rundungen, Fasen und Winkel (`app/zeichnung_merkmale.py`, Platz für
+  die Beschriftung in `app/zeichnung_schilder.py`) und der Schnitt A–A (`app/zeichnung_schnitt.py`).</sub>
 - [x] <sub>**Laserschneider-Export (DXF/SVG)** (`app/laser.py`): Schnitt an einer Stelle, Schatten und Gravur;
   mit Inkscape 1.4 geprüft.</sub>
 - [x] <sub>**Modell mit einem Klick im Slicer öffnen** (`app/slicer.py`, Knopf 🖨 in der 3D-Ansicht).</sub>
 - [x] <sub>**Lernprotokoll als PDF** (`lernprotokoll.pdf` im Abgabe-Paket, `abgabe.protokoll_pdf`).</sub>
 - [x] <sub>**Aufgabensammlung** (`app/anleitung/aufgaben.html`, `docs/anleitung/aufgaben.md`, Lösungen
   `app/beispiele/aufgabe*`, Tests in `tests/test_aufgaben.py`).</sub>
+- [x] <sub>**Englische Oberfläche** (1.4.0): `app/sprache.py`, Unterordner `en/`, Prüfung in `tests/test_sprache.py`.</sub>
+- [x] <sub>**Mehr FEM:** mehrere Kräfte, Eigenfrequenzen und Wärme (`app/fem_runner.py`, `app/fem_panel.py`), mit den
+  Formeln verglichen in `tests/test_fem_rechnet.py`.</sub>
 - [x] <sub>**main.py aufgeteilt:** Die Teile des Hauptfensters liegen in `app/fenster_*.py`,
   `app/einstellungen_dialog.py` und `app/selbsttest.py` (Übersicht im README unter „Für Entwickler“). Neue
   Methoden kommen in die passende Datei; `MainWindow` erbt sie über die Mixin-Klassen.</sub>

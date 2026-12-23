@@ -1,4 +1,4 @@
-// 3D-Ansicht für die CAD-Werkbank (three.js, Z-Achse nach oben wie in OpenSCAD)
+// 3D-Ansicht für die CAD-Werkbank (three.js, Z-Achse nach oben)
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
@@ -149,7 +149,7 @@ const VIEWS = {
   top: new THREE.Vector3(0, -0.0001, 1),
 };
 
-function setView(name) {
+function setView(name, rand = 1.15) {       // rand: so viel Luft bleibt um das Teil
   const center = bbox.getCenter(new THREE.Vector3());
   let dir;
   if (name === 'fit' || !VIEWS[name]) {
@@ -173,7 +173,7 @@ function setView(name) {
     const depth = p.z + 1;
     dist = Math.max(dist, depth + Math.abs(p.x) / tanH, depth + Math.abs(p.y) / tanV);
   }
-  dist = Math.max(dist * 1.15, 10);
+  dist = Math.max(dist * rand, 10);
   controls.target.copy(center);
   camera.position.copy(center).addScaledVector(dir, dist);
   camera.near = dist / 1000;
@@ -261,8 +261,10 @@ function useBox(box, fit) {
 
 // ------------------------------------------------------------------ FEM: Flächen wählen
 let faceGroup = null, faceData = null, faceMesh = null, vertFace = null, pickMode = null, hoverFace = -1;
-let faceState = { fixed: new Set(), load: new Set(), dir: null };
-const FACE_COL = { none: [0.95, 0.79, 0.30], fixed: [0.15, 0.39, 0.92], load: [0.86, 0.15, 0.15] };
+// loads: je Kraft bzw. Wärmequelle { faces, dir, label, arrow, active } (dir null = senkrecht in die Fläche)
+let faceState = { fixed: new Set(), loads: [] };
+const FACE_COL = { none: [0.95, 0.79, 0.30], fixed: [0.15, 0.39, 0.92], load: [0.86, 0.15, 0.15],
+  other: [0.95, 0.52, 0.48], both: [0.55, 0.20, 0.75] };   // other: gehört zu einer anderen Kraft als der gewählten
 
 let faceLoadSeq = 0, faceInfo = [];
 
@@ -319,7 +321,7 @@ async function loadFaces(url, state) {
     scene.add(faceGroup);
     geom.computeBoundingBox();
     useBox(geom.boundingBox, !hasModel);
-    setFaceStates({ fixed: [...faceState.fixed], load: [...faceState.load], dir: faceState.dir });
+    setFaceStates({ fixed: [...faceState.fixed], loads: faceState.loads });
     setDisplay('faces');
     post('faces_loaded', { url, faces: d.faces.length });
   } catch (e) {
@@ -328,34 +330,70 @@ async function loadFaces(url, state) {
 }
 
 function setFaceStates(s) {
-  faceState = { fixed: new Set(s.fixed || []), load: new Set(s.load || []), dir: s.dir || null };
+  faceState = { fixed: new Set(s.fixed || []), loads: s.loads || [] };
   if (!faceMesh) return;
   colorFaces();
-  // Kraftpfeile: einer je Kraftfläche (Zug: beginnt an der Fläche, Druck: zeigt auf die Fläche)
   const arrows = faceGroup.children[2];
+  arrows.traverse(o => o.isSprite && (o.material.map.dispose(), o.material.dispose()));
   arrows.clear();
   const diag = bbox.getSize(new THREE.Vector3()).length();
-  for (const i of faceState.load) {
-    const f = faceData.faces[i];
-    if (!f || !faceInfo[i]) continue;
-    const info = faceInfo[i];
-    const dir = faceState.dir ? new THREE.Vector3(...faceState.dir) : info.n.clone().multiplyScalar(-1);
-    if (dir.lengthSq() < 1e-9) continue;
-    dir.normalize();
-    const len = Math.max(diag * 0.18, 4);
-    const nd = info.n.dot(dir);              // > 0: Kraft zieht von der Fläche weg
-    let origin;
-    if (nd < -0.15 && f.t === 'Plane') {
-      // Druck auf eine ebene Fläche: Pfeilspitze in der Flächenmitte
-      origin = new THREE.Vector3(...f.c).addScaledVector(dir, -len);
-    } else {
-      // Zug: Pfeil beginnt an der Fläche (an ihrem äußersten Rand in Kraftrichtung).
-      // Sonst: Pfeilspitze an dem Rand, auf den die Kraft trifft.
-      const p = extremePoint(info.verts, nd > 0.05 ? dir : dir.clone().negate(), diag * 0.02);
-      origin = nd > 0.05 ? p : p.addScaledVector(dir, -len);
-    }
-    arrows.add(new THREE.ArrowHelper(dir, origin, len, 0xdc2626, len * 0.3, len * 0.16));
+  // gleiche Fläche und Richtung: ein Pfeil mit gemeinsamer Beschriftung („F1 + F2“)
+  const marks = new Map();
+  for (const load of faceState.loads) for (const i of load.faces) {
+    const key = `${i}|${load.arrow === false ? '' : load.dir}`, m = marks.get(key);
+    if (m) marks.set(key, { ...m, label: `${m.label} + ${load.label}`, active: m.active !== false || load.active !== false });
+    else marks.set(key, { ...load, face: i });
   }
+  for (const m of marks.values()) addLoadMark(arrows, m, m.face, diag);
+}
+
+// Beschriftung im 3D-Bild, immer lesbar vor dem Teil
+function textSprite(text, height, color) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), font = '600 44px system-ui, sans-serif';
+  g.font = font;
+  cv.width = Math.ceil(g.measureText(text).width) + 28; cv.height = 60;
+  g.font = font; g.textBaseline = 'middle';
+  g.fillStyle = color; g.beginPath(); g.roundRect(0, 0, cv.width, cv.height, 14); g.fill();
+  g.fillStyle = '#ffffff'; g.fillText(text, 14, 32);
+  const map = new THREE.CanvasTexture(cv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true }));
+  sp.scale.set(height * cv.width / cv.height, height, 1);
+  sp.renderOrder = 10;
+  return sp;
+}
+
+// Kraft: Pfeil je Fläche (Zug: beginnt an der Fläche, Druck: zeigt auf die Fläche). Wärme: nur die Beschriftung.
+function addLoadMark(arrows, load, i, diag) {
+  const f = faceData.faces[i], info = faceInfo[i];
+  if (!f || !info) return;
+  const len = Math.max(diag * 0.18, 4), color = load.active === false ? '#e2857d' : '#dc2626';
+  const label = pos => {
+    if (!load.label) return;
+    const sp = textSprite(load.label, diag * 0.055, color);
+    sp.position.copy(pos);
+    arrows.add(sp);
+  };
+  if (load.arrow === false) {
+    label(new THREE.Vector3(...f.c).addScaledVector(info.n, diag * 0.05));
+    return;
+  }
+  const dir = load.dir ? new THREE.Vector3(...load.dir) : info.n.clone().multiplyScalar(-1);
+  if (dir.lengthSq() < 1e-9) return;
+  dir.normalize();
+  const nd = info.n.dot(dir);              // > 0: Kraft zieht von der Fläche weg
+  let origin;
+  if (nd < -0.15 && f.t === 'Plane') {
+    // Druck auf eine ebene Fläche: Pfeilspitze in der Flächenmitte
+    origin = new THREE.Vector3(...f.c).addScaledVector(dir, -len);
+  } else {
+    // Zug: Pfeil beginnt an der Fläche (an ihrem äußersten Rand in Kraftrichtung).
+    // Sonst: Pfeilspitze an dem Rand, auf den die Kraft trifft.
+    const p = extremePoint(info.verts, nd > 0.05 ? dir : dir.clone().negate(), diag * 0.02);
+    origin = nd > 0.05 ? p : p.addScaledVector(dir, -len);
+  }
+  arrows.add(new THREE.ArrowHelper(dir, origin, len, color, len * 0.3, len * 0.16));
+  label(origin.clone().addScaledVector(dir, nd > 0.05 ? len * 1.2 : -len * 0.2));
 }
 
 // Mittelpunkt der Flächenpunkte, die in Richtung d am weitesten außen liegen
@@ -373,10 +411,13 @@ function extremePoint(verts, d, tol) {
 }
 
 function colorFaces() {
-  const col = faceMesh.geometry.getAttribute('color');
+  const col = faceMesh.geometry.getAttribute('color'), loaded = new Map();
+  for (const load of faceState.loads)
+    for (const f of load.faces) if (load.active !== false || !loaded.has(f)) loaded.set(f, load.active !== false);
   for (let v = 0; v < vertFace.length; v++) {
-    const f = vertFace[v];
-    let c = faceState.fixed.has(f) ? FACE_COL.fixed : faceState.load.has(f) ? FACE_COL.load : FACE_COL.none;
+    const f = vertFace[v], fix = faceState.fixed.has(f);
+    let c = fix && loaded.has(f) ? FACE_COL.both : fix ? FACE_COL.fixed
+      : loaded.has(f) ? (loaded.get(f) ? FACE_COL.load : FACE_COL.other) : FACE_COL.none;
     if (f === hoverFace) c = c.map(x => Math.min(1, x * 0.75 + 0.35));
     col.setXYZ(v, c[0], c[1], c[2]);
   }
@@ -567,7 +608,8 @@ renderer.domElement.addEventListener('pointermove', ev => {
 renderer.domElement.addEventListener('pointerleave', () => { if (measureOn) setMeasureHover(null); });
 
 // ------------------------------------------------------------------ FEM: Ergebnis
-let femGroup = null, femData = null, femMesh = null, femOpts = { q: 'vm', scale: 1 };
+// q: vm (Spannung) | u (Verschiebung) | t (Temperatur) | mode (Eigenform Nummer „mode“, mit play bewegt)
+let femGroup = null, femData = null, femMesh = null, femOpts = { q: 'vm', scale: 1 }, femPlay = false;
 
 function colormap(t) {   // blau → cyan → grün → gelb → rot (übliche FEM-Farben)
   const stops = [[0.05, 0.19, 0.84], [0.0, 0.75, 0.95], [0.1, 0.8, 0.25], [0.98, 0.86, 0.1], [0.86, 0.1, 0.1]];
@@ -581,10 +623,7 @@ async function loadFem(url, opts) {
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     femData = await res.json();
-    const n = femData.S.length;
-    femData.ulen = new Float32Array(n);
-    for (let i = 0; i < n; i++)
-      femData.ulen[i] = Math.hypot(femData.U[3 * i], femData.U[3 * i + 1], femData.U[3 * i + 2]);
+    const n = femData.P.length / 3;
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
     geom.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
@@ -605,7 +644,7 @@ async function loadFem(url, opts) {
     const s = femData.summary;
     const mark = new THREE.Mesh(new THREE.SphereGeometry(Math.max(bbox.getSize(new THREE.Vector3()).length() * 0.012, 0.15), 16, 12),
       new THREE.MeshBasicMaterial({ color: 0x111827 }));
-    mark.position.set(...s.vm_max_at);
+    mark.position.set(...(s.vm_max_at || [0, 0, 0]));
     mark.name = 'maxmark';
     femGroup.add(mark);
     scene.add(femGroup);
@@ -618,37 +657,58 @@ async function loadFem(url, opts) {
   }
 }
 
+let femPose = null;
 function setFem(opts) {
   femOpts = { ...femOpts, ...opts };
   if (femData) updateFem();
 }
 
+function lengths(U) {
+  const len = new Float32Array(U.length / 3);
+  for (let i = 0; i < len.length; i++) len[i] = Math.hypot(U[3 * i], U[3 * i + 1], U[3 * i + 2]);
+  return len;
+}
+
 function updateFem() {
-  const d = femData, n = d.S.length, sc = femOpts.scale;
+  const d = femData, n = d.P.length / 3, q = femOpts.q, form = q === 'mode' ? d.modes[femOpts.mode || 0] : null;
+  const U = form ? form.U : d.U || new Float32Array(n * 3);
+  // Eigenform: Auslenkung ist auf 1 normiert, gezeigt mit 7 % der Teilgröße
+  const sc = form ? 0.07 * bbox.getSize(new THREE.Vector3()).length() : femOpts.scale;
   const pos = femMesh.geometry.getAttribute('position'), col = femMesh.geometry.getAttribute('color');
-  const vals = femOpts.q === 'u' ? d.ulen : d.S;
+  const vals = form || q === 'u' ? lengths(U) : q === 't' ? d.temp : d.S;
+  femPlay = !!(form && femOpts.play);
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < n; i++) { lo = Math.min(lo, vals[i]); hi = Math.max(hi, vals[i]); }
-  if (femOpts.q === 'vm' && femOpts.max > 0) hi = femOpts.max;   // Skala begrenzen (z. B. Streckgrenze)
+  if (form) { lo = 0; hi = 1; }
+  if (q === 'vm' && femOpts.max > 0) hi = femOpts.max;   // Skala begrenzen (z. B. Streckgrenze)
   const span = hi - lo || 1;
   for (let i = 0; i < n; i++) {
-    pos.setXYZ(i, d.P[3 * i] + sc * d.U[3 * i], d.P[3 * i + 1] + sc * d.U[3 * i + 1], d.P[3 * i + 2] + sc * d.U[3 * i + 2]);
     const c = colormap((vals[i] - lo) / span);
     col.setXYZ(i, c[0], c[1], c[2]);
   }
-  pos.needsUpdate = col.needsUpdate = true;
+  col.needsUpdate = true;
+  femPose = f => {
+    for (let i = 0; i < 3 * n; i++) pos.array[i] = d.P[i] + f * sc * U[i];
+    pos.needsUpdate = true;
+  };
+  femPose(1);
   femMesh.geometry.computeVertexNormals();
   femMesh.geometry.computeBoundingSphere();
-  femGroup.getObjectByName('ghost').visible = sc > 1.0001;
-  femGroup.getObjectByName('maxmark').visible = femOpts.q === 'vm';
+  femMesh.frustumCulled = !form;
+  femGroup.getObjectByName('ghost').visible = !!form || (sc > 1.0001 && !!d.U);
+  femGroup.getObjectByName('maxmark').visible = q === 'vm';
   const fmt = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3)).replace('.', txt(',', '.'));
-  const title = femOpts.q === 'u' ? txt('Verschiebung in mm', 'Displacement in mm')
+  const hz = f => f.toLocaleString(LOCALE, { maximumFractionDigits: f < 100 ? 1 : 0 });
+  const title = form ? txt(`Eigenform ${(femOpts.mode || 0) + 1}: ${hz(form.f)} Hz<br>Auslenkung (relativ)`,
+      `Mode ${(femOpts.mode || 0) + 1}: ${hz(form.f)} Hz<br>Amplitude (relative)`)
+    : q === 'u' ? txt('Verschiebung in mm', 'Displacement in mm')
+    : q === 't' ? txt('Temperatur in °C', 'Temperature in °C')
     : txt('Vergleichsspannung<br>(von Mises) in N/mm²', 'Equivalent stress<br>(von Mises) in N/mm²');
   const ticks = [];
   for (let k = 4; k >= 0; k--) ticks.push(`<div>${fmt(lo + span * k / 4)}${k === 4 && femOpts.q === 'vm' && femOpts.max > 0 ? ' +' : ''}</div>`);
   document.getElementById('legend').innerHTML =
     `<b>${title}</b><div class="lg"><div class="grad"></div><div class="ticks">${ticks.join('')}</div></div>` +
-    (sc > 1.0001 ? `<div class="sc">${txt(`Verformung ${sc.toLocaleString(LOCALE)}-fach überhöht`,
+    (sc > 1.0001 && !form && d.U ? `<div class="sc">${txt(`Verformung ${sc.toLocaleString(LOCALE)}-fach überhöht`,
       `Deformation exaggerated ${sc.toLocaleString(LOCALE)}×`)}</div>` : '') +
     (femOpts.q === 'vm' ? `<div class="sc">● ${txt('größte Spannung', 'largest stress')}</div>` : '');
 }
@@ -657,6 +717,11 @@ function setBanner(text, kind) {
   const b = document.getElementById('banner');
   b.className = kind || '';
   b.textContent = text || '';
+}
+
+// Schwingung zeigen: immer gleich langsam, die echte Frequenz steht in der Legende
+function animateFem() {
+  if (femPlay && display === 'fem' && femPose) femPose(Math.sin(performance.now() / 1000 * 2 * Math.PI * 0.8));
 }
 
 function snapshot() {
@@ -721,6 +786,7 @@ setView('iso');
 
 renderer.setAnimationLoop(() => {
   controls.update();
+  animateFem();
   renderer.render(scene, camera);
   placeMeasureTag();
 });

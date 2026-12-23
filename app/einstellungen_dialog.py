@@ -47,8 +47,7 @@ class SettingsDialog(QDialog):
             b.clicked.connect(lambda _=False, u=url: self.url.setText(u))
             cl.addWidget(b)
         form.addRow(t("KI-Chat-Adresse:", "AI chat address:"), chat_row)
-        o, p, f, sc = win.tools
-        self.scad = self._path_row(form, "OpenSCAD:", cfg.get("openscad_path", ""), o)
+        p, f, sc = win.tools
         self.pyscad = self._path_row(form, "PythonSCAD:", cfg.get("pythonscad_path", ""), p)
         self.freecad = self._path_row(form, "FreeCAD:", cfg.get("freecad_path", ""), f)
         self.solidcraft = self._path_row(form, "SolidCraft:", cfg.get("solidcraft_path", ""), sc)

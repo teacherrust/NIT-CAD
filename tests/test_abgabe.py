@@ -6,15 +6,15 @@ from abgabe import Abgabe, Fassung
 
 
 def _abgabe(**k):
-    werte = dict(name="Jörg Müller-Lüdenscheidt", klasse="9b", aufgabe="Handyhalter", reiter="OpenSCAD",
-                 lang="scad", code="cube(10); // <b>fett</b>", zeit=1765400000, masse=[10, 10, 10], volumen=1000)
+    werte = dict(name="Jörg Müller-Lüdenscheidt", klasse="9b", aufgabe="Handyhalter", reiter="PythonSCAD",
+                 lang="python", code="show(cube(10))  # <b>fett</b>", zeit=1765400000, masse=[10, 10, 10], volumen=1000)
     werte.update(k)
     return Abgabe(**werte)
 
 
 def test_dateiname_ohne_sonderzeichen():
     name = abgabe.dateiname(_abgabe())
-    assert name.startswith("Abgabe_Joerg_Mueller-Luedenscheidt_9b_OpenSCAD_")
+    assert name.startswith("Abgabe_Joerg_Mueller-Luedenscheidt_9b_PythonSCAD_")
     assert name.endswith(".zip")
     assert abgabe.sicherer_name("  ") == "ohne_Name"
     assert abgabe.sicherer_name("../../C:\\Windows") == "C_Windows"
@@ -30,8 +30,8 @@ def test_inhalt(tmp_path):
                               bild=b"\x89PNG-ansicht", fassungen=fassungen)
     with zipfile.ZipFile(ziel) as z:
         namen = set(z.namelist())
-        assert {"uebersicht.html", "info.txt", "code.scad", "modell.stl", "ansicht.png",
-                "verlauf/v0001.scad", "verlauf/v0001.png", "verlauf/v0002.scad"} <= namen
+        assert {"uebersicht.html", "info.txt", "code.py", "modell.stl", "ansicht.png",
+                "verlauf/v0001.py", "verlauf/v0001.png", "verlauf/v0002.py"} <= namen
         assert "verlauf/v0002.png" not in namen and "modell.step" not in namen
         seite = z.read("uebersicht.html").decode()
         info = z.read("info.txt").decode()

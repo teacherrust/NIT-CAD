@@ -1,5 +1,5 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · Lehrkräfte · [English](en/lehrkraefte.md)
 
 # Für Lehrkräfte
@@ -11,23 +11,22 @@
 
 | Stufe, Fach | Reiter | Idee |
 |---|---|---|
-| ab Klasse 7, Technik/NwT | OpenSCAD | Einkaufswagenchip, Namensschild, Stifthalter. Die KI schreibt, die Klasse ändert mit Reglern und druckt. |
+| ab Klasse 7, Technik/NwT | PythonSCAD | Einkaufswagenchip, Namensschild, Stifthalter. Die KI schreibt, die Klasse ändert mit Reglern und druckt. |
 | ab Klasse 7, Technik/NwT | alle | Flache Teile für den Lasercutter: Schlüsselanhänger, Steckverbindungen, Gehäuse aus 3-mm-Sperrholz. → [Lasercutter](README.md#lasercutter-umriss-als-svg-oder-dxf) |
 | Mittelstufe, Informatik | PythonSCAD | Schleifen und Funktionen: ein Chip für jeden Namen der Klasse, Muster mit Zufall. |
 | Mittel-/Oberstufe, NwT | FreeCAD, SolidCraft | Technische Teile mit Rundungen und Bohrungen, STEP-Austausch mit Onshape. |
-| Oberstufe, Physik/NwT | FEM | Biegebalken nachrechnen, Werkstoffe vergleichen, Kerbwirkung, Leichtbau. → [FEM](fem.md) |
+| Oberstufe, Physik/NwT | FEM | Biegebalken nachrechnen, Werkstoffe vergleichen, Kerbwirkung, Leichtbau, Stimmgabel, Kühlkörper. → [FEM](fem.md) |
 | CAD-Kurs | Onshape | FeatureScript und die Feature-Historie eines Industrie-CAD. |
 
 ## AIS.chat-Dialogpartner
 
-Unter **🎓 Lehrkräfte** (links unten) gibt es fünf Vorlagen:
+Unter **🎓 Lehrkräfte** (links unten) gibt es vier Vorlagen:
 
 | Vorlage | Wofür |
 |---|---|
 | Konstruktionspartner – FreeCAD | Python-Skript im professionellen CAD, Rundungen, STEP, FEM |
 | Konstruktionspartner – SolidCraft | parametrisches CAD mit Skizze, Extrusion und Zeitleiste; JSON-Befehle; STEP, FEM |
-| Konstruktionspartner – PythonSCAD | Informatik: Variablen, Schleifen und Funktionen |
-| Konstruktionspartner – OpenSCAD | einfacher Einstieg ab Klasse 7; die KI schreibt, die Klasse passt mit Reglern an |
+| Konstruktionspartner – PythonSCAD | einfacher Einstieg ab Klasse 7: die KI schreibt, die Klasse passt mit Reglern an; Informatik: Variablen, Schleifen und Funktionen |
 | Konstruktionspartner – Onshape | FeatureScript, Feature-Historie, Arbeit im Industrie-CAD |
 
 ### Fertige Dialogpartner in AIS.chat
@@ -39,7 +38,6 @@ Diese Dialogpartner sind schon in AIS.chat eingerichtet:
 | Free – deine CAD-Konstrukteurin (FreeCAD) | [in AIS.chat öffnen](https://app.ais-chat.schule/characters/74a7e78d-ef0f-409b-ac15-618fabcdebb1) |
 | Kim – deine CAD-Konstrukteurin (SolidCraft) | [in AIS.chat öffnen](https://app.ais-chat.schule/characters/7f9043e2-c4bf-409a-9704-bdabdada3129) |
 | Ronja – deine CAD-Konstrukteurin (PythonSCAD) | [in AIS.chat öffnen](https://app.ais-chat.schule/characters/648dca8d-701c-4200-9db8-d71588d94a00) |
-| Ranya – deine CAD-Konstrukteurin (OpenSCAD) | [in AIS.chat öffnen](https://app.ais-chat.schule/characters/d432513e-0436-4817-886d-34b3a5a517ef) |
 | Helene – deine CAD-Konstrukteurin (Onshape) | [in AIS.chat öffnen](https://app.ais-chat.schule/characters/c089f04e-0145-4cc4-9ebe-6b23236d37c7) |
 
 > **Hinweis:** Sie müssen in dem Browser, in dem Sie den Link öffnen, bei AIS.chat als Lehrkraft angemeldet sein.
@@ -47,13 +45,13 @@ Diese Dialogpartner sind schon in AIS.chat eingerichtet:
 > NIT-CAD öffnen Sie die Dialogpartner unter **🎓 Lehrkräfte → Fertig in AIS.chat öffnen: …** oder im
 > Vorlagen-Fenster mit **In AIS.chat öffnen**. Beides öffnet Ihren Standard-Browser.
 
-**Warum ein Bot je Werkzeug und nicht einer für alles?** Es sind fünf verschiedene Sprachen. Ein Bot, der nur
+**Warum ein Bot je Werkzeug und nicht einer für alles?** Es sind vier verschiedene Sprachen. Ein Bot, der nur
 eine davon kennt, vermischt sie nicht, braucht eine kürzere Anweisung und schreibt deutlich zuverlässigeren
 Code. Die Klasse bekommt nur den Link zu dem Werkzeug, mit dem sie gerade arbeitet. NIT-CAD erkennt die Sprache
 am Code und wechselt den Reiter selbst.
 
 **Bilingualer Unterricht:** Stellen Sie NIT-CAD unter **⚙ Optionen → Sprache / Language** auf *English* um. Dann sind auch
-die Beispiele, die Aufgaben, die Start-Anweisungen und die fünf Vorlagen englisch, und die KI antwortet auf Englisch. Die
+die Beispiele, die Aufgaben, die Start-Anweisungen und die vier Vorlagen englisch, und die KI antwortet auf Englisch. Die
 fertigen Dialogpartner in der Tabelle oben antworten auf Deutsch. Für englische legen Sie mit der englischen Vorlage einen
 eigenen Dialogpartner an:
 
@@ -91,7 +89,7 @@ Gespeichert wird sie in `Dokumente\NIT-CAD\Abgaben`.
 |---|---|
 | `uebersicht.html` | Eine Seite für den Browser mit Name, Aufgabe, Maßen, Bild, Code und allen Fassungen aus dem Verlauf. Mit einem Klick auf eine Fassung erscheint ihr Code. Die Bilder stecken in der Seite selbst. |
 | `info.txt` | Die Angaben als Text |
-| `code.py`, `code.scad`, … | der aktuelle Code |
+| `code.py`, `code.json`, … | der aktuelle Code |
 | `modell.stl`, `modell.step` | das Modell zum Drucken oder Weiterbearbeiten (STEP nur FreeCAD und SolidCraft) |
 | `ansicht.png` | Bild der 3D-Ansicht |
 | `lernprotokoll.pdf` | Das Lernprotokoll zum Ausdrucken oder Abheften: Angaben, eigene Gedanken, Bild, alle Fassungen mit Vorschaubild und den geänderten Codezeilen (+/−), am Ende der fertige Code. Voreingestellt. |

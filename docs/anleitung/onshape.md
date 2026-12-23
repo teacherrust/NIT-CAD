@@ -1,5 +1,5 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · Onshape · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · Onshape · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md) · [English](en/onshape.md)
 
 # Reiter Onshape
@@ -17,7 +17,7 @@ Skript über die Onshape-Schnittstelle (API) in ein Onshape-Dokument und zeigt d
 
 | Übernommen, noch nicht gesendet | Nach ▶ Berechnen, von Onshape gerechnet |
 |---|---|
-| ![Reiter Onshape vor dem Senden](../../app/anleitung/img/onshape_reiter.png?v=1.4.0) | ![Von Onshape berechnet](../../app/anleitung/img/onshape_ergebnis.png?v=1.4.0) |
+| ![Reiter Onshape vor dem Senden](../../app/anleitung/img/onshape_reiter.png?v=1.5.0) | ![Von Onshape berechnet](../../app/anleitung/img/onshape_ergebnis.png?v=1.5.0) |
 
 ## Zwei Wege nach Onshape
 

@@ -18,11 +18,14 @@ FC_HINT = re.compile(
 
 SC_HINT = re.compile(r'"command"\s*:\s*"(parameters|sketch|solid|construct|body)\.')
 
+SCAD_ENDE = re.compile(r";\s*(//.*)?$|^\s*(module|function)\s+\w+\s*\(|\)\s*\{\s*$", re.M)
+
 FENCE_LANGS = ("openscad", "scad", "python", "py", "pythonscad", "freecad", "featurescript", "fs", "json", "solidcraft")
 
 
 def detect_mode(code: str) -> str:
-    """'scad', 'python' (PythonSCAD), 'freecad', 'onshape' (FeatureScript) oder 'solidcraft' (JSON-Befehle)."""
+    """'python' (PythonSCAD), 'freecad', 'onshape' (FeatureScript) oder 'solidcraft' (JSON-Befehle). OpenSCAD-Code
+    ('scad') hat keinen Reiter mehr; NIT-CAD bietet an, ihn von der KI übersetzen zu lassen (fenster_chat.py)."""
     if SC_HINT.search(code) and code.lstrip()[:1] in "{[/":
         return "solidcraft"
     if FS_HINT.search(code):
@@ -33,9 +36,7 @@ def detect_mode(code: str) -> str:
         return "freecad"
     if PY_SYNTAX.search(code) and not re.search(r";\s*$", code, re.M):
         return "python"
-    if re.search(r"\.show\(\)|\bshow\(", code) and ";" not in code:
-        return "python"
-    return "scad"
+    return "scad" if SCAD_HINTS.search(code) and SCAD_ENDE.search(code) else "python"
 
 
 detect_lang = detect_mode   # alter Name

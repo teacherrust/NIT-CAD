@@ -135,10 +135,10 @@ import sprache, abgabe, modes, prompts, fem, laser, zeichnung
 from renderer import RenderResult
 print(sprache.kuerzel(), sprache.t("ja", "yes"), sprache.dezimal("2.5"), sprache.tausender(12345))
 print(sprache.herkunft("Verlauf v3"), sprache.herkunft("Chat"), sprache.herkunft("Beispiel"))
-print(prompts.START["scad"][:26])
+print(prompts.START["python"][:26])
 print(modes.BY_KEY["onshape"].missing_hint)
 print(fem.WERKSTOFFE[0].name, fem.WERKSTOFFE[0].sicher, zeichnung.zahl(2.5), zeichnung.NAMEN["vorn"])
-print(RenderResult(True, "scad", seconds=1).summary())
+print(RenderResult(True, "python", seconds=1).summary())
 print(abgabe.UEBERSICHT, abgabe.PROTOKOLL)
 """, tmp_path)
     assert aus.splitlines() == [

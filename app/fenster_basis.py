@@ -15,14 +15,16 @@ ICON = APP_DIR / "icons" / "nitcad_256.png"
 
 # Beispiele aus der Anleitung (nitcad:beispiel/<name>): Name → (Reiter, Datei in app/beispiele)
 BEISPIELE = {"freecad": ("freecad", "chip_freecad.py"), "solidcraft": ("solidcraft", "chip_solidcraft.json"),
-             "python": ("python", "chip_pythonscad.py"), "scad": ("scad", "chip_openscad.scad"),
+             "python": ("python", "chip_pythonscad.py"),
              "onshape": ("onshape", "chip_onshape.fs"), "balken": ("freecad", "balken_freecad.py"),
+             "stimmgabel": ("freecad", "stimmgabel_freecad.py"),
+             "kuehlkoerper": ("freecad", "kuehlkoerper_freecad.py"),
              # Musterlösungen der Aufgabensammlung (anleitung/aufgaben.html)
-             "namensschild": ("scad", "aufgabe1_namensschild.scad"),
-             "untersetzer": ("scad", "aufgabe2_untersetzer.scad"),
+             "namensschild": ("python", "aufgabe1_namensschild_pythonscad.py"),
+             "untersetzer": ("python", "aufgabe2_untersetzer_pythonscad.py"),
              "stiftehalter": ("freecad", "aufgabe3_stiftehalter_freecad.py"),
-             "handystaender": ("scad", "aufgabe4_handystaender.scad"),
-             "bohrerstaender": ("scad", "aufgabe5_bohrerstaender.scad"),
+             "handystaender": ("python", "aufgabe4_handystaender_pythonscad.py"),
+             "bohrerstaender": ("python", "aufgabe5_bohrerstaender_pythonscad.py"),
              "winkel": ("freecad", "aufgabe6_winkel_freecad.py"),
              "regalwinkel": ("freecad", "aufgabe7_regalwinkel_freecad.py"),
              "box": ("python", "aufgabe8_box_pythonscad.py"),

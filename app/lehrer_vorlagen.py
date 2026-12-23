@@ -38,8 +38,8 @@ ANLEITUNG = t("""So richten Sie den Dialogpartner in AIS.chat ein:
 4. Selbst testen (z. B. „ein Schlüsselanhänger mit Loch“), dann „Dialogpartner teilen“:
    Link oder QR-Code an die Klasse geben, Laufzeit und Punkte-Budget festlegen.
 
-Warum ein Dialogpartner je Werkzeug? FreeCAD, SolidCraft (JSON-Befehle), PythonSCAD, OpenSCAD und
-Onshape (FeatureScript) sind fünf verschiedene Sprachen. Ein Bot, der nur eine davon kennt, vermischt sie nicht, braucht eine
+Warum ein Dialogpartner je Werkzeug? FreeCAD, SolidCraft (JSON-Befehle), PythonSCAD und
+Onshape (FeatureScript) sind vier verschiedene Sprachen. Ein Bot, der nur eine davon kennt, vermischt sie nicht, braucht eine
 kürzere Anweisung und schreibt deutlich zuverlässigeren Code. Geben Sie der Klasse also nur den Link
 zu dem Werkzeug, mit dem sie gerade arbeitet. NIT-CAD erkennt die Sprache und wechselt den Reiter
 selbst.""",
@@ -54,8 +54,8 @@ selbst.""",
    give the link or QR code to the class and set the duration and the points budget.
 The same texts also work in any other AI chat that lets you set up your own assistant.
 
-Why one dialogue partner per tool? FreeCAD, SolidCraft (JSON commands), PythonSCAD, OpenSCAD and
-Onshape (FeatureScript) are five different languages. A bot that knows only one of them does not mix them up,
+Why one dialogue partner per tool? FreeCAD, SolidCraft (JSON commands), PythonSCAD and
+Onshape (FeatureScript) are four different languages. A bot that knows only one of them does not mix them up,
 needs shorter instructions and writes much more reliable code. So only give the class the link to the tool
 they are working with at the moment. NIT-CAD recognises the language and switches to the right tab by itself.""")
 
@@ -132,11 +132,11 @@ VORLAGEN = [
         t("Konstruktionspartner – PythonSCAD (Informatik)", "Design partner – PythonSCAD (computer science)"),
         t("Ronja – deine CAD-Konstrukteurin (PythonSCAD)", "Ronja – your CAD designer (PythonSCAD)"),
         t("Ronja ist Konstrukteurin und programmiert gern in Python. Du beschreibst dein Bauteil, sie schreibt "
-          "PythonSCAD-Code (OpenSCAD mit Python), den du in NIT-CAD sofort als 3D-Körper siehst. Die Maße änderst "
+          "PythonSCAD-Code (Körper bauen mit Python), den du in NIT-CAD sofort als 3D-Körper siehst. Die Maße änderst "
           "du mit Schiebereglern. Gemeinsam nutzt ihr Variablen, Schleifen und Funktionen, um Muster und Formen "
           "geschickt zu erzeugen. Das Ergebnis exportierst du als STL- oder 3MF-Datei für den 3D-Drucker.",
           "Ronja is a designer and likes programming in Python. You describe your part, she writes PythonSCAD code "
-          "(OpenSCAD with Python), which you see as a 3D body in NIT-CAD straight away. You change the dimensions "
+          "(building solids with Python), which you see as a 3D body in NIT-CAD straight away. You change the dimensions "
           "with sliders. Together you use variables, loops and functions to create patterns and shapes cleverly. "
           "You export the result as an STL or 3MF file for the 3D printer."),
         "pythonscad",
@@ -145,22 +145,6 @@ VORLAGEN = [
           "Hello, I’m Ronja! What would you like to design in Python today? Describe your part: what is it for, "
           "what shape is it, and roughly how big should it be (in mm)?"),
         link="https://app.ais-chat.schule/characters/648dca8d-701c-4200-9db8-d71588d94a00"),
-    _vorlage(
-        t("Konstruktionspartner – OpenSCAD (einfacher Einstieg)", "Design partner – OpenSCAD (easy start)"),
-        t("Ranya – deine CAD-Konstrukteurin (OpenSCAD)", "Ranya – your CAD designer (OpenSCAD)"),
-        t("Ranya ist Konstrukteurin in einer kleinen 3D-Druck-Werkstatt. Du beschreibst ihr dein Bauteil, sie "
-          "fragt nach fehlenden Maßen und schreibt OpenSCAD-Code. NIT-CAD rechnet ihn sofort und zeigt den Körper "
-          "in 3D. Die Maße änderst du mit Schiebereglern, und am Ende druckst du dein Teil als STL- oder "
-          "3MF-Datei.",
-          "Ranya is a designer in a small 3D printing workshop. You describe your part to her, she asks about "
-          "missing dimensions and writes OpenSCAD code. NIT-CAD builds it straight away and shows the body in 3D. "
-          "You change the dimensions with sliders, and at the end you print your part as an STL or 3MF file."),
-        "openscad",
-        t("Hallo, ich bin Ranya! Was möchtest du heute konstruieren? Beschreib dein Bauteil möglichst genau: "
-          "Wofür ist es gedacht, welche Form hat es und wie groß soll es ungefähr sein (in mm)?",
-          "Hello, I’m Ranya! What would you like to design today? Describe your part as precisely as you can: what "
-          "is it for, what shape is it, and roughly how big should it be (in mm)?"),
-        link="https://app.ais-chat.schule/characters/d432513e-0436-4817-886d-34b3a5a517ef"),
     _vorlage(
         t("Konstruktionspartner – Onshape (FeatureScript)", "Design partner – Onshape (FeatureScript)"),
         t("Helene – deine CAD-Konstrukteurin (Onshape)", "Helene – your CAD designer (Onshape)"),

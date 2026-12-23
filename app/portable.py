@@ -1,7 +1,6 @@
 """Portable Versionen der CAD-Programme herunterladen – ohne Installation und ohne Administratorrechte.
 
 Quelle sind die offiziellen Veröffentlichungen der Projekte auf GitHub:
-  OpenSCAD   github.com/openscad/openscad      (Windows .zip, Linux .AppImage, macOS .dmg)
   PythonSCAD github.com/pythonscad/pythonscad  (Windows .zip, Linux .AppImage, macOS .dmg)
   FreeCAD    github.com/FreeCAD/FreeCAD        (Windows .7z,  Linux .AppImage, macOS .dmg)
   SolidCraft github.com/tangency-labs/solidcraft (Windows .zip, Linux .tar.gz, macOS .dmg)
@@ -31,16 +30,14 @@ from config import FROZEN, IS_MAC, IS_WIN, NO_WINDOW, TOOL_NAMES, portable_dirs
 from version import VERSION
 from sprache import t
 
-REPOS = {"openscad": "openscad/openscad", "pythonscad": "pythonscad/pythonscad", "freecad": "FreeCAD/FreeCAD",
+REPOS = {"pythonscad": "pythonscad/pythonscad", "freecad": "FreeCAD/FreeCAD",
          "solidcraft": "tangency-labs/solidcraft"}
-PAGES = {"openscad": "https://openscad.org/downloads.html",
-         "pythonscad": "https://pythonscad.org",
+PAGES = {"pythonscad": "https://pythonscad.org",
          "freecad": "https://www.freecad.org/downloads.php",
          "solidcraft": "https://solidcraft.io/download"}
 RELEASE_PAGES = {k: f"https://github.com/{r}/releases" for k, r in REPOS.items()}
-# OpenSCAD: die letzte „fertige“ Version ist von 2021 (ohne den schnellen Manifold-Rechenkern);
-# deshalb auch Release-Kandidaten zulassen. FreeCAD-Wochenversionen nicht.
-ALLOW_PRERELEASE = {"openscad": True, "pythonscad": False, "freecad": False, "solidcraft": False}
+# Vorabversionen (z. B. die FreeCAD-Wochenversionen) nicht anbieten
+ALLOW_PRERELEASE = {"pythonscad": False, "freecad": False, "solidcraft": False}
 UA = {"User-Agent": f"NIT-CAD/{VERSION}", "Accept": "application/vnd.github+json"}
 
 
@@ -62,10 +59,6 @@ def _mac_major() -> int:
 
 def asset_pattern(kind: str, pk: str | None = None) -> str | None:
     pk = pk or platform_key()
-    if kind == "openscad":
-        return {"win-x64": r"^OpenSCAD-[\w.-]+-x86-64\.zip$",
-                "linux-x64": r"^OpenSCAD-[\w.-]+-x86_64\.AppImage$",
-                "mac-arm64": r"^OpenSCAD-[\w.-]+\.dmg$", "mac-x64": r"^OpenSCAD-[\w.-]+\.dmg$"}.get(pk)
     if kind == "pythonscad":
         return {"win-x64": r"^PythonSCAD-[\w.-]+-windows-x86-64\.zip$",
                 "linux-x64": r"^PythonSCAD-[\w.-]+-x86_64\.AppImage$",
@@ -90,7 +83,7 @@ def asset_pattern(kind: str, pk: str | None = None) -> str | None:
 
 def approx_size_mb(kind: str) -> int:
     pk = platform_key()
-    return {"openscad": 80, "pythonscad": 110 if pk.startswith("win") else 150,
+    return {"pythonscad": 110 if pk.startswith("win") else 150,
             "freecad": 360 if pk.startswith("win") else (620 if pk.startswith("mac") else 770),
             "solidcraft": 190 if not pk.startswith("mac") else 140}[kind]
 

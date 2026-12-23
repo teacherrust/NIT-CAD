@@ -22,11 +22,6 @@ def _fmt(color: str, bold: bool = False, italic: bool = False) -> QTextCharForma
     return f
 
 
-SCAD_KEYWORDS = r"\b(module|function|if|else|for|let|each|include|use|true|false|undef|intersection_for|assert|echo)\b"
-SCAD_BUILTINS = (r"\b(cube|sphere|cylinder|polyhedron|square|circle|polygon|text|import|surface|"
-                 r"translate|rotate|scale|resize|mirror|multmatrix|color|offset|hull|minkowski|"
-                 r"union|difference|intersection|linear_extrude|rotate_extrude|projection|render|children|"
-                 r"sin|cos|tan|asin|acos|atan|atan2|abs|ceil|floor|round|sqrt|pow|len|concat|min|max|norm|cross|str)\b")
 PY_KEYWORDS = (r"\b(def|class|return|if|elif|else|for|while|in|import|from|as|with|lambda|"
                r"and|or|not|is|None|True|False|pass|break|continue|try|except|finally|raise|yield|global)\b")
 PY_BUILTINS = (r"\b(cube|sphere|cylinder|polyhedron|square|circle|polygon|text|show|export|"
@@ -51,7 +46,7 @@ JSON_KEY = r'"(\\.|[^"\\])*"(?=\s*:)'
 class Highlighter(QSyntaxHighlighter):
     def __init__(self, doc):
         super().__init__(doc)
-        self.lang = "scad"
+        self.lang = "python"
         self.set_colors()
 
     def set_colors(self):
@@ -62,7 +57,6 @@ class Highlighter(QSyntaxHighlighter):
         self.f_num = _fmt(c("code_num"))
         self.f_str = _fmt(c("code_str"))
         self.f_com = _fmt(c("code_com"), italic=True)
-        self.f_var = _fmt(c("code_var"))
 
     def set_lang(self, lang: str):
         if lang != self.lang:
@@ -91,12 +85,10 @@ class Highlighter(QSyntaxHighlighter):
             self._highlight_json(text)
             return
         py = self.lang in ("python", "freecad")
-        fs = self.lang in ("fs", "onshape")
         rules = [
-            (PY_KEYWORDS if py else (FS_KEYWORDS if fs else SCAD_KEYWORDS), self.f_kw),
-            (PY_BUILTINS if py else (FS_BUILTINS if fs else SCAD_BUILTINS), self.f_bi),
+            (PY_KEYWORDS if py else FS_KEYWORDS, self.f_kw),
+            (PY_BUILTINS if py else FS_BUILTINS, self.f_bi),
             (r"\b\d+(\.\d+)?([eE][-+]?\d+)?\b", self.f_num),
-            (r"\$\w+", self.f_var),
             (r"\"(\\.|[^\"\\])*\"" + (r"|'(\\.|[^'\\])*'" if py else ""), self.f_str),
         ]
         for pattern, fmt in rules:

@@ -1,12 +1,12 @@
-"""Parameter-Erkennung (wie der OpenSCAD-Customizer) und Regler-Panel.
+"""Parameter-Erkennung (Bereiche in Kommentaren) und Regler-Panel.
 
 Erkannt werden Zuweisungen auf oberster Ebene, z. B.
-    breite = 40;        // [10:1:200] Breite in mm      (OpenSCAD)
-    hoehe  = 12.5       # [5:0.5:50]                    (PythonSCAD)
-    typ = "rund";       // [rund, eckig]
-    loch = true;
-    groesse = [40, 20, 10];
-Gruppen: /* [Abmessungen] */   ·   /* [Hidden] */ blendet die folgenden aus.
+    breite = 40            # [10:1:200] Breite in mm       (PythonSCAD, FreeCAD)
+    typ = "rund"           # [rund, eckig]
+    loch = True
+    groesse = [40, 20, 10]
+    const breite = 40;     // [10:1:200] Breite in mm      (Onshape)
+Gruppen: # [Abmessungen] bzw. /* [Abmessungen] */   ·   # [Hidden] bzw. /* [Hidden] */ blendet die folgenden aus.
 
 SolidCraft (JSON): Parameter-Befehle mit reiner Zahl (optional mit Einheit) werden zu Reglern,
 der Bereich steht im Kommentar:
@@ -26,9 +26,6 @@ from sprache import t
 
 NUM = r"-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 VEC = rf"\[\s*{NUM}(?:\s*,\s*{NUM}){{0,3}}\s*\]"
-SCAD_RE = re.compile(
-    rf'^(?P<name>\$?[A-Za-z_]\w*)\s*=\s*(?P<val>{VEC}|{NUM}|true|false|"(?:[^"\\]|\\.)*")\s*;'
-    rf'\s*(?://\s*(?P<comment>.*))?$')
 PY_RE = re.compile(
     rf'^(?P<name>[A-Za-z_]\w*)\s*=\s*(?P<val>{VEC}|{NUM}|True|False|"[^"]*"|\'[^\']*\')\s*'
     rf'(?:#\s*(?P<comment>.*))?$')
@@ -142,7 +139,7 @@ def parse_params(code: str, lang: str) -> list[Param]:
         return _parse_solidcraft(code)
     params: list[Param] = []
     pyish = lang in PYISH
-    rx = PY_RE if pyish else (FS_RE if lang in ("fs", "onshape") else SCAD_RE)
+    rx = PY_RE if pyish else FS_RE
     depth = 0
     in_block_comment = False
     group, hidden = "", False
@@ -228,7 +225,7 @@ class ParamPanel(QScrollArea):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWidgetResizable(True)
-        self.lang = "scad"
+        self.lang = "python"
         self.params: list[Param] = []
         self._sig = None
         self._editors: dict[str, object] = {}
@@ -240,7 +237,8 @@ class ParamPanel(QScrollArea):
                      '   "expression": "40 mm", "comment": "[10:1:200] Breite"}}',
                      '{"command": "parameters.add", "params": {"name": "width",\n   "expression": "40 mm", '
                      '"comment": "[10:1:200] Width"}}') if self.lang == "solidcraft"
-                   else t("breite = 40; // [10:1:200]", "width = 40; // [10:1:200]"))
+                   else t("const breite = 40; // [10:1:200]", "const width = 40; // [10:1:200]")
+                   if self.lang in ("fs", "onshape") else t("breite = 40  # [10:1:200]", "width = 40  # [10:1:200]"))
         w = QLabel(t("Keine Parameter erkannt.\n\nTipp: Die KI soll Maße als Variablen an den Anfang "
                      f"schreiben, z. B.\n    {example}\n(Start-Anweisung im Menü „An Chat“).",
                      "No parameters found.\n\nTip: ask the AI to put the dimensions at the top as variables, "

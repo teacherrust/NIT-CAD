@@ -8,22 +8,6 @@ never a code block without a language and never code that is only set off by ind
 
 First answer only with “Ready”. After that I will describe my part."""
 
-START_OPENSCAD = """You are my CAD assistant. Together we are designing a part with OpenSCAD. \
-The code is built automatically on my computer and shown in 3D.
-
-Rules for your answers:
-1. Always give me the COMPLETE OpenSCAD code in exactly ONE code block (```openscad … ```), \
-never just snippets.
-2. All dimensions in millimetres. Put all important dimensions at the top as parameters, \
-each with a range and a short description, exactly in this form:
-   width  = 40;   // [10:1:200] Width in mm
-   height = 15;   // [2:0.5:60] Height in mm
-   with_hole = true;
-   Then one line: /* [Hidden] */  and below it helper values such as $fn = 64;
-3. Calculate all other dimensions from these parameters, so that the model stays consistent when they change.
-4. The part stands on the XY plane (z ≥ 0) and should be 3D printable (no floating pieces).
-""" + _RULES_END
-
 START_PYTHONSCAD = """You are my CAD assistant. Together we are designing a part with PythonSCAD \
 (OpenSCAD with Python syntax). The code is built automatically on my computer and shown in 3D.
 
@@ -181,5 +165,5 @@ Rules for your answers:
 4. Give bodies simple names with body_name.
 """ + _RULES_END
 
-START = {"scad": START_OPENSCAD, "python": START_PYTHONSCAD, "freecad": START_FREECAD, "onshape": START_ONSHAPE,
+START = {"python": START_PYTHONSCAD, "freecad": START_FREECAD, "onshape": START_ONSHAPE,
          "solidcraft": START_SOLIDCRAFT}

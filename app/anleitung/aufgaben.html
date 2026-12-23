@@ -19,12 +19,12 @@ nicht weiterkommst. Die <b>Musterlösung</b> lädt ein Knopf direkt in den richt
 <table>
   <tr><th>Stufe</th><th>Aufgabe</th><th>Reiter</th><th>Das lernst du</th></tr>
   <tr><td rowspan="3"><span class="stufe s1">Stufe 1</span><br><span class="klein">Einstieg</span></td>
-    <td><a href="#a1">1 · Namensschild</a></td><td>OpenSCAD</td><td>Körper abziehen, Schrift, Parameter</td></tr>
-  <tr><td><a href="#a2">2 · Untersetzer</a></td><td>OpenSCAD</td><td>Zylinder, Mulde, wie rund ein Kreis ist</td></tr>
+    <td><a href="#a1">1 · Namensschild</a></td><td>PythonSCAD</td><td>Körper abziehen, Schrift, Parameter</td></tr>
+  <tr><td><a href="#a2">2 · Untersetzer</a></td><td>PythonSCAD</td><td>Zylinder, Mulde, wie rund ein Kreis ist</td></tr>
   <tr><td><a href="#a3">3 · Stiftehalter</a></td><td>FreeCAD</td><td>Quader und Zylinder in Python, Positionen rechnen</td></tr>
   <tr><td rowspan="3"><span class="stufe s2">Stufe 2</span><br><span class="klein">Fortgeschritten</span></td>
-    <td><a href="#a4">4 · Handyständer</a></td><td>OpenSCAD</td><td>Drehen, vereinigen, Bedingung mit <code>if</code></td></tr>
-  <tr><td><a href="#a5">5 · Bohrerständer</a></td><td>OpenSCAD</td><td><code>for</code>-Schleife, Text aus Zahlen</td></tr>
+    <td><a href="#a4">4 · Handyständer</a></td><td>PythonSCAD</td><td>Drehen, vereinigen, Bedingung mit <code>if</code></td></tr>
+  <tr><td><a href="#a5">5 · Bohrerständer</a></td><td>PythonSCAD</td><td><code>for</code>-Schleife, Text aus Zahlen</td></tr>
   <tr><td><a href="#a6">6 · Winkel mit Fase</a></td><td>FreeCAD</td><td>Kanten auswählen, Fase, Bohrungen in zwei Richtungen</td></tr>
   <tr><td rowspan="3"><span class="stufe s3">Stufe 3</span><br><span class="klein">Oberstufe</span></td>
     <td><a href="#a7">7 · Regalwinkel</a></td><td>FreeCAD</td><td>Rundung, Rippe, mit FEM vergleichen</td></tr>
@@ -48,8 +48,9 @@ nur die Platte, dann das erste Loch, dann das zweite. So findest du Fehler sofor
 <h2 id="stufe1">Stufe 1 · Einstieg</h2>
 
 <section class="aufgabe" id="a1">
-<h3>🟢 Aufgabe 1 · Namensschild <span class="stufe s1">Stufe 1</span> <span class="klein">OpenSCAD</span></h3>
-<p><b>Lernziel:</b> Körper mit <code>difference()</code> abziehen, Schrift mit <code>text()</code>, Maße als Parameter.</p>
+<h3>🟢 Aufgabe 1 · Namensschild <span class="stufe s1">Stufe 1</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Lernziel:</b> Körper mit <code>-</code> abziehen und mit <code>|</code> vereinigen, Schrift mit
+<code>text()</code>, Maße als Parameter.</p>
 <p><b>Auftrag:</b> Ein Schild für die Zimmertür oder den Spind.</p>
 <ul>
   <li>Platte 80 × 25 × 3 mm</li>
@@ -59,19 +60,24 @@ nur die Platte, dann das erste Loch, dann das zweite. So findest du Fehler sofor
 <p><b>Kontrolle:</b> Größe 80 × 25 × 4 mm. Mit 📏 Messen vom linken Rand des einen Lochs zum linken Rand des
 anderen: 68 mm.</p>
 <details><summary>Hilfe 1: Das Gerüst</summary>
-<pre><code>difference() {
-    cube([laenge, breite, dicke]);       // davon …
-    translate([rand, breite / 2, -1])    // … wird abgezogen
-        cylinder(d = loch, h = dicke + 2);
-}</code></pre>
-<p>Der Zylinder ragt unten und oben 1 mm heraus. So bleibt keine hauchdünne Haut im Loch stehen.</p></details>
+<pre><code>from openscad import *                                # steht immer ganz oben
+
+platte = cube([laenge, breite, dicke])
+bohrer = cylinder(d=loch, h=dicke + 2)
+links = bohrer.translate([rand, breite / 2, -1])      # an seinen Platz schieben
+
+show(platte - links)                                  # Platte minus Loch</code></pre>
+<p>Jeder Körper bekommt einen Namen, und erst <code>show(…)</code> zeigt das Ergebnis an. Der Zylinder ragt unten
+und oben 1 mm heraus. So bleibt keine hauchdünne Haut im Loch stehen.</p></details>
 <details><summary>Hilfe 2: Die Schrift</summary>
-<pre><code>translate([laenge / 2, breite / 2, dicke])
-    linear_extrude(height = 1)
-        text("Kim", size = 10, halign = "center", valign = "center");</code></pre>
+<pre><code>flach = text("Kim", size=10, halign="center", valign="center")
+buchstaben = linear_extrude(flach, height=1)
+buchstaben = buchstaben.translate([laenge / 2, breite / 2, dicke])
+
+show((platte - links - rechts) | buchstaben)          # | vereinigt</code></pre>
 <p><code>text()</code> ist flach. Erst <code>linear_extrude</code> macht daraus einen Körper.</p></details>
 <p><b>Idee für den Chat:</b></p>
-<div class="prompt">Ich möchte in OpenSCAD ein Namensschild konstruieren: Platte 80 × 25 × 3 mm, zwei Löcher Ø 4 mm,
+<div class="prompt">Ich möchte in PythonSCAD ein Namensschild konstruieren: Platte 80 × 25 × 3 mm, zwei Löcher Ø 4 mm,
 die Lochmitten 6 mm vom Rand, mein Name 10 mm hoch und 1 mm erhaben in der Mitte. Bitte alle Maße als Parameter und
 erkläre mir kurz, was jede Zeile macht.</div>
 <p><b>Weiterdenken:</b> <b>✂ Für den Lasercutter</b> mit Gravur: Die Platte wird rot geschnitten, der Name blau
@@ -81,8 +87,8 @@ graviert. Ändere den Namen: Passt er noch auf die Platte?</p>
 </section>
 
 <section class="aufgabe" id="a2">
-<h3>🟢 Aufgabe 2 · Untersetzer <span class="stufe s1">Stufe 1</span> <span class="klein">OpenSCAD</span></h3>
-<p><b>Lernziel:</b> Zylinder, eine Mulde durch Abziehen, die Variable <code>$fn</code> (wie rund ein Kreis wird).</p>
+<h3>🟢 Aufgabe 2 · Untersetzer <span class="stufe s1">Stufe 1</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Lernziel:</b> Zylinder, eine Mulde durch Abziehen, die Variable <code>fn</code> (wie rund ein Kreis wird).</p>
 <p><b>Auftrag:</b> Ein runder Untersetzer für Gläser. Ein Rand hält Tropfen auf.</p>
 <ul>
   <li>Scheibe Ø 90 mm, 5 mm dick</li>
@@ -91,13 +97,15 @@ graviert. Ändere den Namen: Passt er noch auf die Platte?</p>
 <p><b>Kontrolle:</b> Größe 90 × 90 × 5 mm, Volumen etwa 21,7 cm³.</p>
 <details><summary>Hilfe 1: Wo beginnt die Mulde?</summary>
 <p>Die Mulde ist ein flacher Zylinder, der von oben abgezogen wird. Er beginnt bei <code>dicke - tiefe</code> und
-ragt oben heraus: <code>translate([0, 0, dicke - tiefe]) cylinder(d = durchmesser - 2 * rand, h = tiefe + 1);</code></p></details>
+ragt oben 1 mm heraus:</p>
+<pre><code>mulde = cylinder(d=durchmesser - 2 * rand, h=tiefe + 1)
+mulde = mulde.translate([0, 0, dicke - tiefe])</code></pre></details>
 <details><summary>Hilfe 2: Eckig statt rund?</summary>
-<p>OpenSCAD baut Kreise aus Vielecken. <code>$fn = 128;</code> am Anfang macht 128 Ecken. Probiere <code>$fn = 6</code>:
+<p>PythonSCAD baut Kreise aus Vielecken. <code>fn = 128</code> am Anfang macht 128 Ecken. Probiere <code>fn = 6</code>:
 Dann wird der Untersetzer sechseckig.</p></details>
 <p><b>Idee für den Chat:</b></p>
-<div class="prompt">Ich brauche in OpenSCAD einen Untersetzer: Ø 90 mm, 5 mm dick, oben eine 2 mm tiefe Mulde mit
-5 mm Rand. Was bedeutet $fn, und welchen Wert soll ich nehmen?</div>
+<div class="prompt">Ich brauche in PythonSCAD einen Untersetzer: Ø 90 mm, 5 mm dick, oben eine 2 mm tiefe Mulde mit
+5 mm Rand. Was bedeutet fn, und welchen Wert soll ich nehmen?</div>
 <p><b>Weiterdenken:</b> <b>📁 Datei → 📐 Technische Zeichnung</b>: In der Vorderansicht ist die Mulde gestrichelt,
 weil man sie von vorn nicht sieht. Wie viel cm³ Material sparst du durch die Mulde?</p>
 <p><a class="knopf gruen" href="nitcad:beispiel/untersetzer">▶ Musterlösung laden</a>
@@ -127,9 +135,10 @@ z = 50 − 40 = 10.</p></details>
 <div class="prompt">Schreib mir ein FreeCAD-Python-Skript (Arbeitsbereich Part) für einen Stiftehalter: Klotz
 60 × 40 × 50 mm, sechs Bohrungen Ø 10 mm und 40 mm tief von oben, 2 Reihen zu 3, Abstand 18 mm, mittig. Rechne die
 Positionen bitte aus den Parametern aus, nicht mit festen Zahlen.</div>
-<p><b>Weiterdenken:</b> In der <b>📐 Technischen Zeichnung</b> steht „6× Ø10“. Die Tiefe der Bohrungen zeigen die
-gestrichelten Linien in der Vorderansicht. Ergänze eine dritte Reihe: Wie groß darf <code>abstand</code> höchstens
-sein, damit vorn und hinten noch 2 mm Wand stehen bleiben?</p>
+<p><b>Weiterdenken:</b> In der <b>📐 Technischen Zeichnung</b> steht „6× Ø10, 40 tief“. Wähle dort bei
+<i>Schnitt</i> die Vorderansicht: Jetzt siehst du die Bohrungen aufgeschnitten. Wie dick ist der Boden? Ergänze eine
+dritte Reihe: Wie groß darf <code>abstand</code> höchstens sein, damit vorn und hinten noch 2 mm Wand stehen
+bleiben?</p>
 <p><a class="knopf gruen" href="nitcad:beispiel/stiftehalter">▶ Musterlösung laden</a>
 <span class="klein">Erst selbst probieren!</span></p>
 </section>
@@ -137,8 +146,8 @@ sein, damit vorn und hinten noch 2 mm Wand stehen bleiben?</p>
 <h2 id="stufe2">Stufe 2 · Fortgeschritten</h2>
 
 <section class="aufgabe" id="a4">
-<h3>🟡 Aufgabe 4 · Handyständer <span class="stufe s2">Stufe 2</span> <span class="klein">OpenSCAD</span></h3>
-<p><b>Lernziel:</b> Körper drehen (<code>rotate</code>) und vereinigen (<code>union</code>), eine Bedingung mit
+<h3>🟡 Aufgabe 4 · Handyständer <span class="stufe s2">Stufe 2</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Lernziel:</b> Körper drehen (<code>.rotate</code>) und vereinigen (<code>|</code>), eine Bedingung mit
 <code>if</code>.</p>
 <p><b>Auftrag:</b> Ein Ständer, in dem das Handy schräg steht. Das Ladekabel geht unten durch.</p>
 <ul>
@@ -151,16 +160,16 @@ sein, damit vorn und hinten noch 2 mm Wand stehen bleiben?</p>
 <p><b>Kontrolle:</b> Größe 80 × 70 × 86,6 mm, Volumen etwa 60,7 cm³.</p>
 <details><summary>Hilfe 1: Die Lehne kippen</summary>
 <p>Baue die Lehne zuerst senkrecht: <code>cube([dicke, breite, lehne])</code>. Dann kippt
-<code>rotate([0, 90 - winkel, 0])</code> sie nach hinten. Gedreht wird um den Nullpunkt, deshalb kommt das
-<code>translate</code> erst danach (im Code darüber).</p></details>
+<code>.rotate([0, 90 - winkel, 0])</code> sie nach hinten. Gedreht wird um den Nullpunkt, deshalb kommt
+<code>.translate(…)</code> erst danach.</p></details>
 <details><summary>Hilfe 2: Schlitz nur, wenn gewünscht</summary>
-<pre><code>difference() {
-    union() { … Boden, Lippe, Lehne … }
-    if (kabel &gt; 0)
-        translate([-1, (breite - kabel) / 2, -1]) cube([abstand + 1, kabel, lippe + 2]);
-}</code></pre></details>
+<pre><code>staender = boden | vorn | hinten
+if kabel &gt; 0:
+    schlitz = cube([abstand + 1, kabel, lippe + 2])
+    staender = staender - schlitz.translate([-1, (breite - kabel) / 2, -1])</code></pre>
+<p>Die eingerückten Zeilen gelten nur, wenn die Bedingung stimmt.</p></details>
 <p><b>Idee für den Chat:</b></p>
-<div class="prompt">Ich möchte in OpenSCAD einen Handyständer bauen. Erkläre mir zuerst nur, wie ich eine Platte um
+<div class="prompt">Ich möchte in PythonSCAD einen Handyständer bauen. Erkläre mir zuerst nur, wie ich eine Platte um
 65° kippe und warum die Reihenfolge von translate und rotate wichtig ist. Den Rest baue ich selbst.</div>
 <p><b>Weiterdenken:</b> Miss mit 📏 Messen die Öffnung zwischen Lippe und Lehne: Passt dein Handy mit Hülle?
 Teste Winkel von 55° bis 75° mit dem Schieberegler. Wie liegt das Teil am besten im Slicer (🖨)?</p>
@@ -169,9 +178,9 @@ Teste Winkel von 55° bis 75° mit dem Schieberegler. Wie liegt das Teil am best
 </section>
 
 <section class="aufgabe" id="a5">
-<h3>🟡 Aufgabe 5 · Bohrerständer <span class="stufe s2">Stufe 2</span> <span class="klein">OpenSCAD</span></h3>
+<h3>🟡 Aufgabe 5 · Bohrerständer <span class="stufe s2">Stufe 2</span> <span class="klein">PythonSCAD</span></h3>
 <p><b>Lernziel:</b> Eine <code>for</code>-Schleife baut viele ähnliche Teile. Rechnen mit der Laufvariablen, Text
-aus Zahlen mit <code>str()</code>.</p>
+aus Zahlen mit <code>f"…"</code>.</p>
 <p><b>Auftrag:</b> Ein Block für acht Bohrer von 3 bis 10 mm. Vor jedem Loch steht der Durchmesser.</p>
 <ul>
   <li>acht Bohrungen: Ø 3, 4, 5 … 10 mm, jede 0,3 mm größer (Spiel), 15 mm tief</li>
@@ -182,16 +191,18 @@ aus Zahlen mit <code>str()</code>.</p>
 <p><b>Kontrolle:</b> Größe 125 × 25 × 20 mm, Volumen etwa 57,6 cm³. Stell <code>anzahl</code> auf 5: Der Block wird
 80 mm lang.</p>
 <details><summary>Hilfe 1: Die Schleife</summary>
-<pre><code>for (i = [0 : anzahl - 1]) {
-    d = kleinster + i * schritt;    // 3, 4, 5, …
-    x = rand + i * abstand;         // 10, 25, 40, …
-    translate([x, …, hoehe - tiefe]) cylinder(d = d + spiel, h = tiefe + 1);
-}</code></pre></details>
+<pre><code>for i in range(anzahl):             # i = 0, 1, 2, …
+    d = kleinster + i * schritt     # 3, 4, 5, …
+    x = rand + i * abstand          # 10, 25, 40, …
+    bohrung = cylinder(d=d + spiel, h=tiefe + 1)
+    block = block - bohrung.translate([x, …, hoehe - tiefe])</code></pre>
+<p>Für die Beschriftung macht <code>f"{d:g}"</code> aus der Zahl einen Text: aus 3 wird „3“, aus 3.5 wird
+„3.5“.</p></details>
 <details><summary>Hilfe 2: Die Länge des Blocks</summary>
 <p>Zwischen der ersten und letzten Lochmitte liegen <code>anzahl - 1</code> Abstände. Dazu kommt vorn und hinten
-der Rand: <code>laenge = (anzahl - 1) * abstand + 2 * rand;</code></p></details>
+der Rand: <code>laenge = (anzahl - 1) * abstand + 2 * rand</code></p></details>
 <p><b>Idee für den Chat:</b></p>
-<div class="prompt">Ich baue in OpenSCAD einen Bohrerständer mit einer for-Schleife. Wie schreibe ich die Zahl d
+<div class="prompt">Ich baue in PythonSCAD einen Bohrerständer mit einer for-Schleife. Wie schreibe ich die Zahl d
 als Text vor jedes Loch, und wie wird er 0,6 mm tief in die Oberseite graviert?</div>
 <p><b>Weiterdenken:</b> Druck zuerst ein Teststück mit nur drei Löchern (<code>anzahl = 3</code>). Passen die Bohrer?
 Dann <code>spiel</code> anpassen. Die <b>📐 Technische Zeichnung</b> listet jeden Durchmesser einzeln und fasst die
@@ -225,9 +236,9 @@ x-Richtung statt nach oben.</p></details>
 <p><b>Idee für den Chat:</b></p>
 <div class="prompt">Wie finde ich in einem FreeCAD-Python-Skript die obere Innenkante meines Winkels, um nur diese
 eine Kante mit makeChamfer anzufasen? Erklär es mir an meinem Code.</div>
-<p><b>Weiterdenken:</b> Die <b>📐 Technische Zeichnung</b> rechnet hier mit FreeCAD: Fase, Stufe und alle Bohrungen
-erscheinen in drei Ansichten, verdeckte Kanten gestrichelt. Vergleiche sie mit einer Zeichnung, die du von Hand
-gemacht hast.</p>
+<p><b>Weiterdenken:</b> Die <b>📐 Technische Zeichnung</b> rechnet hier mit FreeCAD: Fase („3×45°“), Stufe und
+alle Bohrungen erscheinen in drei Ansichten, verdeckte Kanten gestrichelt. Vergleiche sie mit einer Zeichnung, die du
+von Hand gemacht hast.</p>
 <p><a class="knopf gruen" href="nitcad:beispiel/winkel">▶ Musterlösung laden</a>
 <span class="klein">Erst selbst probieren!</span></p>
 </section>
@@ -334,7 +345,7 @@ Außenkreis.</p>
 <ul>
   <li>Die Musterlösungen liegen im Ordner <code>app/beispiele</code> (<code>aufgabe1_…</code> bis
     <code>aufgabe9_…</code>). Alle Maße sind Parameter und erscheinen als Schieberegler.</li>
-  <li>Jede Aufgabe lässt sich in einem anderen Reiter lösen, zum Beispiel der Stiftehalter in OpenSCAD oder das
+  <li>Jede Aufgabe lässt sich in einem anderen Reiter lösen, zum Beispiel der Stiftehalter in PythonSCAD oder das
     Namensschild in SolidCraft. Das ist ein guter Vergleich der Programme.</li>
   <li>Abgabe: <b>📁 Datei → 📦 Abgabe-Paket</b> mit dem Aufgabentitel. Das <b>Lernprotokoll (PDF)</b> zeigt, wie
     die Konstruktion entstanden ist, auf Wunsch auch mit der technischen Zeichnung.</li>

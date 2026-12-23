@@ -1,17 +1,16 @@
 **Guide:** [Overview](README.md) · [Setup](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
 Security · [Teachers](lehrkraefte.md) · [Deutsch](../sicherheit.md)
 
 # Security
 
-Code from an AI is a program, and programs can do more than build bodies. That is why NIT-CAD treats the five tabs
+Code from an AI is a program, and programs can do more than build bodies. That is why NIT-CAD treats the four tabs
 differently: it depends on what their code could do to the computer.
 
 | Tab | What the code can do | What NIT-CAD does |
 |---|---|---|
 | FreeCAD, PythonSCAD | real Python: read/delete files, start programs, access the internet | code from the chat or browser only runs after approval; check for suspicious commands |
 | SolidCraft | design commands, plus file and program commands | file and program commands are blocked |
-| OpenSCAD | only geometry | builds straight away |
 | Onshape | runs on the Onshape server, uses up API calls | only sends after a click on ▶ Build |
 
 ## The yellow bar and the red bar
@@ -33,7 +32,7 @@ Before that, NIT-CAD checks the code for commands that a design does not need:
 If NIT-CAD finds something like this, the bar turns **red**. It names the lines, and the lines are marked in the code.
 Anyone who wants to run the code anyway has to confirm this once more.
 
-![Red check bar with suspicious lines](../../../app/anleitung/en/img/sicherheit_rot.png?v=1.4.0)
+![Red check bar with suspicious lines](../../../app/anleitung/en/img/sicherheit_rot.png?v=1.5.0)
 
 > **To be honest:** The check is a help, not a sandbox. Someone who really wants to can hide Python code in such a way
 > that no rule notices it. The real protection is that a human looks at the code and approves it. It is worth

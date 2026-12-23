@@ -1,5 +1,5 @@
 **Guide:** Overview · [Setup](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
 [Security](sicherheit.md) · [Teachers](lehrkraefte.md) · [Deutsch](../README.md)
 
 # How NIT-CAD works
@@ -11,12 +11,12 @@ After that you change dimensions with sliders, print the part or use [FEM](fem.m
 > You can find the same guide in NIT-CAD under **📖 Guide**. There, buttons load the examples directly into the
 > right tab.
 
-![The NIT-CAD window with numbered areas](../../../app/anleitung/en/img/ueberblick.png?v=1.4.0)
+![The NIT-CAD window with numbered areas](../../../app/anleitung/en/img/ueberblick.png?v=1.5.0)
 
 | No. | Area | What is it for? |
 |---|---|---|
 | 1 | **Bar on the far left** | Chooses what you see on the right: 💬 AI chat, 🌐 Browser, 📖 Guide. A second click hides the right-hand side. At the bottom: 🎓 Teachers, ❓ Help, ⚙ Options. |
-| 2 | **File and tabs** | 📁 File on the far left (new, open, save, STL/STEP, 3D printing, laser cutter, technical drawing, submission package). Next to it, one tab for each CAD program: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape. Each tab remembers its own code. |
+| 2 | **File and tabs** | 📁 File on the far left (new, open, save, STL/STEP, 3D printing, laser cutter, technical drawing, submission package). Next to it, one tab for each CAD program: FreeCAD, SolidCraft, PythonSCAD, Onshape. Each tab remembers its own code. |
 | 3 | **Buttons of the tab** | Directly below the active tab: ▶ Build, **Live** (rebuild while you type), 💬 To chat, ☁️ Onshape and 🧩 open in the CAD program. |
 | 4 | **3D view** | Left mouse button: rotate · right mouse button: move · mouse wheel: zoom. Top right: views and **📏 Measure**. At the bottom left you see the dimensions, at the bottom right the **🖨** button for the 3D printer. |
 | 5 | **Code · Parameters · History · Messages · FEM** | The code, the sliders, all earlier versions, error messages and the strength calculation. Above the code: ↶ Undo, ↷ Redo, 📋 Paste, **Auto-paste**, 📄 Copy and 💬 Explain this. |
@@ -24,8 +24,8 @@ After that you change dimensions with sliders, print the part or use [FEM](fem.m
 
 ## How it works in six steps
 
-1. **Choose a tab.** Which program is the right one? The table below will help you. FreeCAD and OpenSCAD are good for
-   getting started.
+1. **Choose a tab.** Which program is the right one? The table below will help you. PythonSCAD and FreeCAD are good
+   for getting started.
 2. **Prepare the AI.** The AI needs to know which language to write its code in. There are two ways to tell it:
    - Your teacher has set up a dialogue partner for your program. Then you simply open its link.
    - Or you click on **💬 To chat → Start prompt for …**. NIT-CAD then puts a ready-made prompt into the
@@ -40,7 +40,7 @@ After that you change dimensions with sliders, print the part or use [FEM](fem.m
    code you have copied. If the new code was worse, **↶ Undo** brings back the old one. FreeCAD and
    PythonSCAD code is only built after a click on **▶ Run** (see [Security](sicherheit.md)).
 
-   ![Code block in the chat with the button “Send to CAD”](../../../app/anleitung/en/img/chat_knopf.png?v=1.4.0)
+   ![Code block in the chat with the button “Send to CAD”](../../../app/anleitung/en/img/chat_knopf.png?v=1.5.0)
 
 5. **Look at it, change dimensions, improve it.**
    - In the **Parameters** tab you find sliders for all dimensions.
@@ -78,8 +78,7 @@ After that you change dimensions with sliders, print the part or use [FEM](fem.m
 |---|---|---|:---:|:---:|
 | [FreeCAD](freecad.md) | Python script (Part workbench) | technical parts, rounded edges, passing models on to other CAD programs | ✔ | ✔ |
 | [SolidCraft](solidcraft.md) | list of design commands (JSON) | working like in “big” CAD: sketch, extrusion, hole | ✔ | ✔ |
-| [PythonSCAD](pythonscad.md) | Python with OpenSCAD bodies | computer science: loops, lists, functions | – | – |
-| [OpenSCAD](openscad.md) | OpenSCAD | getting started from year 7 (age 12), 3D printing | – | – |
+| [PythonSCAD](pythonscad.md) | Python with simple basic shapes | getting started from year 7 (age 12), 3D printing, computer science: loops, lists, functions | – | – |
 | [Onshape](onshape.md) | FeatureScript | cloud CAD, API key required | (✔) | – |
 
 ## 3D printers and laser cutters
@@ -147,15 +146,24 @@ three views on an A4 sheet (first-angle projection according to DIN ISO 5456-2).
   bottom edge, steps (for example wall thickness or foot height) and the diameters of the holes (equal ones are
   combined, for example “6× Ø10”). Equal distances are shown as one dimension (“7× 15 (=105)”), and blind holes are
   given with their depth (“Ø10, 40 deep”). Centre lines are drawn too.
+- **Rounded edges, chamfers and angles:** radii (“4× R8”), chamfers (“1×45°”) and sloping edges (“30°”). If one size
+  appears on many edges, it is given only once, with a note above the title block (“Rounded edges without a dimension:
+  R1”).
 - Hidden edges are dashed. If the drawing gets too crowded, you can switch them off.
+- **Section A–A:** Under *Section*, choose the front view or the side view. NIT-CAD cuts through the part and takes the
+  front half away: this shows how deep a hole is and how thick the walls are. Cut material is hatched, and hidden edges
+  are left out. In the other view, the arrows and the letters **A** show where the part is cut. NIT-CAD suggests a
+  position through the holes, and you can move it.
 - At the bottom right the **title block** with title, name, class, date and scale. NIT-CAD chooses the scale itself
   (for example 1:1, 2:1 or 1:2), but you can also set it.
 
 If FreeCAD is installed, it calculates the exact edges in the FreeCAD and SolidCraft tabs. In the other tabs,
-NIT-CAD draws the edges from the triangle mesh and recognises circles by itself.
+NIT-CAD draws the edges from the triangle mesh and recognises circles by itself. The section view always comes from the
+triangle mesh.
 
-> **Careful:** NIT-CAD does not add dimensions for chamfers, rounded edges and sloping edges (angles). So check: is
-> everything on the sheet that someone needs to make the part? Add missing dimensions by hand.
+> **Careful:** An automatic drawing does not find every dimension. NIT-CAD leaves out dimensions for free-form shapes,
+> lettering and repeating patterns (for example many fins). So check: is everything on the sheet that someone needs to
+> make the part? Add missing dimensions by hand.
 
 > **Tip:** Print the PDF at **actual size** (100 %), not with “fit to page”. Only then is the scale correct, and you can
 > measure on the paper.
@@ -163,7 +171,7 @@ NIT-CAD draws the edges from the triangle mesh and recognises circles by itself.
 ## The example: shopping trolley token
 
 All tabs use the same example: a token the size of a €1 coin, so that it fits into the shopping trolley. It also has a
-handle with a loop for the key ring, and your own initials in a recess. This makes it easy to compare the five programs
+handle with a loop for the key ring, and your own initials in a recess. This makes it easy to compare the four programs
 directly.
 
 The idea comes from the teaching unit *CAD 1 – Einfache Körper erstellen* by Frank Trittler and Kolja Meyer

@@ -1,5 +1,5 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · FEM · [Aufgaben](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · FEM · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md) · [English](en/fem.md)
 
 # FEM in NIT-CAD – hält mein Bauteil?
@@ -7,12 +7,13 @@
 *Finite-Elemente-Methode für die Oberstufe · in den Reitern FreeCAD und SolidCraft*
 
 Bevor ein Teil gedruckt oder gefertigt wird, will man wissen: Wo wird es am stärksten belastet? Wie stark
-verbiegt es sich? Hält es? Die **Finite-Elemente-Methode (FEM)** rechnet das für beliebige Formen aus.
-NIT-CAD rechnet dafür lokal mit **FreeCAD**: **Gmsh** zerlegt das Teil in ein Netz, **CalculiX** löst die
-Gleichungen. Eine Cloud oder ein Konto ist nicht nötig.
+verbiegt es sich? Hält es? Die **Finite-Elemente-Methode (FEM)** rechnet das für beliebige Formen aus. Mit
+derselben Methode findet NIT-CAD auch heraus, [wie ein Teil schwingt](#4--eigenfrequenzen) und
+[wie warm es wird](#5--wärme). Gerechnet wird lokal mit **FreeCAD**: **Gmsh** zerlegt das Teil in ein Netz,
+**CalculiX** löst die Gleichungen. Eine Cloud oder ein Konto ist nicht nötig.
 
 FEM gibt es nur in den Reitern **FreeCAD** und **SolidCraft**. Nur sie liefern echte Flächen (STEP), auf die man
-Kräfte setzen kann. OpenSCAD und PythonSCAD liefern nur Dreiecksnetze.
+Kräfte setzen kann. PythonSCAD liefert nur Dreiecksnetze.
 
 In NIT-CAD steht dieselbe Anleitung unter 📖 **Anleitung → FEM**, mit Knöpfen zum Laden der Beispiele.
 
@@ -39,7 +40,8 @@ einfache Tetraeder mit 4 Knoten.
 
 ## 2 · So rechnest du in NIT-CAD
 
-1. **Modell berechnen** (Reiter FreeCAD oder SolidCraft), dann unten den Reiter **FEM** öffnen.
+1. **Modell berechnen** (Reiter FreeCAD oder SolidCraft), dann unten den Reiter **FEM** öffnen. Bei
+   **Berechnung** steht „Festigkeit (Kräfte)“.
 2. **📌 Einspannung wählen**, dann die festen Flächen im 3D-Bild anklicken. Sie werden blau.
    **➜ Kraftfläche wählen**, dann die belasteten Flächen anklicken. Sie werden rot und bekommen einen Pfeil.
 3. **Kraft** in Newton (10 N ≈ Gewichtskraft von 1 kg) und **Richtung** (entlang einer Achse oder „senkrecht
@@ -47,12 +49,12 @@ einfache Tetraeder mit 4 Knoten.
 4. **▶ FEM berechnen**. Nach einigen Sekunden ist das Teil eingefärbt: blau heißt kaum belastet, rot heißt
    stark belastet. Eine Kugel markiert die höchste Spannung.
 
-![Einspannung (blau) und Kraftfläche (rot)](../../app/anleitung/img/fem_flaechen.png?v=1.4.0)
+![Einspannung (blau) und Kraftfläche (rot)](../../app/anleitung/img/fem_flaechen.png?v=1.5.0)
 
 *Einkaufswagenchip: Das Loch ist eingespannt (der Schlüsselring), am Rand des Chips wird mit 50 N nach links
 gezogen.*
 
-![Spannungsverteilung](../../app/anleitung/img/fem_ergebnis.png?v=1.4.0)
+![Spannungsverteilung](../../app/anleitung/img/fem_ergebnis.png?v=1.5.0)
 
 *Ergebnis (PLA, Netz mittel, 12.485 Knoten, etwa 10 s): Die größte Vergleichsspannung von 9,9 N/mm² liegt am
 Übergang vom Chip zum Griff. Sicherheit S = 50 / 9,9 ≈ 5 → ausreichend.*
@@ -63,6 +65,23 @@ Weitere Anzeigen:
 - **rot = Festigkeit erreicht**: Die Farbskala endet bei der Festigkeit R. Rote Stellen würden versagen.
 - **💬 Ergebnis an den Chat**: Die KI bekommt alle Zahlen und kann erklären oder Verbesserungen vorschlagen.
 - **🧩 FEM in FreeCAD öffnen**: Öffnet die vollständige Analyse im FEM-Arbeitsbereich von FreeCAD.
+
+Sobald du eine Einstellung änderst, verschwindet das alte Ergebnis. So gehören Zahlen und Bild immer zu dem, was
+gerade eingestellt ist. Klicke dann noch einmal auf **▶ FEM berechnen**.
+
+### Mehrere Kräfte gleichzeitig
+
+**＋** fügt eine weitere Kraft hinzu (bis zu sechs), **－** nimmt die angezeigte wieder weg. Im Auswahlfeld daneben
+stellst du ein, welche Kraft du gerade bearbeitest. Im 3D-Bild heißen die Pfeile F1, F2 und so weiter; die
+ausgewählte Kraft ist kräftig rot.
+
+![Biegebalken mit zwei Kräften](../../app/anleitung/img/fem_kraefte.png?v=1.5.0)
+
+*Zwei Kräfte auf derselben Fläche: F1 = 60 N nach unten und F2 = 80 N nach vorne.*
+
+**Schräge Kraft:** Zwei Kräfte auf derselben Fläche wirken zusammen wie eine einzige, schräge Kraft:
+
+$$F = \sqrt{F_1^2 + F_2^2} = \sqrt{60^2 + 80^2}\ \text{N} = 100\ \text{N}$$
 
 ## 3 · Vergleichsspannung und Sicherheit
 
@@ -81,7 +100,92 @@ Bei $S = 1$ ist die Festigkeit gerade erreicht. Werkstoffe streuen, Lasten sind 
 vereinfacht. Deshalb verlangt man mehr: NIT-CAD bewertet mit **S ≥ 1,5** bei Metallen und **S ≥ 2** bei
 3D-Druck und Holz.
 
-## 4 · Werkstoffe (Richtwerte für den Unterricht)
+## 4 · Eigenfrequenzen
+
+*Wie schwingt mein Teil?*
+
+Stößt man ein Teil an, schwingt es von selbst weiter, und zwar immer in denselben Frequenzen: seinen
+**Eigenfrequenzen**. Zu jeder gehört eine **Eigenform**, also die Art, wie sich das Teil dabei verbiegt. Eine
+Stimmgabel nutzt das aus. Bei Maschinen, Brücken und Drohnen ist es gefährlich: Werden sie genau im Takt einer
+Eigenfrequenz angeregt, schaukelt sich die Schwingung auf (**Resonanz**).
+
+1. Beispiel „Stimmgabel“ laden (📖 Anleitung → FEM), Reiter **FEM** öffnen und bei **Berechnung** „Eigenfrequenzen
+   (Schwingung)“ wählen.
+2. **📌 Einspannung wählen** und die Fläche anklicken, an der das Teil gehalten wird. Bei der Stimmgabel ist das die
+   kleine runde Fläche unten am Stiel. Kräfte braucht man nicht. Ohne Einspannung schwingt das Teil frei schwebend.
+3. **Werkstoff** „Baustahl S235“ wählen und **▶ FEM berechnen**.
+4. Bei **Anzeige** die Eigenformen der Reihe nach ansehen. Das 3D-Bild bewegt sich dabei.
+
+![Stimmgabel, Eigenform 3 bei 440 Hz](../../app/anleitung/img/fem_schwingung.png?v=1.5.0)
+
+*Dritte Eigenform der Stimmgabel: Die Zinken schwingen gegeneinander, mit 440 Hz. Das ist der Kammerton a′.*
+
+Die Stimmgabel hat mehrere Eigenfrequenzen: 170, 174, **440**, 502, 1 185 und 1 381 Hz. Bei den ersten beiden schwankt
+die ganze Gabel auf ihrem Stiel. Hält man den Stiel in der Hand, klingen sie sofort ab. Nur bei der dritten bleibt
+der Stiel fast in Ruhe, und deshalb hört man diesen Ton.
+
+Für eine einzelne Zinke gibt es eine Formel. Sie gilt für jeden Stab mit rechteckigem Querschnitt, der an einem Ende
+eingespannt ist ($l$: Länge, $h$: Dicke in Schwingrichtung):
+
+$$f_1 = 0{,}1615 \cdot \frac{h}{l^2} \cdot \sqrt{\frac{E}{\rho}}$$
+
+Mit $l = 84{,}4\ \text{mm}$ und $h = 4\ \text{mm}$ liefert sie 469 Hz. Die FEM kommt auf 440 Hz, weil sich auch der
+Bogen unter den Zinken mitbewegt. Wichtig: Hier muss man in Metern, Pascal und kg/m³ rechnen
+($E = 210 \cdot 10^9\ \text{Pa}$, $\rho = 7850\ \text{kg/m}^3$).
+
+Die Farben zeigen nur, welche Stellen stark und welche kaum schwingen. Wie weit das Teil wirklich ausschlägt, hängt
+vom Anstoß und von der Dämpfung ab. Das sagt diese Rechnung nicht.
+
+## 5 · Wärme
+
+*Wie warm wird mein Teil?*
+
+Ein Chip, ein LED-Streifen oder ein Motor gibt Wärme ab. Sie fließt durch das Bauteil und von seiner Oberfläche an die
+Luft. NIT-CAD berechnet, welche Temperatur sich an jeder Stelle einstellt, wenn man lange genug wartet.
+
+1. Beispiel „Kühlkörper“ laden, Reiter **FEM** öffnen und bei **Berechnung** „Wärme (Temperatur)“ wählen.
+2. **🔥 Wärmefläche wählen** und die Unterseite anklicken. Dort sitzt der Chip.
+3. „Heizleistung“ und 5 W einstellen. Die andere Möglichkeit ist eine „feste Temperatur“, zum Beispiel für eine
+   Heizplatte mit 60 °C. Mit **＋** kommen weitere warme oder kalte Flächen dazu.
+4. **Umgebung** und **Kühlung** einstellen: Alle Flächen, die weder warm noch eingespannt sind, geben Wärme an die
+   Umgebung ab.
+5. **Werkstoff** „Aluminium“ wählen und **▶ FEM berechnen**.
+
+![Temperaturverteilung im Kühlkörper](../../app/anleitung/img/fem_waerme.png?v=1.5.0)
+
+*Kühlkörper aus Aluminium mit 5 W in ruhender Luft: Die Unterseite wird 56,5 °C warm, die Rippenspitzen sind kaum
+kühler.*
+
+**Von Hand:** Im Gleichgewicht gibt die Oberfläche $A$ genau so viel Wärme ab, wie hineinfließt. Wie gut das geht, sagt
+der **Wärmeübergang** $h$: etwa 10 W/(m²·K) in ruhender Luft, 50 mit Lüfter, 1 000 in fließendem Wasser.
+
+$$P = h \cdot A \cdot \Delta T \quad\Rightarrow\quad \Delta T = \frac{P}{h \cdot A}$$
+
+Der Kühlkörper hat ohne die Unterseite $A = 0{,}01386\ \text{m}^2$ Oberfläche. $\Delta T = 36\ \text{K}$, also 56 °C bei
+20 °C Umgebung. Die Rechnung mit FEM ergibt:
+
+| Kühlkörper, 5 W | von Hand | FEM (höchste Temperatur) |
+|---|---:|---:|
+| 7 Rippen, ruhende Luft | 56,1 °C | 56,5 °C |
+| 12 Rippen, ruhende Luft | 42,6 °C | 42,9 °C |
+| 7 Rippen, Lüfter | 27,2 °C | 27,6 °C |
+| 7 Rippen, ruhende Luft, aus PLA | 56,1 °C | 290 °C |
+
+Bei PLA stimmt die einfache Formel überhaupt nicht: PLA leitet Wärme rund 1 500-mal schlechter als Aluminium. Die
+Wärme staut sich an der Unterseite, bevor sie die Rippen erreicht. Ein gedruckter Kühlkörper würde schmelzen. NIT-CAD
+warnt, wenn ein Kunststoff zu warm wird.
+
+### Wärmespannung
+
+Warme Teile dehnen sich aus. Ein Stab der Länge $l$ wird um $\Delta l = \alpha \cdot l \cdot \Delta T$ länger. Hält man
+ihn an beiden Enden fest, kann er das nicht, und es entsteht eine Spannung:
+
+$$\sigma = E \cdot \alpha \cdot \Delta T$$
+
+Bei Baustahl und 100 K Erwärmung sind das rund 250 N/mm², mehr als die Streckgrenze. Deshalb haben Brücken Dehnfugen.
+Wähle zusätzlich zur Wärme eine **📌 Einspannung**, dann zeigt NIT-CAD auch Spannung, Verschiebung und Sicherheit an.
+
+## 6 · Werkstoffe (Richtwerte für den Unterricht)
 
 | Werkstoff | E-Modul in N/mm² | ν | Dichte in kg/m³ | Festigkeit R in N/mm² |
 |---|---:|---:|---:|---|
@@ -93,10 +197,22 @@ vereinfacht. Deshalb verlangt man mehr: NIT-CAD bewertet mit **S ≥ 1,5** bei M
 | Messing CuZn39Pb3 | 97 000 | 0,35 | 8 470 | 250 (Streckgrenze) |
 | Holz, Fichte (längs zur Faser) | 11 000 | 0,30 | 470 | 40 |
 
+Für Wärme und Wärmespannung kommen diese Werte dazu:
+
+| Werkstoff | Wärmeleitfähigkeit λ in W/(m·K) | Längenausdehnung α in 10⁻⁶/K | wird weich ab etwa |
+|---|---:|---:|---:|
+| PLA (3D-Druck) | 0,13 | 68 | 55 °C |
+| PETG (3D-Druck) | 0,20 | 60 | 70 °C |
+| ABS (3D-Druck) | 0,17 | 90 | 95 °C |
+| Baustahl S235 | 50 | 12 | – |
+| Aluminium EN AW-6060 | 200 | 23 | – |
+| Messing CuZn39Pb3 | 120 | 21 | – |
+| Holz, Fichte | 0,22 | 4 | – |
+
 Datenblätter schwanken stark. Gedruckte Teile sind quer zu den Schichten deutlich schwächer als das Material
 selbst.
 
-## 5 · Grenzen
+## 7 · Grenzen
 
 - **Linear-elastisch:** Gerechnet wird mit kleinen Verformungen, als gelte das Hookesche Gesetz unbegrenzt. Was
   *nach* dem Überschreiten der Festigkeit passiert (Fließen, Reißen, Brechen), sagt die Rechnung nicht. Sie sagt
@@ -110,8 +226,11 @@ selbst.
   das Material in alle Richtungen gleich ist.
 - **Randbedingungen** sind Annahmen. Ist die Fläche wirklich starr? Wirkt die Kraft gleichmäßig? Das verändert
   das Ergebnis oft mehr als ein feineres Netz.
+- **Wärme:** NIT-CAD berechnet nur den Endzustand, nicht, wie lange das Aufwärmen dauert. Der Wärmeübergang ist ein
+  grober Schätzwert, und Wärmestrahlung fehlt. Die Werkstoffwerte bleiben bei jeder Temperatur gleich, obwohl
+  Kunststoff schon weit vor dem Schmelzen weicher wird.
 
-## 6 · Prüfen: Rechnet die FEM richtig?
+## 8 · Prüfen: Rechnet die FEM richtig?
 
 Einseitig eingespannter Biegebalken, 100 × 10 × 10 mm, Baustahl. Die linke Stirnfläche ist eingespannt, auf der
 rechten wirken 100 N nach unten (Beispiel „Biegebalken“ in der Anleitung).
@@ -128,14 +247,21 @@ $f = 0{,}1905\ \text{mm}$.
 | fein | 60,6 N/mm² | 0,1910 mm | ≈ 3 s |
 | *von Hand* | *60,0 N/mm²* | *0,1905 mm* | |
 
-![Biegebalken](../../app/anleitung/img/fem_balken.png?v=1.4.0)
+![Biegebalken](../../app/anleitung/img/fem_balken.png?v=1.5.0)
 
 *Oben Zug, unten Druck, in der Mitte (neutrale Faser) fast keine Spannung. Verformung 20-fach überhöht.*
 
 Dass „fein“ etwas über 60 N/mm² liegt, ist richtig so: Direkt an der starren Einspannung wird die
 Querkontraktion behindert. Dort entsteht eine kleine Spannungsspitze, die die einfache Balkenformel nicht kennt.
 
-## 7 · Aufgaben
+Derselbe Balken eignet sich auch für die anderen Berechnungen:
+
+| Biegebalken aus Baustahl | von Hand | FEM (Netz mittel) |
+|---|---:|---:|
+| erste Eigenfrequenz, links eingespannt | 835 Hz | 834 Hz |
+| Ausdehnung von 20 auf 120 °C, links eingespannt | 0,120 mm | 0,122 mm |
+
+## 9 · Aufgaben
 
 1. **Linear?** Verdopple die Kraft. Was passiert mit Spannung und Verschiebung? Begründe mit $K \cdot u = F$.
 2. **Werkstoff:** Rechne den Chip mit PLA und mit Aluminium. Vergleiche Spannung, Verschiebung und Sicherheit.
@@ -148,14 +274,31 @@ Querkontraktion behindert. Dort entsteht eine kleine Spannungsspitze, die die ei
    am Übergang zum Griff?
 6. **Optimieren:** Mach den Chip so leicht wie möglich (die Masse steht im Ergebnis), aber mit S ≥ 2 bei 50 N
    Zug.
+7. **Schräge Kraft:** Setze am Balken F1 = 60 N nach unten und F2 = 80 N nach vorne auf die rechte Stirnfläche.
+   Vergleiche die Verschiebung mit der von 100 N nach unten. Warum ist sie gleich, die größte Spannung aber höher?
+8. **Eine Oktave höher:** Eine Stimmgabel soll 880 Hz haben. Wie lang müssen die Zinken nach der Formel sein? Prüfe
+   mit FEM. Warum musst du sie noch etwas kürzer machen?
+9. **Welches Material klingt wie?** Rechne die Stimmgabel mit Stahl, Aluminium, Messing und PLA. Vergleiche mit
+   $\sqrt{E/\rho}$. Warum klingen Stahl und Aluminium fast gleich hoch?
+10. **Kühlkörper:** Der Chip mit 5 W darf höchstens 50 °C warm werden, ohne Lüfter. Finde Maße mit möglichst wenig
+    Material. Was bringt mehr: höhere Rippen, mehr Rippen oder dickere Rippen?
 
 ## Technik
 
 - `app/fem_runner.py` läuft in `freecadcmd`. Es liest die STEP-Datei des Modells und gibt die Flächen für die
-  Auswahl aus. Dann baut es die Analyse auf (`ObjectsFem`: Werkstoff, Einspannung, Kraft bzw. Druck), vernetzt
-  mit Gmsh (2. Ordnung) und löst mit CalculiX. Das Ergebnis (Oberfläche, Verschiebungen, Vergleichsspannung)
-  geht als JSON an die 3D-Ansicht.
+  Auswahl aus. Dann baut es die Analyse auf (`ObjectsFem`: Werkstoff, Einspannung, Kräfte bzw. Druck, Temperaturen,
+  Heizleistung und Kühlung), vernetzt mit Gmsh (2. Ordnung) und löst mit CalculiX: statisch, Eigenfrequenzen
+  (`frequency`) oder stationäre Wärmeleitung (`thermomech`). Das Ergebnis (Oberfläche, Verschiebungen,
+  Vergleichsspannung, Temperaturen, Eigenformen) geht als JSON an die 3D-Ansicht.
+- Eigenfrequenzen ohne Einspannung: Die sechs Bewegungen, bei denen sich das Teil gar nicht verformt (verschieben und
+  drehen), haben die Frequenz 0 und werden weggelassen.
+- `tests/test_fem_rechnet.py` vergleicht alle Berechnungen mit den Formeln (nur wenn FreeCAD installiert ist).
 - Netzgröße: aus der Diagonale des Teils und seiner dünnsten Stelle. Für Rundungen und Schrift ist eine
   Mindestgröße gesetzt, damit Gmsh nicht endlos verfeinert. Zeitlimit 120 s für das Netz, sonst ein Hinweis
   („grob“ wählen oder Details weglassen).
+- Verzerrte Elemente (grobes Netz an Bohrungen und Rundungen): NIT-CAD vernetzt von selbst noch einmal mit geraden
+  statt gekrümmten Elementkanten.
+- FreeCAD 26.3 für Windows liefert Gmsh ohne die nötige Datei `libomp140.x86_64.dll` aus
+  ([FreeCAD-Meldung 34747](https://github.com/FreeCAD/FreeCAD/issues/34747)). NIT-CAD legt dafür eine Kopie von FreeCADs
+  `libomp.dll` in seinen Arbeitsordner. An der FreeCAD-Installation ändert sich nichts.
 - Unterbestimmte Lagerung (das Teil könnte wegfliegen) erkennt NIT-CAD und meldet „nicht ausreichend eingespannt“.

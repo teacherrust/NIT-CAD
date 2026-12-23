@@ -1,5 +1,5 @@
 **Guide:** [Overview](README.md) · [Setup](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
 [Security](sicherheit.md) · Teachers · [Deutsch](../lehrkraefte.md)
 
 # For teachers
@@ -11,23 +11,22 @@
 
 | Level, subject | Tab | Idea |
 |---|---|---|
-| from year 7 (age 12), technology / science and technology (NwT) | OpenSCAD | Shopping trolley token, name plate, pen holder. The AI writes the code, the class changes it with sliders and prints it. |
+| from year 7 (age 12), technology / science and technology (NwT) | PythonSCAD | Shopping trolley token, name plate, pen holder. The AI writes the code, the class changes it with sliders and prints it. |
 | from year 7 (age 12), technology / science and technology (NwT) | all | Flat parts for the laser cutter: key rings, push-fit joints, cases made of 3 mm plywood. → [Laser cutter](README.md#laser-cutter-outline-as-svg-or-dxf) |
 | lower secondary school (middle years), computer science | PythonSCAD | Loops and functions: a token for every name in the class, patterns with random numbers. |
 | middle years / upper secondary school, science and technology (NwT) | FreeCAD, SolidCraft | Technical parts with rounded edges and holes, exchanging STEP files with Onshape. |
-| upper secondary school, physics / science and technology (NwT) | FEM | Check a cantilever beam by calculation, compare materials, notch effect, lightweight construction. → [FEM](fem.md) |
+| upper secondary school, physics / science and technology (NwT) | FEM | Check a cantilever beam by calculation, compare materials, notch effect, lightweight construction, tuning fork, heat sink. → [FEM](fem.md) |
 | CAD course | Onshape | FeatureScript and the feature history of an industrial CAD program. |
 
 ## AIS.chat dialogue partners
 
-AIS.chat is an AI chat for German schools. Under **🎓 Teachers** (bottom left) there are five templates:
+AIS.chat is an AI chat for German schools. Under **🎓 Teachers** (bottom left) there are four templates:
 
 | Template | What for |
 |---|---|
 | Design partner – FreeCAD | Python script in professional CAD, rounded edges, STEP, FEM |
 | Design partner – SolidCraft | parametric CAD with sketch, extrusion and timeline; JSON commands; STEP, FEM |
-| Design partner – PythonSCAD | computer science: variables, loops and functions |
-| Design partner – OpenSCAD | easy start from year 7 (age 12); the AI writes the code, the class adjusts it with sliders |
+| Design partner – PythonSCAD | easy start from year 7 (age 12): the AI writes the code, the class adjusts it with sliders; computer science: variables, loops and functions |
 | Design partner – Onshape | FeatureScript, feature history, working in an industrial CAD program |
 
 ### Ready-made dialogue partners in AIS.chat
@@ -39,7 +38,6 @@ These dialogue partners have already been set up in AIS.chat:
 | Free – deine CAD-Konstrukteurin (FreeCAD) | [open in AIS.chat](https://app.ais-chat.schule/characters/74a7e78d-ef0f-409b-ac15-618fabcdebb1) |
 | Kim – deine CAD-Konstrukteurin (SolidCraft) | [open in AIS.chat](https://app.ais-chat.schule/characters/7f9043e2-c4bf-409a-9704-bdabdada3129) |
 | Ronja – deine CAD-Konstrukteurin (PythonSCAD) | [open in AIS.chat](https://app.ais-chat.schule/characters/648dca8d-701c-4200-9db8-d71588d94a00) |
-| Ranya – deine CAD-Konstrukteurin (OpenSCAD) | [open in AIS.chat](https://app.ais-chat.schule/characters/d432513e-0436-4817-886d-34b3a5a517ef) |
 | Helene – deine CAD-Konstrukteurin (Onshape) | [open in AIS.chat](https://app.ais-chat.schule/characters/c089f04e-0145-4cc4-9ebe-6b23236d37c7) |
 
 > **Note:** You must be logged in to AIS.chat as a teacher in the browser in which you open the link.
@@ -47,7 +45,7 @@ These dialogue partners have already been set up in AIS.chat:
 > NIT-CAD you open the dialogue partners under **🎓 Teachers → Open ready-made in AIS.chat: …** or in the
 > template window with **Open in AIS.chat**. Both open your default browser.
 
-**Why one bot per tool and not one for everything?** These are five different languages. A bot that knows only
+**Why one bot per tool and not one for everything?** These are four different languages. A bot that knows only
 one of them does not mix them up, needs shorter instructions and writes much more reliable code.
 The class only gets the link to the tool they are working with at the moment. NIT-CAD recognises the language from the
 code and switches to the right tab by itself.
@@ -93,7 +91,7 @@ It is saved in `Documents\NIT-CAD\Submissions`.
 |---|---|
 | `overview.html` | A page for the browser with name, task, dimensions, picture, code and all versions from the history. A click on a version shows its code. The pictures are inside the page itself. |
 | `info.txt` | The details as text |
-| `code.py`, `code.scad`, … | the current code |
+| `code.py`, `code.json`, … | the current code |
 | `model.stl`, `model.step` | the model for printing or further editing (STEP only with FreeCAD and SolidCraft) |
 | `view.png` | picture of the 3D view |
 | `learning_log.pdf` | The learning log for printing or filing: details, the student’s own thoughts, picture, all versions with a preview picture and the changed lines of code (+/−), and the finished code at the end. Selected by default. |

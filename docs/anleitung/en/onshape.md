@@ -1,5 +1,5 @@
 **Guide:** [Overview](README.md) · [Setup](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · Onshape · [FEM](fem.md) · [Projects](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · Onshape · [FEM](fem.md) · [Projects](aufgaben.md) ·
 [Security](sicherheit.md) · [Teachers](lehrkraefte.md) · [Deutsch](../onshape.md)
 
 # Onshape tab
@@ -16,7 +16,7 @@ script to an Onshape document through the Onshape interface (API) and shows the 
 
 | Code loaded, not sent yet | After ▶ Build, built by Onshape |
 |---|---|
-| ![Onshape tab before sending](../../../app/anleitung/en/img/onshape_reiter.png?v=1.4.0) | ![Built by Onshape](../../../app/anleitung/img/onshape_ergebnis.png?v=1.4.0) |
+| ![Onshape tab before sending](../../../app/anleitung/en/img/onshape_reiter.png?v=1.5.0) | ![Built by Onshape](../../../app/anleitung/img/onshape_ergebnis.png?v=1.5.0) |
 
 ## Two ways to Onshape
 

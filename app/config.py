@@ -59,8 +59,8 @@ def config_paths() -> tuple[Path | None, Path]:
         return ROOT / "config.json", user_data_dir() / "config.json"
     return None, ROOT / "config.json"
 
-TOOL_NAMES = {"openscad": "OpenSCAD", "pythonscad": "PythonSCAD", "freecad": "FreeCAD", "solidcraft": "SolidCraft"}
-TOOL_KINDS = ("freecad", "solidcraft", "pythonscad", "openscad")
+TOOL_NAMES = {"pythonscad": "PythonSCAD", "freecad": "FreeCAD", "solidcraft": "SolidCraft"}
+TOOL_KINDS = ("freecad", "solidcraft", "pythonscad")
 
 # Fertige KI-Chat-Adressen für ⚙ Optionen: (Knopf, Adresse, Erklärung deutsch/englisch). Ein Klick trägt die Adresse ein.
 CHAT_PRESETS = (
@@ -75,7 +75,6 @@ DEFAULTS: dict = {
     # Adresse des KI-Chats, der rechts angezeigt wird (fertige Adressen: CHAT_PRESETS)
     "chat_url": "https://app.ais-chat.schule",
     # Leer lassen = automatisch suchen
-    "openscad_path": "",
     "pythonscad_path": "",
     "freecad_path": "",
     "solidcraft_path": "",
@@ -92,7 +91,6 @@ DEFAULTS: dict = {
     # Abbruch einer Berechnung nach x Sekunden
     "render_timeout_s": 120,
     # Zusätzliche Kommandozeilen-Argumente
-    "openscad_extra_args": [],
     "pythonscad_extra_args": [],
     # Nur setzen, wenn die 3D-Ansicht auf einem Rechner ohne Grafiktreiber leer bleibt
     "software_webgl": False,
@@ -165,7 +163,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 @dataclass
 class ToolInfo:
-    kind: str                      # "openscad", "pythonscad", "freecad" oder "solidcraft"
+    kind: str                      # "pythonscad", "freecad" oder "solidcraft"
     path: str = ""
     version: str = ""
     args: list = field(default_factory=list)   # aus den Fähigkeiten abgeleitete Argumente
@@ -203,7 +201,7 @@ def _run(cmd: list, *args: str) -> str:
 
 
 def _prefer_console(path: str) -> str:
-    """Unter Windows liefert openscad.com (Konsolenvariante) zuverlässig Ausgaben."""
+    """Unter Windows liefert pythonscad.com (Konsolenvariante) zuverlässig Ausgaben."""
     p = Path(path)
     if p.suffix.lower() == ".exe":
         com = p.with_suffix(".com")
@@ -225,32 +223,29 @@ def _version_key(v: str) -> tuple:
 def _installed_candidates(kind: str) -> list[str]:
     home = str(Path.home())
     if IS_WIN:
-        names = {"openscad": ["openscad"], "pythonscad": ["pythonscad"], "freecad": ["freecadcmd"],
+        names = {"pythonscad": ["pythonscad"], "freecad": ["freecadcmd"],
                  "solidcraft": ["solidcraft-cli"]}[kind]
         bases = [os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramW6432", ""),
                  os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
                  os.environ.get("LOCALAPPDATA", ""),                          # Installation „nur für mich“
                  os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")]
-        pats = {"openscad": [r"OpenSCAD*\openscad.com", r"OpenSCAD*\openscad.exe"],
-                "pythonscad": [r"PythonSCAD*\pythonscad.com", r"PythonSCAD*\pythonscad.exe",
+        pats = {"pythonscad": [r"PythonSCAD*\pythonscad.com", r"PythonSCAD*\pythonscad.exe",
                                r"PythonSCAD*\openscad.com", r"PythonSCAD*\openscad.exe"],
                 "freecad": [r"FreeCAD*\bin\freecadcmd.exe", r"FreeCAD*\bin\FreeCADCmd.exe"],
                 "solidcraft": [r"SolidCraft*\solidcraft-cli.exe"]}[kind]
     elif IS_MAC:
-        names = {"openscad": ["openscad"], "pythonscad": ["pythonscad"], "freecad": ["freecadcmd", "FreeCADCmd"],
+        names = {"pythonscad": ["pythonscad"], "freecad": ["freecadcmd", "FreeCADCmd"],
                  "solidcraft": ["solidcraft-cli"]}[kind]
         bases = ["/Applications", os.path.join(home, "Applications")]
-        pats = {"openscad": ["OpenSCAD*.app/Contents/MacOS/OpenSCAD"],
-                "pythonscad": ["PythonSCAD*.app/Contents/MacOS/*"],
+        pats = {"pythonscad": ["PythonSCAD*.app/Contents/MacOS/*"],
                 "freecad": ["FreeCAD*.app/Contents/Resources/bin/freecadcmd",
                             "FreeCAD*.app/Contents/Resources/bin/FreeCADCmd"],
                 "solidcraft": ["SolidCraft*.app/Contents/MacOS/solidcraft-cli"]}[kind]
     else:
-        names = {"openscad": ["openscad"], "pythonscad": ["pythonscad"],
+        names = {"pythonscad": ["pythonscad"],
                  "freecad": ["freecadcmd", "FreeCADCmd", "freecad.cmd"], "solidcraft": ["solidcraft-cli"]}[kind]
         bases = ["/snap/bin", "/usr/local/bin", "/opt", os.path.join(home, ".local", "bin")]
-        pats = {"openscad": ["openscad", "openscad*/bin/openscad"],
-                "pythonscad": ["pythonscad", "pythonscad*/bin/pythonscad"],
+        pats = {"pythonscad": ["pythonscad", "pythonscad*/bin/pythonscad"],
                 "freecad": ["freecadcmd", "freecad.cmd", "freecad*/bin/freecadcmd", "FreeCAD*/bin/freecadcmd"],
                 "solidcraft": ["solidcraft-cli", "solidcraft.cli", "solidcraft*/bin/solidcraft-cli"]}[kind]
     found = [w for n in names if (w := shutil.which(n))]
@@ -292,7 +287,7 @@ def _walk(base: Path, max_depth: int = 6):
 def _portable_candidates(kind: str, dirs: list[Path]) -> list[str]:
     found = []
     for d in dirs:
-        # tools/<programm>/…  sowie (ältere Ablage) tools/OpenSCAD-…/ direkt
+        # tools/<programm>/…  sowie (ältere Ablage) tools/PythonSCAD-…/ direkt
         roots = [d / kind] + [p for p in d.glob(f"{TOOL_NAMES[kind]}*") if p.is_dir()] if d.exists() else []
         for r in roots:
             if not r.exists():
@@ -305,8 +300,7 @@ def _portable_candidates(kind: str, dirs: list[Path]) -> list[str]:
                     if w in low:
                         found.append(str(root / low[w]))
                 elif IS_WIN:
-                    want = {"openscad": ["openscad.com", "openscad.exe"],
-                            "pythonscad": ["pythonscad.com", "pythonscad.exe", "openscad.com", "openscad.exe"],
+                    want = {"pythonscad": ["pythonscad.com", "pythonscad.exe", "openscad.com", "openscad.exe"],
                             "freecad": ["freecadcmd.exe"]}[kind]
                     found += [str(root / low[w]) for w in want if w in low]
                 elif IS_MAC:

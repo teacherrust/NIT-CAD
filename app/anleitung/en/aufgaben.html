@@ -19,12 +19,12 @@ stuck. A button loads the <b>sample solution</b> straight into the right tab.</d
 <table>
   <tr><th>Level</th><th>Project</th><th>Tab</th><th>What you learn</th></tr>
   <tr><td rowspan="3"><span class="stufe s1">Level 1</span><br><span class="klein">Getting started</span></td>
-    <td><a href="#a1">1 · Name plate</a></td><td>OpenSCAD</td><td>Subtracting solids, lettering, parameters</td></tr>
-  <tr><td><a href="#a2">2 · Coaster</a></td><td>OpenSCAD</td><td>Cylinder, hollow, how round a circle is</td></tr>
+    <td><a href="#a1">1 · Name plate</a></td><td>PythonSCAD</td><td>Subtracting solids, lettering, parameters</td></tr>
+  <tr><td><a href="#a2">2 · Coaster</a></td><td>PythonSCAD</td><td>Cylinder, hollow, how round a circle is</td></tr>
   <tr><td><a href="#a3">3 · Pen holder</a></td><td>FreeCAD</td><td>Boxes and cylinders in Python, calculating positions</td></tr>
   <tr><td rowspan="3"><span class="stufe s2">Level 2</span><br><span class="klein">Intermediate</span></td>
-    <td><a href="#a4">4 · Phone stand</a></td><td>OpenSCAD</td><td>Rotating, joining, a condition with <code>if</code></td></tr>
-  <tr><td><a href="#a5">5 · Drill bit stand</a></td><td>OpenSCAD</td><td><code>for</code> loop, text made from numbers</td></tr>
+    <td><a href="#a4">4 · Phone stand</a></td><td>PythonSCAD</td><td>Rotating, joining, a condition with <code>if</code></td></tr>
+  <tr><td><a href="#a5">5 · Drill bit stand</a></td><td>PythonSCAD</td><td><code>for</code> loop, text made from numbers</td></tr>
   <tr><td><a href="#a6">6 · Bracket with chamfer</a></td><td>FreeCAD</td><td>Selecting edges, chamfer, holes in two directions</td></tr>
   <tr><td rowspan="3"><span class="stufe s3">Level 3</span><br><span class="klein">Upper secondary</span></td>
     <td><a href="#a7">7 · Shelf bracket</a></td><td>FreeCAD</td><td>Fillet, rib, comparing with FEM</td></tr>
@@ -48,8 +48,9 @@ plate, then the first hole, then the second. That way you find mistakes straight
 <h2 id="stufe1">Level 1 · Getting started</h2>
 
 <section class="aufgabe" id="a1">
-<h3>🟢 Project 1 · Name plate <span class="stufe s1">Level 1</span> <span class="klein">OpenSCAD</span></h3>
-<p><b>Learning goal:</b> Subtract solids with <code>difference()</code>, lettering with <code>text()</code>, dimensions as parameters.</p>
+<h3>🟢 Project 1 · Name plate <span class="stufe s1">Level 1</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Learning goal:</b> Subtract solids with <code>-</code> and join them with <code>|</code>, lettering with
+<code>text()</code>, dimensions as parameters.</p>
 <p><b>Task:</b> A plate for the door of your room or for your locker.</p>
 <ul>
   <li>plate 80 × 25 × 3 mm</li>
@@ -59,19 +60,24 @@ plate, then the first hole, then the second. That way you find mistakes straight
 <p><b>Check:</b> Size 80 × 25 × 4 mm. With 📏 Measure from the left edge of one hole to the left edge of the
 other: 68 mm.</p>
 <details><summary>Hint 1: The framework</summary>
-<pre><code>difference() {
-    cube([length, width, thickness]);     // from this …
-    translate([margin, width / 2, -1])    // … this is subtracted
-        cylinder(d = hole, h = thickness + 2);
-}</code></pre>
-<p>The cylinder sticks out by 1 mm at the bottom and at the top. That way no paper-thin skin is left in the hole.</p></details>
+<pre><code>from openscad import *                                # always the first line
+
+plate = cube([length, width, thickness])
+drill = cylinder(d=hole, h=thickness + 2)
+left_hole = drill.translate([margin, width / 2, -1])  # move it to its place
+
+show(plate - left_hole)                               # plate minus hole</code></pre>
+<p>Every solid gets a name, and only <code>show(…)</code> displays the result. The cylinder sticks out by 1 mm at the
+bottom and at the top. That way no paper-thin skin is left in the hole.</p></details>
 <details><summary>Hint 2: The lettering</summary>
-<pre><code>translate([length / 2, width / 2, thickness])
-    linear_extrude(height = 1)
-        text("Kim", size = 10, halign = "center", valign = "center");</code></pre>
+<pre><code>flat = text("Kim", size=10, halign="center", valign="center")
+lettering = linear_extrude(flat, height=1)
+lettering = lettering.translate([length / 2, width / 2, thickness])
+
+show((plate - left_hole - right_hole) | lettering)    # | joins</code></pre>
 <p><code>text()</code> is flat. Only <code>linear_extrude</code> turns it into a solid.</p></details>
 <p><b>Idea for the chat:</b></p>
-<div class="prompt">I would like to design a name plate in OpenSCAD: plate 80 × 25 × 3 mm, two holes Ø 4 mm, the hole
+<div class="prompt">I would like to design a name plate in PythonSCAD: plate 80 × 25 × 3 mm, two holes Ø 4 mm, the hole
 centres 6 mm from the edge, my name 10 mm high and raised by 1 mm in the middle. Please make all dimensions parameters
 and explain briefly what each line does.</div>
 <p><b>Going further:</b> <b>✂ For the laser cutter</b> with engraving: The plate is cut (red), the name is engraved
@@ -81,8 +87,8 @@ and explain briefly what each line does.</div>
 </section>
 
 <section class="aufgabe" id="a2">
-<h3>🟢 Project 2 · Coaster <span class="stufe s1">Level 1</span> <span class="klein">OpenSCAD</span></h3>
-<p><b>Learning goal:</b> Cylinders, making a hollow by subtracting, the variable <code>$fn</code> (how round a circle becomes).</p>
+<h3>🟢 Project 2 · Coaster <span class="stufe s1">Level 1</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Learning goal:</b> Cylinders, making a hollow by subtracting, the variable <code>fn</code> (how round a circle becomes).</p>
 <p><b>Task:</b> A round coaster for glasses. A rim stops the drops.</p>
 <ul>
   <li>disc Ø 90 mm, 5 mm thick</li>
@@ -91,13 +97,15 @@ and explain briefly what each line does.</div>
 <p><b>Check:</b> Size 90 × 90 × 5 mm, volume about 21.7 cm³.</p>
 <details><summary>Hint 1: Where does the hollow start?</summary>
 <p>The hollow is a flat cylinder that is subtracted from above. It starts at <code>thickness - depth</code> and
-sticks out at the top: <code>translate([0, 0, thickness - depth]) cylinder(d = diameter - 2 * rim, h = depth + 1);</code></p></details>
+sticks out by 1 mm at the top:</p>
+<pre><code>hollow = cylinder(d=diameter - 2 * rim, h=depth + 1)
+hollow = hollow.translate([0, 0, thickness - depth])</code></pre></details>
 <details><summary>Hint 2: Corners instead of a circle?</summary>
-<p>OpenSCAD builds circles from polygons. <code>$fn = 128;</code> at the beginning makes 128 corners. Try <code>$fn = 6</code>:
+<p>PythonSCAD builds circles from polygons. <code>fn = 128</code> at the beginning makes 128 corners. Try <code>fn = 6</code>:
 Then the coaster becomes a hexagon.</p></details>
 <p><b>Idea for the chat:</b></p>
-<div class="prompt">I need a coaster in OpenSCAD: Ø 90 mm, 5 mm thick, with a hollow 2 mm deep on top and a 5 mm
-rim. What does $fn mean, and which value should I use?</div>
+<div class="prompt">I need a coaster in PythonSCAD: Ø 90 mm, 5 mm thick, with a hollow 2 mm deep on top and a 5 mm
+rim. What does fn mean, and which value should I use?</div>
 <p><b>Going further:</b> <b>📁 File → 📐 Technical drawing</b>: In the front view the hollow is drawn with dashed lines,
 because you cannot see it from the front. How many cm³ of material do you save with the hollow?</p>
 <p><a class="knopf gruen" href="nitcad:beispiel/untersetzer">▶ Load sample solution</a>
@@ -127,9 +135,9 @@ z = 50 − 40 = 10.</p></details>
 <div class="prompt">Write me a FreeCAD Python script (Part workbench) for a pen holder: block
 60 × 40 × 50 mm, six holes Ø 10 mm and 40 mm deep from above, 2 rows of 3, distance 18 mm, centred. Please calculate the
 positions from the parameters, not with fixed numbers.</div>
-<p><b>Going further:</b> The <b>📐 Technical drawing</b> says “6× Ø10”. The dashed lines in the front view show how deep
-the holes are. Add a third row: What is the largest <code>spacing</code> you can use so that a wall of 2 mm is still
-left at the front and at the back?</p>
+<p><b>Going further:</b> The <b>📐 Technical drawing</b> says “6× Ø10, 40 deep”. Under <i>Section</i>, choose the front
+view: now you see the holes cut open. How thick is the floor? Add a third row: What is the largest <code>spacing</code>
+you can use so that a wall of 2 mm is still left at the front and at the back?</p>
 <p><a class="knopf gruen" href="nitcad:beispiel/stiftehalter">▶ Load sample solution</a>
 <span class="klein">Try it yourself first!</span></p>
 </section>
@@ -137,8 +145,8 @@ left at the front and at the back?</p>
 <h2 id="stufe2">Level 2 · Intermediate</h2>
 
 <section class="aufgabe" id="a4">
-<h3>🟡 Project 4 · Phone stand <span class="stufe s2">Level 2</span> <span class="klein">OpenSCAD</span></h3>
-<p><b>Learning goal:</b> Rotate solids (<code>rotate</code>) and join them (<code>union</code>), a condition with
+<h3>🟡 Project 4 · Phone stand <span class="stufe s2">Level 2</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Learning goal:</b> Rotate solids (<code>.rotate</code>) and join them (<code>|</code>), a condition with
 <code>if</code>.</p>
 <p><b>Task:</b> A stand that holds your phone at an angle. The charging cable goes through at the bottom.</p>
 <ul>
@@ -151,16 +159,16 @@ left at the front and at the back?</p>
 <p><b>Check:</b> Size 80 × 70 × 86.6 mm, volume about 60.7 cm³.</p>
 <details><summary>Hint 1: Tilting the backrest</summary>
 <p>First build the backrest upright: <code>cube([thickness, width, backrest])</code>. Then
-<code>rotate([0, 90 - angle, 0])</code> tilts it backwards. It rotates around the origin, so the
-<code>translate</code> only comes after that (in the code: the line above).</p></details>
+<code>.rotate([0, 90 - angle, 0])</code> tilts it backwards. It rotates around the origin, so
+<code>.translate(…)</code> only comes after that.</p></details>
 <details><summary>Hint 2: A slot only if you want one</summary>
-<pre><code>difference() {
-    union() { … base, lip, backrest … }
-    if (cable &gt; 0)
-        translate([-1, (width - cable) / 2, -1]) cube([gap + 1, cable, lip + 2]);
-}</code></pre></details>
+<pre><code>stand = base | front_lip | rest
+if cable &gt; 0:
+    slot = cube([gap + 1, cable, lip + 2])
+    stand = stand - slot.translate([-1, (width - cable) / 2, -1])</code></pre>
+<p>The indented lines only apply if the condition is true.</p></details>
 <p><b>Idea for the chat:</b></p>
-<div class="prompt">I would like to build a phone stand in OpenSCAD. First, only explain to me how to tilt a plate by
+<div class="prompt">I would like to build a phone stand in PythonSCAD. First, only explain to me how to tilt a plate by
 65° and why the order of translate and rotate matters. I will build the rest myself.</div>
 <p><b>Going further:</b> Use 📏 Measure to check the opening between lip and backrest: Does your phone fit with its case?
 Test angles from 55° to 75° with the slider. What is the best way to place the part in the slicer (🖨)?</p>
@@ -169,9 +177,9 @@ Test angles from 55° to 75° with the slider. What is the best way to place the
 </section>
 
 <section class="aufgabe" id="a5">
-<h3>🟡 Project 5 · Drill bit stand <span class="stufe s2">Level 2</span> <span class="klein">OpenSCAD</span></h3>
+<h3>🟡 Project 5 · Drill bit stand <span class="stufe s2">Level 2</span> <span class="klein">PythonSCAD</span></h3>
 <p><b>Learning goal:</b> A <code>for</code> loop builds many similar parts. Calculating with the loop variable, text
-made from numbers with <code>str()</code>.</p>
+made from numbers with <code>f"…"</code>.</p>
 <p><b>Task:</b> A block for eight drill bits from 3 to 10 mm. The diameter is written in front of each hole.</p>
 <ul>
   <li>eight holes: Ø 3, 4, 5 … 10 mm, each one 0.3 mm bigger (clearance), 15 mm deep</li>
@@ -182,16 +190,17 @@ made from numbers with <code>str()</code>.</p>
 <p><b>Check:</b> Size 125 × 25 × 20 mm, volume about 57.6 cm³. Set <code>count</code> to 5: The block becomes
 80 mm long.</p>
 <details><summary>Hint 1: The loop</summary>
-<pre><code>for (i = [0 : count - 1]) {
-    d = smallest + i * step;        // 3, 4, 5, …
-    x = margin + i * spacing;       // 10, 25, 40, …
-    translate([x, …, height - depth]) cylinder(d = d + clearance, h = depth + 1);
-}</code></pre></details>
+<pre><code>for i in range(count):              # i = 0, 1, 2, …
+    d = smallest + i * step         # 3, 4, 5, …
+    x = margin + i * spacing        # 10, 25, 40, …
+    hole = cylinder(d=d + clearance, h=depth + 1)
+    block = block - hole.translate([x, …, height - depth])</code></pre>
+<p>For the labels, <code>f"{d:g}"</code> turns the number into text: 3 becomes “3”, 3.5 becomes “3.5”.</p></details>
 <details><summary>Hint 2: The length of the block</summary>
 <p>There are <code>count - 1</code> distances between the first and the last hole centre. Then add the margin at both
-ends: <code>length = (count - 1) * spacing + 2 * margin;</code></p></details>
+ends: <code>length = (count - 1) * spacing + 2 * margin</code></p></details>
 <p><b>Idea for the chat:</b></p>
-<div class="prompt">I am building a drill bit stand in OpenSCAD with a for loop. How do I write the number d
+<div class="prompt">I am building a drill bit stand in PythonSCAD with a for loop. How do I write the number d
 as text in front of each hole, and how do I engrave it 0.6 mm deep into the top face?</div>
 <p><b>Going further:</b> First print a test piece with only three holes (<code>count = 3</code>). Do the drill bits fit?
 Then adjust <code>clearance</code>. The <b>📐 Technical drawing</b> lists every diameter separately and combines the
@@ -225,7 +234,7 @@ the x direction instead of upwards.</p></details>
 <p><b>Idea for the chat:</b></p>
 <div class="prompt">In a FreeCAD Python script, how do I find the inner top edge of my bracket so that I can chamfer
 only this one edge with makeChamfer? Explain it using my code.</div>
-<p><b>Going further:</b> Here the <b>📐 Technical drawing</b> is calculated with FreeCAD: The chamfer, the step and all
+<p><b>Going further:</b> Here the <b>📐 Technical drawing</b> is calculated with FreeCAD: The chamfer (“3×45°”), the step and all
 the holes appear in three views, with hidden edges dashed. Compare it with a drawing that you have made by
 hand.</p>
 <p><a class="knopf gruen" href="nitcad:beispiel/winkel">▶ Load sample solution</a>
@@ -334,7 +343,7 @@ outer circle.</p>
 <ul>
   <li>The sample solutions are in the folder <code>app/beispiele/en</code> (<code>aufgabe1_…</code> to
     <code>aufgabe9_…</code>). All dimensions are parameters and appear as sliders.</li>
-  <li>Every project can be solved in a different tab, for example the pen holder in OpenSCAD or the
+  <li>Every project can be solved in a different tab, for example the pen holder in PythonSCAD or the
     name plate in SolidCraft. This is a good way to compare the programs.</li>
   <li>Handing in: <b>📁 File → 📦 Create submission package</b> with the title of the project. The
     <b>learning log (PDF)</b> shows how the design came about, and can also include the technical drawing.</li>

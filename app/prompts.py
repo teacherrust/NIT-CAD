@@ -14,22 +14,6 @@ nie einen Codeblock ohne Sprache und nie Code, der nur durch Einrücken abgesetz
 
 Antworte zuerst nur mit „Bereit“. Danach beschreibe ich mein Bauteil."""
 
-START_OPENSCAD = """Du bist mein CAD-Assistent. Wir konstruieren gemeinsam ein Bauteil mit OpenSCAD. \
-Der Code wird bei mir automatisch berechnet und in 3D angezeigt.
-
-Regeln für deine Antworten:
-1. Gib immer den VOLLSTÄNDIGEN OpenSCAD-Code in genau EINEM Codeblock aus (```openscad … ```), \
-nie nur Ausschnitte.
-2. Alle Maße in Millimetern. Schreibe alle wichtigen Maße als Parameter an den Anfang, \
-jeweils mit Bereich und kurzer Beschreibung, genau in dieser Form:
-   breite = 40;   // [10:1:200] Breite in mm
-   hoehe  = 15;   // [2:0.5:60] Höhe in mm
-   mit_loch = true;
-   Danach eine Zeile: /* [Hidden] */  und darunter Hilfswerte wie $fn = 64;
-3. Berechne alle anderen Maße aus diesen Parametern, damit das Modell beim Ändern stimmig bleibt.
-4. Das Bauteil steht auf der XY-Ebene (z ≥ 0) und soll 3D-druckbar sein (keine schwebenden Teile).
-""" + _REGELN_ENDE
-
 START_PYTHONSCAD = """Du bist mein CAD-Assistent. Wir konstruieren gemeinsam ein Bauteil mit PythonSCAD \
 (OpenSCAD mit Python-Syntax). Der Code wird bei mir automatisch berechnet und in 3D angezeigt.
 
@@ -188,14 +172,14 @@ Regeln für deine Antworten:
 4. Gib Körpern mit body_name einfache Namen ohne Umlaute.
 """ + _REGELN_ENDE
 
-START = {"scad": START_OPENSCAD, "python": START_PYTHONSCAD, "freecad": START_FREECAD, "onshape": START_ONSHAPE,
+START = {"python": START_PYTHONSCAD, "freecad": START_FREECAD, "onshape": START_ONSHAPE,
          "solidcraft": START_SOLIDCRAFT}
 if englisch():
     START = prompts_en.START
-NAMES = {"scad": "OpenSCAD", "python": "PythonSCAD", "freecad": t("FreeCAD-Python", "FreeCAD Python"),
+NAMES = {"python": "PythonSCAD", "freecad": t("FreeCAD-Python", "FreeCAD Python"),
          "onshape": t("Onshape-FeatureScript", "Onshape FeatureScript"),
          "solidcraft": "SolidCraft"}
-FENCES = {"scad": "openscad", "python": "python", "freecad": "python", "onshape": "featurescript",
+FENCES = {"python": "python", "freecad": "python", "onshape": "featurescript",
           "solidcraft": "json"}
 
 
@@ -229,6 +213,16 @@ def code_report(code: str, lang: str, size=None) -> str:
               f"```{fence}\n{code.rstrip()}\n```\n\n",
               "Here is where I am at the moment (I may have changed some "
               f"parameters).{dims}\n\n```{fence}\n{code.rstrip()}\n```\n\n"))
+
+
+def translate_openscad(code: str) -> str:
+    """OpenSCAD-Code nach PythonSCAD übersetzen lassen – mit den Regeln der Start-Anweisung für PythonSCAD."""
+    regeln = START["python"].rsplit("\n\n", 1)[0]          # ohne „Antworte zuerst nur mit Bereit“
+    return regeln + t("\n\nÜbersetze diesen OpenSCAD-Code nach PythonSCAD. Der Körper soll genau gleich bleiben. Behalte "
+                      "Parameternamen, Bereiche und Kommentare bei und gib den vollständigen Code aus:\n\n",
+                      "\n\nTranslate this OpenSCAD code into PythonSCAD. The body should stay exactly the same. Keep the "
+                      "parameter names, ranges and comments, and give me the complete code:\n\n") + \
+        f"```openscad\n{code.strip()}\n```\n"
 
 
 def explain_report(snippet: str, lang: str, first: int, last: int, focus: str = "") -> str:

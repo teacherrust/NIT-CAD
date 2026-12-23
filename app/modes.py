@@ -1,4 +1,4 @@
-"""Die fünf Konstruktions-Werkzeuge (Reiter links, in dieser Reihenfolge)."""
+"""Die vier Konstruktions-Werkzeuge (Reiter links, in dieser Reihenfolge)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -7,12 +7,12 @@ from sprache import t
 
 @dataclass(frozen=True)
 class Mode:
-    key: str            # scad | python | freecad | onshape | solidcraft
+    key: str            # python | freecad | onshape | solidcraft
     title: str          # Reitername
     ext: str            # Dateiendung
     fence: str          # Sprache im ```-Codeblock
-    syntax: str         # Syntaxfarben: scad | python | fs | json
-    params: str         # Parameter-Erkennung: scad | python | fs | solidcraft
+    syntax: str         # Syntaxfarben: python | fs | json
+    params: str         # Parameter-Erkennung: python | fs | solidcraft
     file_filter: str
     missing_hint: str   # Hinweis, wenn das Werkzeug fehlt
     live: bool = True   # Parameter-Änderungen sofort neu berechnen?
@@ -30,9 +30,6 @@ MODES = [
     Mode("python", "PythonSCAD", ".py", "python", "python", "python", "PythonSCAD (*.py)",
          t("PythonSCAD installieren (pythonscad.org) oder über ❓ Hilfe als portable Version laden",
            "install PythonSCAD (pythonscad.org) or download it as a portable version under ❓ Help")),
-    Mode("scad", "OpenSCAD", ".scad", "openscad", "scad", "scad", "OpenSCAD (*.scad)",
-         t("OpenSCAD oder PythonSCAD installieren (openscad.org / pythonscad.org)",
-           "install OpenSCAD or PythonSCAD (openscad.org / pythonscad.org)")),
     Mode("onshape", "Onshape", ".fs", "featurescript", "fs", "fs", "FeatureScript (*.fs)",
          t("Onshape-API-Schlüssel unter ⚙ Optionen eintragen",
            "enter the Onshape API key under ⚙ Options"), live=False),

@@ -36,7 +36,7 @@ LIGHT = {
     "red": "#b91c1c", "red2": "#dc2626", "green": "#15803d", "orange": "#c2410c", "blue": "#1d4ed8",
     # Code-Editor
     "code_kw": "#7c3aed", "code_bi": "#1d4ed8", "code_num": "#b45309", "code_str": "#15803d",
-    "code_com": "#6b7280", "code_var": "#be185d",
+    "code_com": "#6b7280",
     "gutter_bg": "#f3f4f6", "gutter_text": "#9ca3af", "cur_line": "#f1f5f9",
     "line_err": "#fee2e2", "line_warn": "#fef9c3",
     "gutter_err_bg": "#fecaca", "gutter_err_text": "#b91c1c",
@@ -61,7 +61,7 @@ DARK = {
     "chip_bg": "#1e3a8a", "chip_border": "#3b82f6",
     "red": "#f87171", "red2": "#f87171", "green": "#4ade80", "orange": "#fb923c", "blue": "#60a5fa",
     "code_kw": "#c4b5fd", "code_bi": "#93c5fd", "code_num": "#fbbf24", "code_str": "#86efac",
-    "code_com": "#8b97a8", "code_var": "#f9a8d4",
+    "code_com": "#8b97a8",
     "gutter_bg": "#172133", "gutter_text": "#64748b", "cur_line": "#1c2940",
     "line_err": "#4a1818", "line_warn": "#3d3410",
     "gutter_err_bg": "#7f1d1d", "gutter_err_text": "#fecaca",

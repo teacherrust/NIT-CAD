@@ -37,7 +37,7 @@ class LeistenMixin:
         return btn, menu
 
     def _build_head(self) -> QWidget:
-        """Zeile 1: 📁 Datei ganz links (wie in jedem Programm), abgesetzt daneben die fünf Reiter."""
+        """Zeile 1: 📁 Datei ganz links (wie in jedem Programm), abgesetzt daneben die vier Reiter."""
         head = QWidget()
         head.setObjectName("kopf")
         head.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)

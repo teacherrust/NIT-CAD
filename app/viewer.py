@@ -152,8 +152,8 @@ class Viewer(QWebEngineView):
         self._js(f"viewer.loadModel({json.dumps(url)}, {{fit: {str(fit).lower()}}})")
         return url
 
-    def set_view(self, name: str):
-        self._js(f"viewer.setView({json.dumps(name)})")
+    def set_view(self, name: str, rand: float = 1.15):
+        self._js(f"viewer.setView({json.dumps(name)}, {rand})")
 
     def set_banner(self, text: str, kind: str = ""):
         self._js(f"viewer.setBanner({json.dumps(text)}, {json.dumps(kind)})")
@@ -169,19 +169,20 @@ class Viewer(QWebEngineView):
     def show_model(self):
         self._js("viewer.showModel()")
 
-    def load_faces(self, path: Path, fixed=(), load=(), direction=None):
-        state = {"fixed": list(fixed), "load": list(load), "dir": direction}
+    def load_faces(self, path: Path, fixed=(), loads=()):
+        """loads: je Kraft bzw. Wärmequelle ein dict mit faces, dir, label, arrow, active (siehe viewer.js)."""
+        state = {"fixed": list(fixed), "loads": list(loads)}
         self._js(f"viewer.loadFaces({json.dumps(self.model_url(path.name))}, {json.dumps(state)})")
 
-    def set_face_states(self, fixed=(), load=(), direction=None):
-        state = {"fixed": list(fixed), "load": list(load), "dir": direction}
+    def set_face_states(self, fixed=(), loads=()):
+        state = {"fixed": list(fixed), "loads": list(loads)}
         self._js(f"viewer.setFaceStates({json.dumps(state)})")
 
     def set_pick(self, mode: str | None):
         self._js(f"viewer.setPick({json.dumps(mode)})")
 
-    def load_fem(self, path: Path, quantity: str = "vm", scale: float = 1.0, vmax: float = 0.0):
-        opts = {"q": quantity, "scale": scale, "max": vmax}
+    def load_fem(self, path: Path, **opts):
+        """opts: q (vm | u | t | mode), scale, max, mode (Nummer der Eigenform), play (Schwingung bewegen)."""
         self._js(f"viewer.loadFem({json.dumps(self.model_url(path.name))}, {json.dumps(opts)})")
 
     def set_fem(self, **opts):

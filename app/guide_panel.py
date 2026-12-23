@@ -4,7 +4,7 @@ englisch in app/anleitung/en).
 Links der Form  nitcad:aktion/wert  lösen Aktionen in NIT-CAD aus, z. B.
   nitcad:beispiel/freecad   Beispiel in den Reiter FreeCAD laden und berechnen
   nitcad:start/solidcraft   Start-Anweisung für SolidCraft in das Chat-Eingabefeld einfügen
-  nitcad:reiter/scad        zum Reiter wechseln (freecad, solidcraft, python, scad, onshape)
+  nitcad:reiter/python      zum Reiter wechseln (freecad, solidcraft, python, onshape)
   nitcad:fem/               unten den Reiter FEM öffnen
   nitcad:hilfe/             Hilfe-Fenster (Programme)
   nitcad:lehrer/0           Lehrkräfte-Vorlage Nr. 0 öffnen
@@ -30,7 +30,6 @@ PAGES = [
     ("freecad", "FreeCAD"),
     ("solidcraft", "SolidCraft"),
     ("python", "PythonSCAD"),
-    ("scad", "OpenSCAD"),
     ("onshape", "Onshape"),
     ("fem", "FEM"),
     ("aufgaben", t("Aufgaben", "Projects")),

@@ -4,13 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QGuiApplication
+from PySide6.QtWidgets import QMessageBox
 
 import lehrer_vorlagen
 import prompts
 import solidcraft
 from lehrer_dialog import VorlageDialog
+from fenster_basis import APP
 from modes import MODES
 from sprache import t
 
@@ -80,6 +82,44 @@ class ChatMixin:
         """„Erklär mir das“: markierte Zeilen mit der Bitte um eine einfache Erklärung in den Chat."""
         self.set_side("chat")
         self.send_text(prompts.explain_report(snippet, self.mode_key, first, last, focus))
+
+    # ------------------------------------------------------------------ OpenSCAD
+    def offer_openscad(self, code: str):
+        """OpenSCAD-Code (.scad) hat keinen Reiter mehr: anbieten, dass die KI ihn nach PythonSCAD übersetzt."""
+        box = QMessageBox(self)
+        box.setWindowTitle(APP)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setText(t("<b>Das ist OpenSCAD-Code.</b><br><br>NIT-CAD arbeitet mit PythonSCAD, das dieselben Körper mit "
+                      "Python baut. Die KI im Chat kann den Code übersetzen: NIT-CAD schreibt die Bitte mit dem Code in "
+                      "das Eingabefeld, du schickst sie ab und übernimmst die Antwort.",
+                      "<b>This is OpenSCAD code.</b><br><br>NIT-CAD works with PythonSCAD, which builds the same bodies "
+                      "with Python. The AI in the chat can translate the code: NIT-CAD writes the request with the code "
+                      "into the input box, you send it and take over the answer."))
+        ja = box.addButton(t("💬 Von der KI übersetzen lassen", "💬 Have the AI translate it"),
+                           QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(t("Abbrechen", "Cancel"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is ja:
+            self.set_side("chat")
+            self.send_text(prompts.translate_openscad(code))
+
+    def _keep_openscad(self, code: str, datei: str):
+        """Aus einer Sitzung vor 1.5.0: Der Code im Reiter OpenSCAD geht nicht verloren, sondern liegt als Datei da."""
+        try:
+            if datei and Path(datei).is_file() and Path(datei).read_text(encoding="utf-8-sig").strip() == code.strip():
+                return
+            for nr in range(1, 100):
+                ziel = self.work_dir / (f"openscad_{nr}.scad" if nr > 1 else "openscad.scad")
+                if not ziel.exists():
+                    ziel.write_text(code, encoding="utf-8")
+                    QTimer.singleShot(2500, lambda: self._status(
+                        t(f"Der Reiter OpenSCAD ist entfallen. Dein Code liegt hier: {ziel}",
+                          f"The OpenSCAD tab has been removed. Your code is here: {ziel}"), 20000))
+                    return
+                if ziel.read_text(encoding="utf-8").strip() == code.strip():
+                    return
+        except (OSError, UnicodeDecodeError):
+            pass
 
     def send_image(self):
         def got(img):

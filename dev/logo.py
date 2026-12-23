@@ -90,7 +90,7 @@ def banner(svg: QSvgRenderer) -> QImage:
     p.setFont(klein)
     p.setPen(QColor("#475569"))
     p.drawText(QRectF(344, 238, 920, 40), Qt.AlignmentFlag.AlignLeft,
-               "FreeCAD · SolidCraft · PythonSCAD · OpenSCAD · Onshape · FEM")
+               "FreeCAD · SolidCraft · PythonSCAD · Onshape · FEM")
     p.end()
     return img
 

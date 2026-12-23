@@ -1,5 +1,5 @@
 **Guide:** [Overview](README.md) · [Setup](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · Projects ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · Projects ·
 [Security](sicherheit.md) · [Teachers](lehrkraefte.md) · [Deutsch](../aufgaben.md)
 
 # Projects
@@ -14,11 +14,11 @@ learning goal and values to check your work. Only open the hints when you are st
 
 | Level | Project | Tab | What you learn |
 |---|---|---|---|
-| 🟢 Level 1 · Getting started | [1 · Name plate](#project-1--name-plate) | OpenSCAD | Subtracting solids, lettering, parameters |
-| 🟢 Level 1 · Getting started | [2 · Coaster](#project-2--coaster) | OpenSCAD | Cylinder, hollow, how round a circle is |
+| 🟢 Level 1 · Getting started | [1 · Name plate](#project-1--name-plate) | PythonSCAD | Subtracting solids, lettering, parameters |
+| 🟢 Level 1 · Getting started | [2 · Coaster](#project-2--coaster) | PythonSCAD | Cylinder, hollow, how round a circle is |
 | 🟢 Level 1 · Getting started | [3 · Pen holder](#project-3--pen-holder) | FreeCAD | Boxes and cylinders in Python, calculating positions |
-| 🟡 Level 2 · Intermediate | [4 · Phone stand](#project-4--phone-stand) | OpenSCAD | Rotating, joining, a condition with `if` |
-| 🟡 Level 2 · Intermediate | [5 · Drill bit stand](#project-5--drill-bit-stand) | OpenSCAD | `for` loop, text made from numbers |
+| 🟡 Level 2 · Intermediate | [4 · Phone stand](#project-4--phone-stand) | PythonSCAD | Rotating, joining, a condition with `if` |
+| 🟡 Level 2 · Intermediate | [5 · Drill bit stand](#project-5--drill-bit-stand) | PythonSCAD | `for` loop, text made from numbers |
 | 🟡 Level 2 · Intermediate | [6 · Bracket with chamfer](#project-6--bracket-with-chamfer-and-holes) | FreeCAD | Selecting edges, chamfer, holes in two directions |
 | 🔴 Level 3 · Upper secondary | [7 · Shelf bracket](#project-7--shelf-bracket) | FreeCAD | Fillet, rib, comparing with FEM |
 | 🔴 Level 3 · Upper secondary | [8 · Box with lid](#project-8--box-with-lid) | PythonSCAD | Functions, a fit with clearance |
@@ -41,9 +41,9 @@ learning goal and values to check your work. Only open the hints when you are st
 
 ### Project 1 · Name plate
 
-🟢 **Level 1** · OpenSCAD
+🟢 **Level 1** · PythonSCAD
 
-**Learning goal:** Subtract solids with `difference()`, lettering with `text()`, dimensions as parameters.
+**Learning goal:** Subtract solids with `-` and join them with `|`, lettering with `text()`, dimensions as parameters.
 
 **Task:** A plate for the door of your room or for your locker.
 
@@ -55,23 +55,28 @@ learning goal and values to check your work. Only open the hints when you are st
 
 <details><summary>Hint 1: The framework</summary>
 
-```openscad
-difference() {
-    cube([length, width, thickness]);     // from this …
-    translate([margin, width / 2, -1])    // … this is subtracted
-        cylinder(d = hole, h = thickness + 2);
-}
+```python
+from openscad import *                                # always the first line
+
+plate = cube([length, width, thickness])
+drill = cylinder(d=hole, h=thickness + 2)
+left_hole = drill.translate([margin, width / 2, -1])  # move it to its place
+
+show(plate - left_hole)                               # plate minus hole
 ```
 
-The cylinder sticks out by 1 mm at the bottom and at the top. That way no paper-thin skin is left in the hole.
+Every solid gets a name, and only `show(…)` displays the result. The cylinder sticks out by 1 mm at the bottom and at
+the top. That way no paper-thin skin is left in the hole.
 </details>
 
 <details><summary>Hint 2: The lettering</summary>
 
-```openscad
-translate([length / 2, width / 2, thickness])
-    linear_extrude(height = 1)
-        text("Kim", size = 10, halign = "center", valign = "center");
+```python
+flat = text("Kim", size=10, halign="center", valign="center")
+lettering = linear_extrude(flat, height=1)
+lettering = lettering.translate([length / 2, width / 2, thickness])
+
+show((plate - left_hole - right_hole) | lettering)    # | joins
 ```
 
 `text()` is flat. Only `linear_extrude` turns it into a solid.
@@ -79,20 +84,20 @@ translate([length / 2, width / 2, thickness])
 
 **Idea for the chat:**
 
-> I would like to design a name plate in OpenSCAD: plate 80 × 25 × 3 mm, two holes Ø 4 mm, the hole centres 6 mm from
-> the edge, my name 10 mm high and raised by 1 mm in the middle. Please make all dimensions parameters and explain
+> I would like to design a name plate in PythonSCAD: plate 80 × 25 × 3 mm, two holes Ø 4 mm, the hole centres 6 mm
+> from the edge, my name 10 mm high and raised by 1 mm in the middle. Please make all dimensions parameters and explain
 > briefly what each line does.
 
 **Going further:** **✂ For the laser cutter** with engraving: The plate is cut (red), the name is engraved (blue).
 Change the name: Does it still fit on the plate?
 
-**Sample solution** (try it yourself first!): [`aufgabe1_namensschild.scad`](../../../app/beispiele/en/aufgabe1_namensschild.scad)
+**Sample solution** (try it yourself first!): [`aufgabe1_namensschild_pythonscad.py`](../../../app/beispiele/en/aufgabe1_namensschild_pythonscad.py)
 
 ### Project 2 · Coaster
 
-🟢 **Level 1** · OpenSCAD
+🟢 **Level 1** · PythonSCAD
 
-**Learning goal:** Cylinders, making a hollow by subtracting, the variable `$fn` (how round a circle becomes).
+**Learning goal:** Cylinders, making a hollow by subtracting, the variable `fn` (how round a circle becomes).
 
 **Task:** A round coaster for glasses. A rim stops the drops.
 
@@ -103,25 +108,30 @@ Change the name: Does it still fit on the plate?
 
 <details><summary>Hint 1: Where does the hollow start?</summary>
 
-The hollow is a flat cylinder that is subtracted from above. It starts at `thickness - depth` and sticks out at the
-top: `translate([0, 0, thickness - depth]) cylinder(d = diameter - 2 * rim, h = depth + 1);`
+The hollow is a flat cylinder that is subtracted from above. It starts at `thickness - depth` and sticks out by
+1 mm at the top:
+
+```python
+hollow = cylinder(d=diameter - 2 * rim, h=depth + 1)
+hollow = hollow.translate([0, 0, thickness - depth])
+```
 </details>
 
 <details><summary>Hint 2: Corners instead of a circle?</summary>
 
-OpenSCAD builds circles from polygons. `$fn = 128;` at the beginning makes 128 corners. Try `$fn = 6`: Then the
+PythonSCAD builds circles from polygons. `fn = 128` at the beginning makes 128 corners. Try `fn = 6`: Then the
 coaster becomes a hexagon.
 </details>
 
 **Idea for the chat:**
 
-> I need a coaster in OpenSCAD: Ø 90 mm, 5 mm thick, with a hollow 2 mm deep on top and a 5 mm rim. What does $fn
+> I need a coaster in PythonSCAD: Ø 90 mm, 5 mm thick, with a hollow 2 mm deep on top and a 5 mm rim. What does fn
 > mean, and which value should I use?
 
 **Going further:** **📁 File → 📐 Technical drawing**: In the front view the hollow is drawn with dashed lines, because
 you cannot see it from the front. How many cm³ of material do you save with the hollow?
 
-**Sample solution** (try it yourself first!): [`aufgabe2_untersetzer.scad`](../../../app/beispiele/en/aufgabe2_untersetzer.scad)
+**Sample solution** (try it yourself first!): [`aufgabe2_untersetzer_pythonscad.py`](../../../app/beispiele/en/aufgabe2_untersetzer_pythonscad.py)
 
 ### Project 3 · Pen holder
 
@@ -156,9 +166,9 @@ rows are 9 mm in front of and behind the centre: y = 20 − 9 and 20 + 9. The ho
 > 40 mm deep from above, 2 rows of 3, distance 18 mm, centred. Please calculate the positions from the parameters, not
 > with fixed numbers.
 
-**Going further:** The **📐 Technical drawing** says “6× Ø10”. The dashed lines in the front view show how deep the
-holes are. Add a third row: What is the largest `spacing` you can use so that a wall of 2 mm is still left at the
-front and at the back?
+**Going further:** The **📐 Technical drawing** says “6× Ø10, 40 deep”. Under *Section*, choose the front view: now
+you see the holes cut open. How thick is the floor? Add a third row: What is the largest `spacing` you can use so that a
+wall of 2 mm is still left at the front and at the back?
 
 **Sample solution** (try it yourself first!): [`aufgabe3_stiftehalter_freecad.py`](../../../app/beispiele/en/aufgabe3_stiftehalter_freecad.py)
 
@@ -166,9 +176,9 @@ front and at the back?
 
 ### Project 4 · Phone stand
 
-🟡 **Level 2** · OpenSCAD
+🟡 **Level 2** · PythonSCAD
 
-**Learning goal:** Rotate solids (`rotate`) and join them (`union`), a condition with `if`.
+**Learning goal:** Rotate solids (`.rotate`) and join them (`|`), a condition with `if`.
 
 **Task:** A stand that holds your phone at an angle. The charging cable goes through at the bottom.
 
@@ -182,37 +192,38 @@ front and at the back?
 
 <details><summary>Hint 1: Tilting the backrest</summary>
 
-First build the backrest upright: `cube([thickness, width, backrest])`. Then `rotate([0, 90 - angle, 0])` tilts it
-backwards. It rotates around the origin, so the `translate` only comes after that (in the code: the line above).
+First build the backrest upright: `cube([thickness, width, backrest])`. Then `.rotate([0, 90 - angle, 0])` tilts it
+backwards. It rotates around the origin, so `.translate(…)` only comes after that.
 </details>
 
 <details><summary>Hint 2: A slot only if you want one</summary>
 
-```openscad
-difference() {
-    union() { … base, lip, backrest … }
-    if (cable > 0)
-        translate([-1, (width - cable) / 2, -1]) cube([gap + 1, cable, lip + 2]);
-}
+```python
+stand = base | front_lip | rest
+if cable > 0:
+    slot = cube([gap + 1, cable, lip + 2])
+    stand = stand - slot.translate([-1, (width - cable) / 2, -1])
 ```
+
+The indented lines only apply if the condition is true.
 </details>
 
 **Idea for the chat:**
 
-> I would like to build a phone stand in OpenSCAD. First, only explain to me how to tilt a plate by 65° and why the
+> I would like to build a phone stand in PythonSCAD. First, only explain to me how to tilt a plate by 65° and why the
 > order of translate and rotate matters. I will build the rest myself.
 
 **Going further:** Use 📏 Measure to check the opening between lip and backrest: Does your phone fit with its case? Test
 angles from 55° to 75° with the slider. What is the best way to place the part in the slicer (🖨)?
 
-**Sample solution** (try it yourself first!): [`aufgabe4_handystaender.scad`](../../../app/beispiele/en/aufgabe4_handystaender.scad)
+**Sample solution** (try it yourself first!): [`aufgabe4_handystaender_pythonscad.py`](../../../app/beispiele/en/aufgabe4_handystaender_pythonscad.py)
 
 ### Project 5 · Drill bit stand
 
-🟡 **Level 2** · OpenSCAD
+🟡 **Level 2** · PythonSCAD
 
 **Learning goal:** A `for` loop builds many similar parts. Calculating with the loop variable, text made from numbers
-with `str()`.
+with `f"…"`.
 
 **Task:** A block for eight drill bits from 3 to 10 mm. The diameter is written in front of each hole.
 
@@ -225,31 +236,33 @@ with `str()`.
 
 <details><summary>Hint 1: The loop</summary>
 
-```openscad
-for (i = [0 : count - 1]) {
-    d = smallest + i * step;        // 3, 4, 5, …
-    x = margin + i * spacing;       // 10, 25, 40, …
-    translate([x, …, height - depth]) cylinder(d = d + clearance, h = depth + 1);
-}
+```python
+for i in range(count):              # i = 0, 1, 2, …
+    d = smallest + i * step         # 3, 4, 5, …
+    x = margin + i * spacing        # 10, 25, 40, …
+    hole = cylinder(d=d + clearance, h=depth + 1)
+    block = block - hole.translate([x, …, height - depth])
 ```
+
+For the labels, `f"{d:g}"` turns the number into text: 3 becomes “3”, 3.5 becomes “3.5”.
 </details>
 
 <details><summary>Hint 2: The length of the block</summary>
 
 There are `count - 1` distances between the first and the last hole centre. Then add the margin at both ends:
-`length = (count - 1) * spacing + 2 * margin;`
+`length = (count - 1) * spacing + 2 * margin`
 </details>
 
 **Idea for the chat:**
 
-> I am building a drill bit stand in OpenSCAD with a for loop. How do I write the number d as text in front of each
+> I am building a drill bit stand in PythonSCAD with a for loop. How do I write the number d as text in front of each
 > hole, and how do I engrave it 0.6 mm deep into the top face?
 
 **Going further:** First print a test piece with only three holes (`count = 3`). Do the drill bits fit? Then adjust
 `clearance`. The **📐 Technical drawing** lists every diameter separately and combines the equal distances into one
 dimension: “7× 15 (=105)”.
 
-**Sample solution** (try it yourself first!): [`aufgabe5_bohrerstaender.scad`](../../../app/beispiele/en/aufgabe5_bohrerstaender.scad)
+**Sample solution** (try it yourself first!): [`aufgabe5_bohrerstaender_pythonscad.py`](../../../app/beispiele/en/aufgabe5_bohrerstaender_pythonscad.py)
 
 ### Project 6 · Bracket with chamfer and holes
 
@@ -286,8 +299,8 @@ upwards.
 > In a FreeCAD Python script, how do I find the inner top edge of my bracket so that I can chamfer only this one edge
 > with makeChamfer? Explain it using my code.
 
-**Going further:** Here the **📐 Technical drawing** is calculated with FreeCAD: The chamfer, the step and all the holes
-appear in three views, with hidden edges dashed. Compare it with a drawing that you have made by hand.
+**Going further:** Here the **📐 Technical drawing** is calculated with FreeCAD: The chamfer (“3×45°”), the step and all
+the holes appear in three views, with hidden edges dashed. Compare it with a drawing that you have made by hand.
 
 **Sample solution** (try it yourself first!): [`aufgabe6_winkel_freecad.py`](../../../app/beispiele/en/aufgabe6_winkel_freecad.py)
 
@@ -428,7 +441,7 @@ circle.
 
 - The sample solutions are in the folder [`app/beispiele/en`](../../../app/beispiele/en) (`aufgabe1_…` to `aufgabe9_…`).
   All dimensions are parameters and appear as sliders.
-- Every project can be solved in a different tab, for example the pen holder in OpenSCAD or the name plate in
+- Every project can be solved in a different tab, for example the pen holder in PythonSCAD or the name plate in
   SolidCraft. This is a good way to compare the programs.
 - Handing in: **📁 File → 📦 Create submission package** with the title of the project. The **learning log (PDF)** shows
   how the design came about, and can also include the technical drawing.

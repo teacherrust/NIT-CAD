@@ -1,5 +1,5 @@
 **Guide:** [Overview](README.md) · Setup · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Projects](aufgaben.md) ·
 [Security](sicherheit.md) · [Teachers](lehrkraefte.md) · [Deutsch](../einrichtung.md)
 
 # Installation and setup
@@ -70,8 +70,7 @@ download them, or specify `--python-version`.
 |---|---|---|
 | [FreeCAD](https://www.freecad.org) | FreeCAD tab, **FEM** in FreeCAD and SolidCraft | version 1.0 or newer, tested with 1.1 and 26.3 |
 | [SolidCraft](https://solidcraft.io) | SolidCraft tab | from 0.61 |
-| [PythonSCAD](https://pythonscad.org) | PythonSCAD tab, can also build OpenSCAD code | much faster than OpenSCAD 2021 |
-| [OpenSCAD](https://openscad.org) | OpenSCAD tab | |
+| [PythonSCAD](https://pythonscad.org) | PythonSCAD tab | |
 | [Onshape](https://www.onshape.com) account | Onshape tab | API key required (see below) |
 
 Tabs written in grey are not available on this computer. The tooltip of the tab tells you what is missing.
@@ -85,8 +84,7 @@ NIT-CAD looks for each program in this order:
    - Windows: Program Files folder or user installation
    - macOS: `/Applications`
    - Linux: program path, Snap or `/opt`
-3. **portable version** in the folder `tools` next to NIT-CAD (`tools/freecad`, `tools/solidcraft`, `tools/pythonscad`,
-   `tools/openscad`)
+3. **portable version** in the folder `tools` next to NIT-CAD (`tools/freecad`, `tools/solidcraft`, `tools/pythonscad`)
 
 If a program is missing, NIT-CAD offers **once** at the start to download a portable version:
 
@@ -105,10 +103,6 @@ Later you can do this at any time under **❓ Help → CAD programs**. There you
 | FreeCAD | .7z | AppImage (will be unpacked) | .dmg | 360–770 MB, much more when unpacked |
 | SolidCraft | portable .zip | .tar.gz | .dmg | 130–190 MB, about 530 MB when unpacked |
 | PythonSCAD | .zip | AppImage (will be unpacked) | .dmg | 110–150 MB |
-| OpenSCAD | .zip | AppImage (will be unpacked) | .dmg | 80 MB |
-
-For OpenSCAD, NIT-CAD downloads the latest test version (2026.x). It uses Manifold for its calculations and is therefore
-much faster than the last finished version from 2021.
 
 > **Tip for schools:** Fill the folder `tools` once and copy it to all computers together with NIT-CAD. Then nothing has
 > to be downloaded any more. If the program folder is write-protected (network drive), downloads go into the
@@ -185,9 +179,8 @@ computer. Anything a user changes under ⚙ Options takes priority. Example:
 }
 ```
 
-Possible entries (as under [Options](#options)): `language` (`auto`, `de`, `en`), `chat_url`, `openscad_path`,
-`pythonscad_path`, `freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`),
-`updates` (`fragen` = ask, `automatisch` = automatic, `aus` = off), `python_auto_run`, `solidcraft_allow_files`,
+Possible entries (as under [Options](#options)): `language` (`auto`, `de`, `en`), `chat_url`, `pythonscad_path`,
+`freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`), `updates` (`fragen` = ask, `automatisch` = automatic, `aus` = off), `python_auto_run`, `solidcraft_allow_files`,
 `software_webgl`. The environment variable `NITCAD_LANG` (`de` or `en`) takes priority over `language`.
 School IT then distributes updates itself with each new installer.
 
@@ -227,7 +220,7 @@ The keys are stored in a protected way:
 |---|---|
 | F5 / Ctrl+Enter | build the model, or run the approved code |
 | Esc | cancel the build |
-| Ctrl+1 … Ctrl+5 | FreeCAD / SolidCraft / PythonSCAD / OpenSCAD / Onshape tab |
+| Ctrl+1 … Ctrl+4 | FreeCAD / SolidCraft / PythonSCAD / Onshape tab |
 | Ctrl+Shift+V | paste code from the clipboard (like 📋 Paste above the code) |
 | Ctrl+Z / Ctrl+Y | in the code: undo / redo (like ↶ Undo and ↷ Redo above the code) |
 | Ctrl+L | in the browser: jump to the address bar |

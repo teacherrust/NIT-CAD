@@ -27,8 +27,8 @@ class Version:
         return f"v{self.nr}  ·  {zeit}  ·  {herkunft(self.source)}\n{MODE_NAMES.get(self.lang, self.lang)}   {dims}"
 
 
-MODE_NAMES = {"scad": "OpenSCAD", "python": "PythonSCAD", "freecad": "FreeCAD", "onshape": "Onshape",
-              "solidcraft": "SolidCraft"}
+MODE_NAMES = {"python": "PythonSCAD", "freecad": "FreeCAD", "onshape": "Onshape", "solidcraft": "SolidCraft",
+              "scad": "OpenSCAD"}              # ohne Reiter seit 1.5.0, steht aber noch in älteren Verläufen
 EXT = {"python": ".py", "freecad": ".py", "onshape": ".fs", "solidcraft": ".json"}
 
 

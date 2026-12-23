@@ -161,12 +161,13 @@ def test_sackloch_tiefe_und_gemeinsamer_hinweis():
     z = zeichnung.aus_netz(lochplatte([(3, 5.0), (4, 5.0), (3, 5.0), (4, 5.0)]))
     kreise = z.ansichten["oben"].kreise
     assert len(kreise) == 4 and all(c.loch and c.tiefe == pytest.approx(5) for c in kreise)
-    schilder, _rand = zeichnung._schilder(z.ansichten["oben"], 1.0, True)
-    assert sorted(sc.text for sc in schilder) == ["2× Ø6", "2× Ø8", "alle Bohrungen 5 tief"]
+    angaben, hinweis = zeichnung._kreis_angaben(z.ansichten["oben"])
+    assert sorted(x.text for x in angaben) == ["2× Ø6", "2× Ø8"] and hinweis == "alle Bohrungen 5 tief"
+    schilder = zeichnung.anordnen(z).lage.schilder["oben"]
     assert [sc.text for sc in schilder if sc.spitze is None] == ["alle Bohrungen 5 tief"]
     z = zeichnung.aus_netz(lochplatte([(3, 5.0), (3, 5.0)]))       # nur eine Größe: Tiefe direkt dazu
-    schilder, _rand = zeichnung._schilder(z.ansichten["oben"], 1.0, True)
-    assert [sc.text for sc in schilder] == ["2× Ø6, 5 tief"]
+    angaben, hinweis = zeichnung._kreis_angaben(z.ansichten["oben"])
+    assert [x.text for x in angaben] == ["2× Ø6, 5 tief"] and not hinweis
 
 
 def test_runde_scheibe_braucht_keine_lagemasse():
@@ -248,3 +249,155 @@ def test_dialog_speichert(tmp_path):
     pdf = dlg.speichern(tmp_path / "Zeichnung" / "teil")
     assert pdf.suffix == ".pdf" and pdf.stat().st_size > 3000
     dlg.close()
+
+
+# ---------------------------------------------------------------------- Rundungen, Fasen, Winkel
+
+def prisma(umriss, h=10.0):
+    """Konvexer Umriss (gegen den Uhrzeigersinn, von oben gesehen), in z ausgezogen."""
+    tris = []
+    for k in range(1, len(umriss) - 1):
+        a, b, c = umriss[0], umriss[k], umriss[k + 1]
+        tris += [((*a, h), (*b, h), (*c, h)), ((*a, 0.0), (*c, 0.0), (*b, 0.0))]
+    for p, q in zip(umriss, umriss[1:] + umriss[:1]):
+        tris += [((*p, 0.0), (*q, 0.0), (*q, h)), ((*p, 0.0), (*q, h), (*p, h))]
+    return tris
+
+
+def ecke_rund(cx, cy, r, ab, n=8):
+    return [(cx + r * math.cos(math.radians(ab + 90 * k / n)), cy + r * math.sin(math.radians(ab + 90 * k / n)))
+            for k in range(n + 1)]
+
+
+def texte_auf_blatt(z):
+    lage = zeichnung.anordnen(z).lage
+    return {key: sorted([sc.text for sc in lage.schilder[key]] + [w.text for w in lage.winkel[key]])
+            for key in z.ansichten}
+
+
+def test_rundungen_werden_zusammengefasst():
+    umriss = ecke_rund(35, 5, 5, -90) + ecke_rund(35, 25, 5, 0) + ecke_rund(5, 25, 5, 90) + ecke_rund(5, 5, 5, 180)
+    z = zeichnung.aus_netz(prisma(umriss))
+    boegen = z.ansichten["oben"].boegen
+    assert len(boegen) == 4 and not z.ansichten["oben"].kreise
+    for b in boegen:
+        assert b.r == pytest.approx(5, abs=0.05) and b.winkel == pytest.approx(90, abs=3) and not b.innen
+    assert texte_auf_blatt(z) == {"vorn": [], "oben": ["4× R5"], "links": []}
+    assert werte(zeichnung.massplan(z), "oben", "u") == []             # die Rundung braucht kein Stufenmaß
+
+
+def test_fasen_sind_keine_winkel():
+    z = zeichnung.aus_netz(prisma([(0, 0), (38, 0), (40, 2), (40, 28), (38, 30), (0, 30)]))
+    fasen = z.ansichten["oben"].fasen
+    assert [round(f.breite, 3) for f in fasen] == [2, 2] and not z.ansichten["oben"].schraegen
+    assert texte_auf_blatt(z)["oben"] == ["2× 2×45°"]
+
+
+def test_schraege_bekommt_ein_winkelmass():
+    h = 20 * math.tan(math.radians(30))
+    z = zeichnung.aus_netz(prisma([(0, 0), (60, 0), (60, 10), (40, 10 + h), (0, 10 + h)]))
+    schraege, = z.ansichten["oben"].schraegen
+    assert schraege.neigung == pytest.approx(30, abs=0.01)
+    assert texte_auf_blatt(z)["oben"] == ["30°"]
+
+
+def test_parallele_schraegen_zaehlen_einmal():
+    v = 20 / math.tan(math.radians(60))
+    z = zeichnung.aus_netz(prisma([(0, 0), (30, 0), (30 + v, 20), (v, 20)]))          # Parallelogramm
+    assert texte_auf_blatt(z)["oben"] == ["60°"]
+    z = zeichnung.aus_netz(prisma([(0, 0), (40, 0), (20, 20 * math.sqrt(3))]))        # gleichseitiges Dreieck
+    assert texte_auf_blatt(z)["oben"] == ["2× 60°"]
+
+
+def test_rechteck_ist_kein_kreis():
+    assert zeichnung._kreis_fit([(0, 0), (6, 0), (6, 2.5), (0, 2.5), (0, 0)]) is None
+
+
+# ---------------------------------------------------------------------- Schnitt A–A
+
+def flaeche(konturen):
+    """Fläche mit Löchern (Laufrichtung egal): größte Kontur minus die übrigen darin – hier genügt gerade/ungerade."""
+    strecken = [s for k in konturen for s in zip(k.punkte, k.punkte[1:] + k.punkte[:1])]
+    summe, n = 0.0, 400
+    lo, hi = min(p[1] for s in strecken for p in s), max(p[1] for s in strecken for p in s)
+    for i in range(n):
+        y = lo + (hi - lo) * (i + 0.5) / n
+        xs = sorted(p[0] + (y - p[1]) / (q[1] - p[1]) * (q[0] - p[0]) for p, q in strecken if (p[1] > y) != (q[1] > y))
+        summe += sum(b - a for a, b in zip(xs[::2], xs[1::2])) * (hi - lo) / n
+    return summe
+
+
+def test_schnitt_durch_sackloecher():
+    import zeichnung_schnitt
+    z = zeichnung.aus_netz(lochplatte([(3, 5.0), (4, 5.0)]), "Platte")
+    assert zeichnung_schnitt.vorschlag(z, "vorn") == pytest.approx(0)          # beide Bohrungen liegen bei y = 0
+    assert zeichnung_schnitt.vorschlag(z, "links") in (pytest.approx(0), pytest.approx(20))
+    g = zeichnung_schnitt.schneiden(z, "vorn")
+    assert z.schnitt is None and g.schnitt.key == "vorn" and g.schnitt.lage == pytest.approx(0)
+    vorn = g.ansichten["vorn"]
+    assert vorn.grenzen == pytest.approx(z.ansichten["vorn"].grenzen)
+    assert flaeche(vorn.schnittflaechen) == pytest.approx(40 * 8 - 6 * 5 - 8 * 5, rel=0.01)
+    assert not vorn.verdeckt and not vorn.kreise                               # keine gestrichelten Kanten, kein Kreis
+    assert {-3.0, 3.0, 16.0, 24.0} <= {round(p[0], 2) for p in punkte(vorn.sichtbar)}      # Bohrungswände
+    assert g.ansichten["oben"] is z.ansichten["oben"]
+    blatt = zeichnung.anordnen(g)
+    assert blatt.passt and blatt.lage.schraffur
+    for (x0, y0), (x1, y1) in blatt.lage.schraffur:
+        assert y1 - y0 == pytest.approx(x1 - x0)                               # 45°
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        assert not (my > 3 and (abs(mx) < 2.9 or abs(mx - 20) < 3.9))           # nichts in den Bohrungen
+
+
+def test_schnitt_quer_zur_bohrung_behaelt_tiefe_und_durchmesser():
+    """Sackloch entlang x: Der Schnitt quer dazu zeigt den Kreis, die Tiefe gilt weiter für das ganze Teil."""
+    import zeichnung_schnitt
+    gedreht = [tuple((8 - p[2], p[1], p[0]) for p in d) for d in lochplatte([(3, 5.0)])]
+    z = zeichnung.aus_netz(gedreht)
+    assert zeichnung_schnitt.vorschlag(z, "links") == pytest.approx(2.5)
+    g = zeichnung_schnitt.schneiden(z, "links")
+    kreis, = g.ansichten["links"].kreise
+    assert (kreis.r, kreis.tiefe, kreis.loch) == (pytest.approx(3), pytest.approx(5), True)
+    assert texte_auf_blatt(g)["links"] == ["Ø6, 5 tief"]
+    hinten = zeichnung_schnitt.schneiden(z, "links", 7.0)                      # hinter dem Grund: nur Material
+    assert not hinten.ansichten["links"].kreise
+    assert flaeche(hinten.ansichten["links"].schnittflaechen) == pytest.approx(400, rel=0.01)
+
+
+def test_schnitt_am_rand_und_ohne_netz():
+    import zeichnung_schnitt
+    z = zeichnung.aus_netz(quader(0, 0, 0, 30, 20, 10))
+    assert zeichnung_schnitt.vorschlag(z, "vorn") == pytest.approx(10)          # ohne Bohrung: die Mitte
+    for lage in (0.0, 20.0, -5.0, 99.0):
+        g = zeichnung_schnitt.schneiden(z, "vorn", lage)
+        assert flaeche(g.ansichten["vorn"].schnittflaechen) == pytest.approx(300, rel=0.01)
+        assert zeichnung.anordnen(g).passt
+    z.netz = None
+    with pytest.raises(zeichnung.ZeichnungFehler):
+        zeichnung_schnitt.schneiden(z, "vorn")
+
+
+def test_dialog_mit_schnitt(tmp_path):
+    from PySide6.QtGui import QFontDatabase
+    from PySide6.QtPdf import QPdfDocument
+    from zeichnung_dialog import ZeichnungDialog
+    dlg = ZeichnungDialog(None, stl(tmp_path / "teil.stl", lochplatte([(3, 5.0), (4, None)])), "teil", tmp_path)
+    assert not dlg.schnitt_lage.isVisibleTo(dlg) and dlg.gezeichnet is dlg.z
+    dlg.schnitt.setCurrentIndex(dlg.schnitt.findData("vorn"))
+    assert dlg.schnitt_lage.isVisibleTo(dlg) and dlg.schnitt_name.text() == "bei y ="
+    assert dlg.schnitt_lage.value() == pytest.approx(0) and dlg.gezeichnet.schnitt.key == "vorn"
+    vorher = dlg.gezeichnet
+    dlg.titel.setText("Lochplatte")
+    dlg.aktualisieren()
+    assert dlg.gezeichnet is vorher and vorher.titel == "Lochplatte"            # nicht noch einmal geschnitten
+    dlg.schnitt_lage.setValue(6.0)
+    assert dlg.gezeichnet is not vorher and dlg.gezeichnet.schnitt.lage == pytest.approx(6)
+    pdf = dlg.speichern(tmp_path / "schnitt")
+    dlg.schnitt.setCurrentIndex(0)
+    assert dlg.gezeichnet is dlg.z and dlg.z.schnitt is None
+    dlg.close()
+    if not QFontDatabase.families():
+        pytest.skip("Qt kennt hier keine Schriften – Text im PDF nicht prüfbar")
+    doc = QPdfDocument()
+    doc.load(str(pdf))
+    text = doc.getAllText(0).text()
+    assert "Schnitt A–A" in text and "Vorderansicht" not in text and "Seitenansicht von links" in text

@@ -12,10 +12,11 @@
   <h1>PythonSCAD tab <small>Example: shopping trolley token as a key ring</small></h1>
 </div>
 
-<div class="box ziel"><b>What this is about:</b> PythonSCAD is OpenSCAD with Python. Solids are Python objects.
-<code>|</code> joins them, <code>-</code> subtracts, <code>.translate()</code> moves them. On top of that you get
-everything Python can do: loops, lists, functions, random numbers. This is a good match for <b>computer science
-lessons</b>, for example to make a name tag for every name in a list.</div>
+<div class="box ziel"><b>What this is about:</b> In PythonSCAD you build solids with Python. There are basic shapes
+(<code>cube</code>, <code>cylinder</code>, <code>sphere</code>, <code>text</code>): <code>.translate()</code> moves
+them, <code>|</code> joins them, <code>-</code> subtracts. That is enough for a surprising number of parts. The code is
+short and easy to read, ideal for <b>getting started</b> and for <b>3D printing</b>. On top of that you get everything
+Python can do: loops, lists, functions, random numbers. This is a good match for <b>computer science lessons</b>.</div>
 
 <p><a class="knopf gruen" href="nitcad:beispiel/python">▶ Load and build the example</a>
 <a class="knopf hell" href="nitcad:start/python">💬 Start prompt to chat</a>
@@ -23,11 +24,12 @@ lessons</b>, for example to make a name tag for every name in a list.</div>
 
 <figure>
   <img src="img/python_modell.png" alt="PythonSCAD tab with the trolley token">
-  <figcaption>The token made with PythonSCAD code. It has no rounded edges: rounding takes a lot of effort in OpenSCAD
-  and PythonSCAD.</figcaption>
+  <figcaption>The token made with PythonSCAD code. It has no rounded edges: rounding takes a lot of effort in
+  PythonSCAD.</figcaption>
 </figure>
 
-<h2>The core of the example</h2>
+<h2>How the example is built</h2>
+<p>First add, then subtract. That is how you think in PythonSCAD:</p>
 <pre><code>token       = cylinder(r=diameter / 2, h=thickness)
 handle_body = cube([distance - diameter / 2 + rim, handle, thickness]).translate([diameter / 2 - rim, -handle / 2, 0])
 loop_body   = cylinder(r=loop / 2, h=thickness).translate([distance, 0, 0])
@@ -36,6 +38,8 @@ body = token | handle_body | loop_body                # join
 hollow = cylinder(r=diameter / 2 - rim, h=1).translate([0, 0, thickness - recess])
 ring_hole = cylinder(r=hole / 2, h=thickness + 2).translate([distance, 0, -1])
 show(body - hollow - ring_hole - lettering)           # subtract and show</code></pre>
+<p class="klein">This is the same order as in the teaching unit with Onshape: extrude a circle, cut the recess, add the
+handle, hole, initials.</p>
 
 <h2>Step by step</h2>
 
@@ -63,6 +67,14 @@ show(body - hollow - ring_hole - lettering)           # subtract and show</code>
 </div></div>
 
 <div class="schritt"><div class="nr">3</div><div>
+  <h3>Play with the sliders</h3>
+  <p>Every line like <code>thickness = 2.33  # [1.5:0.01:4] Thickness in mm</code> becomes a slider in the
+  <b>Parameters</b> tab (smallest value, step, largest value, description).</p>
+  <figure><img src="img/python_regler.png" alt="Sliders made from the parameters in the code"></figure>
+  <p>Try it out: What happens if <i>rim</i> becomes larger than half the diameter? Why?</p>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
   <h3>Learn to program</h3>
   <p>Good tasks for the chat:</p>
   <div class="prompt">Turn the initials into a list of names and create a token for every name. Use a for loop to place
@@ -71,11 +83,13 @@ show(body - hollow - ring_hole - lettering)           # subtract and show</code>
   <div class="prompt">Explain to me line by line what your code does.</div>
 </div></div>
 
-<div class="schritt"><div class="nr">4</div><div>
-  <h3>Share it</h3>
+<div class="schritt"><div class="nr">5</div><div>
+  <h3>Print it and share it</h3>
   <p><b>🖨 To …</b> at the bottom right in the 3D view opens the part directly in the slicer, <b>📁 File → Export STL /
-  3MF</b> saves it as a file. PythonSCAD works with triangle meshes instead of real
-  faces. That is why there is no STEP and no FEM here. Use the FreeCAD and SolidCraft tabs for that.</p>
+  3MF</b> saves it as a file. The initials are 0.5 mm deep. With a 0.4 mm nozzle, that is 2–3 layers, which print
+  well.</p>
+  <p>PythonSCAD works with triangle meshes instead of real faces. That is why there is no STEP and no FEM here. Use the
+  FreeCAD and SolidCraft tabs for that.</p>
 </div></div>
 
 <h2>Good to know</h2>
@@ -83,8 +97,10 @@ show(body - hollow - ring_hole - lettering)           # subtract and show</code>
   <li><code>fn = 96</code> at the top of the code makes circles round. Higher values make the build slow.</li>
   <li>To subtract solids cleanly, you cut a little “too much”: the hole is 2 mm taller than the
     token and starts at −1 mm.</li>
-  <li>PythonSCAD can also build OpenSCAD code (OpenSCAD tab) and is much faster than the old
-    OpenSCAD 2021.</li>
+  <li>Rounding edges is awkward in PythonSCAD. For rounded edges, the <a href="freecad.html">FreeCAD</a> tab is
+    better.</li>
+  <li><b>OpenSCAD code from the internet</b> (files ending in <code>.scad</code>): load it with <b>📁 File → Open</b>.
+    NIT-CAD then offers to have the AI in the chat translate it into PythonSCAD.</li>
 </ul>
 
 <details>

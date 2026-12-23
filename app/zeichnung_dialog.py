@@ -1,4 +1,5 @@
-"""Fenster „Technische Zeichnung“: drei Ansichten mit Maßen, Schriftfeld ausfüllen, als PDF speichern."""
+"""Fenster „Technische Zeichnung“: drei Ansichten mit Maßen, auf Wunsch eine als Schnitt, Schriftfeld ausfüllen, als
+PDF speichern."""
 from __future__ import annotations
 
 import html
@@ -7,12 +8,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QRectF, QSettings, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QPainter
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMessageBox, QVBoxLayout, QWidget)
 
 import laser
 import theme
 import zeichnung
+import zeichnung_schnitt
 from sprache import t
 
 
@@ -67,12 +69,14 @@ class ZeichnungDialog(QDialog):
         lay = QVBoxLayout(self)
         intro = QLabel(t("Drei Ansichten nach DIN, wie im Technikunterricht: <b>Vorderansicht</b>, darunter die "
                          "<b>Draufsicht</b>, rechts daneben die <b>Seitenansicht von links</b> (Projektionsmethode 1). "
-                         "Mit Gesamtmaßen, Durchmessern und der Lage der Bohrungen. "
-                         "Verdeckte Kanten sind gestrichelt, Mittellinien strichpunktiert.",
+                         "Mit Gesamtmaßen, Durchmessern und Lage der Bohrungen, Radien, Fasen und Winkeln. "
+                         "Verdeckte Kanten sind gestrichelt, Mittellinien strichpunktiert. Ein <b>Schnitt</b> zeigt "
+                         "das Innere: Geschnittenes Material ist schraffiert.",
                          "Three views as in a technology lesson (German/European standard): <b>front view</b>, "
                          "below it the <b>top view</b>, to the right the <b>view from the left</b> (first-angle "
-                         "projection). With overall dimensions, diameters and the positions of the holes. "
-                         "Hidden edges are dashed, centre lines are dash-dotted."))
+                         "projection). With overall dimensions, diameters and positions of the holes, radii, "
+                         "chamfers and angles. Hidden edges are dashed, centre lines are dash-dotted. A <b>section</b> "
+                         "shows the inside: cut material is hatched."))
         intro.setWordWrap(True)
         lay.addWidget(intro)
 
@@ -103,6 +107,30 @@ class ZeichnungDialog(QDialog):
         zeile2.addWidget(self.cb_verdeckt)
         zeile2.addStretch(1)
         form.addRow(t("Maßstab:", "Scale:"), zeile2)
+        zeile3 = QHBoxLayout()
+        self.schnitt = QComboBox()
+        self.schnitt.addItem(t("ohne Schnitt", "no section"), "")
+        self.schnitt.addItem(t("Vorderansicht als Schnitt A–A", "Front view as section A–A"), "vorn")
+        self.schnitt.addItem(t("Seitenansicht als Schnitt A–A", "Side view as section A–A"), "links")
+        self.schnitt.setToolTip(t("Das Teil wird in Gedanken durchgeschnitten und die vordere Hälfte weggenommen – so sieht "
+                                  "man, wie tief Bohrungen sind und wie dick Wände.",
+                                  "The part is cut in your mind and the front half is taken away – this shows how deep "
+                                  "holes are and how thick walls are."))
+        self.schnitt_name = QLabel()
+        self.schnitt_lage = QDoubleSpinBox()
+        self.schnitt_lage.setDecimals(1)
+        self.schnitt_lage.setSuffix(" mm")
+        self.schnitt_lage.setKeyboardTracking(False)
+        self.schnitt_lage.setToolTip(t("Lage der Schnittebene. Der Vorschlag geht durch die Bohrungen, sonst durch die "
+                                       "Mitte.",
+                                       "Position of the cutting plane. The suggestion goes through the holes, otherwise "
+                                       "through the middle."))
+        zeile3.addWidget(self.schnitt)
+        zeile3.addSpacing(16)
+        zeile3.addWidget(self.schnitt_name)
+        zeile3.addWidget(self.schnitt_lage)
+        zeile3.addStretch(1)
+        form.addRow(t("Schnitt:", "Section:"), zeile3)
         lay.addLayout(form)
 
         self.vorschau = Blattvorschau()
@@ -131,9 +159,12 @@ class ZeichnungDialog(QDialog):
             w.textChanged.connect(lambda *_: self._timer.start())
         self.massstab.currentIndexChanged.connect(self.aktualisieren)
         self.cb_verdeckt.toggled.connect(self.aktualisieren)
+        self._geschnitten: tuple | None = None          # (Ansicht, Lage), Zeichnung mit Schnitt
+        self.schnitt.currentIndexChanged.connect(self._schnitt_gewaehlt)
+        self.schnitt_lage.valueChanged.connect(self.aktualisieren)
         self._freecad_fertig.connect(self._von_freecad)
         theme.T.changed.connect(lambda *_: self.vorschau.update())
-        self.resize(900, 760)
+        self.resize(900, 800)
 
         self._rechnet = False
         if step and step.exists() and freecad:
@@ -143,7 +174,7 @@ class ZeichnungDialog(QDialog):
             else:
                 self._rechnet = True
                 threading.Thread(target=lambda: self._im_hintergrund(freecad, step, arbeit), daemon=True).start()
-        self.aktualisieren()
+        self._schnitt_gewaehlt()
 
     # ------------------------------------------------------------------ FreeCAD
     @staticmethod
@@ -164,12 +195,47 @@ class ZeichnungDialog(QDialog):
         self._rechnet = False
         if isinstance(ergebnis, dict):
             zeichnung.freecad_einsetzen(self.z, ergebnis)
+            self._geschnitten = None
         self._fehler = ergebnis if isinstance(ergebnis, Exception) else None
         self.aktualisieren()
 
+    # ------------------------------------------------------------------ Schnitt
+    def _schnitt_gewaehlt(self, *_):
+        key = self.schnitt.currentData()
+        self.schnitt_name.setVisible(bool(key))
+        self.schnitt_lage.setVisible(bool(key))
+        if key:
+            lo, hi = zeichnung_schnitt.grenzen(self.z, key)
+            self.schnitt_name.setText(t(f"bei {zeichnung_schnitt.ACHSE[key]} =", f"at {zeichnung_schnitt.ACHSE[key]} ="))
+            self.schnitt_lage.blockSignals(True)
+            self.schnitt_lage.setDecimals(1 if hi - lo >= 5 else 2)
+            self.schnitt_lage.setSingleStep(1.0 if hi - lo >= 20 else 0.1)
+            self.schnitt_lage.setRange(lo, hi)
+            self.schnitt_lage.setValue(zeichnung_schnitt.vorschlag(self.z, key))
+            self.schnitt_lage.blockSignals(False)
+        self.aktualisieren()
+
+    def _mit_schnitt(self) -> zeichnung.Zeichnung:
+        """Die Zeichnung, wie sie aufs Blatt kommt. Geschnitten wird nur neu, wenn sich etwas geändert hat."""
+        self._schnittfehler = ""
+        key = self.schnitt.currentData()
+        if not key:
+            return self.z
+        lage = self.schnitt_lage.value()
+        ideal = zeichnung_schnitt.vorschlag(self.z, key)
+        if abs(lage - ideal) <= 0.5 * 10 ** -self.schnitt_lage.decimals() + 1e-9:       # im Feld nur gerundet
+            lage = ideal
+        if self._geschnitten is None or self._geschnitten[0] != (key, lage):
+            try:
+                self._geschnitten = ((key, lage), zeichnung_schnitt.schneiden(self.z, key, lage))
+            except zeichnung.ZeichnungFehler as exc:
+                self._schnittfehler = str(exc)
+                return self.z
+        return self._geschnitten[1]
+
     # ------------------------------------------------------------------ Anzeigen
-    def aktualisieren(self):
-        z = self.z
+    def aktualisieren(self, *_):
+        z = self.gezeichnet = self._mit_schnitt()
         z.titel, z.name, z.klasse = self.titel.text().strip(), self.name.text().strip(), self.klasse.text().strip()
         z.verdeckte = self.cb_verdeckt.isChecked()
         self.blatt = zeichnung.anordnen(z, self.massstab.currentData() or None)
@@ -179,10 +245,13 @@ class ZeichnungDialog(QDialog):
                   t("Kanten aus dem Dreiecksnetz – genaue Kanten aus FreeCAD werden gerechnet …",
                     "edges from the triangle mesh – calculating exact edges with FreeCAD …") if self._rechnet else
                   t("Kanten aus dem Dreiecksnetz", "edges from the triangle mesh"))
+        if z.quelle == "freecad" and z.schnitt is not None:
+            quelle += t(" (Schnitt aus dem Dreiecksnetz)", " (section from the triangle mesh)")
         kreise = sum(len(a.kreise) for a in z.ansichten.values())
         lage = self.blatt.lage
         masse = (sum(len(teile) for reihen in lage.texte.values() for teile in reihen)
-                 + sum(1 for sch in lage.schilder.values() for sc in sch if sc.spitze is not None)) if lage else 0
+                 + sum(1 for sch in lage.schilder.values() for sc in sch if sc.spitze is not None)
+                 + sum(len(w) for w in lage.winkel.values())) if lage else 0
         self.info.setText(t(f"Teil: {zeichnung.zahl(b)} × {zeichnung.zahl(tiefe)} × {zeichnung.zahl(h)} mm (B × T × H) · "
                             f"Maßstab {zeichnung.massstab_text(self.blatt.s)} · "
                             f"{kreise} Kreis{'e' if kreise != 1 else ''} · {masse} Maß{'e' if masse != 1 else ''} · "
@@ -202,6 +271,8 @@ class ZeichnungDialog(QDialog):
                               "Dreiecksnetz (Rundungen sind dann leicht eckig).",
                               "FreeCAD could not calculate the exact edges, so they come from the triangle mesh "
                               "(curves then look slightly angular)."))
+        if self._schnittfehler:
+            hinweise.append(self._schnittfehler)
         self.warnung.setText("⚠ " + "<br>⚠ ".join(html.escape(h) for h in hinweise))
         self.warnung.setVisible(bool(hinweise))
 
@@ -209,7 +280,7 @@ class ZeichnungDialog(QDialog):
     def speichern(self, pfad: Path) -> Path:
         """Ohne Rückfragen als PDF speichern (auch für den Selbsttest)."""
         self.aktualisieren()
-        return zeichnung.speichere_pdf(self.z, self.blatt, Path(pfad).with_suffix(".pdf"))
+        return zeichnung.speichere_pdf(self.gezeichnet, self.blatt, Path(pfad).with_suffix(".pdf"))
 
     def speichern_dialog(self):
         s = QSettings()

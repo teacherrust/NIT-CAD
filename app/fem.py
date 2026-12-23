@@ -1,4 +1,4 @@
-"""FEM (Finite-Elemente-Methode) für die Oberstufe: Werkstoffe, Kraftrichtungen und der Start von FreeCAD.
+"""FEM (Finite-Elemente-Methode) für die Oberstufe: Werkstoffe, Kräfte, Wärme und der Start von FreeCAD.
 
 Gerechnet wird mit FreeCAD (Gmsh vernetzt, CalculiX löst) auf der STEP-Datei des letzten Modells –
 deshalb geht FEM in den Reitern, die echte Flächen liefern: FreeCAD und SolidCraft.
@@ -9,7 +9,7 @@ import json
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal
@@ -29,29 +29,37 @@ class Werkstoff:
     rho: float      # Dichte in kg/m³
     R: float        # Streckgrenze (Metalle) bzw. Zugfestigkeit (Kunststoffe, Holz) in N/mm²
     R_name: str
+    k: float        # Wärmeleitfähigkeit in W/(m·K)
+    alpha: float    # Längenausdehnung in 1/K
+    c: float        # spezifische Wärmekapazität in J/(kg·K)
+    t_weich: float = 0      # ab hier wird das Teil weich, in °C (0: im Unterricht kein Thema)
     hinweis: str = ""
     sicher: float = 1.5     # empfohlene Sicherheit (3D-Druck und Holz streuen stärker: 2)
 
 
+_DRUCK = t("gedruckte Teile sind quer zu den Schichten deutlich schwächer",
+           "printed parts are clearly weaker across the layers")
+_ZUG, _STRECK = t("Zugfestigkeit", "tensile strength"), t("Streckgrenze", "yield strength")
+
 # Richtwerte für den Unterricht (Datenblätter schwanken; 3D-Druck-Teile sind schwächer als das Material)
 WERKSTOFFE = [
-    Werkstoff(t("PLA (3D-Druck)", "PLA (3D print)"), 3500, 0.36, 1240, 50, t("Zugfestigkeit", "tensile strength"),
-              t("gedruckte Teile sind quer zu den Schichten deutlich schwächer",
-                "printed parts are clearly weaker across the layers"), 2.0),
-    Werkstoff(t("PETG (3D-Druck)", "PETG (3D print)"), 2100, 0.38, 1270, 45, t("Zugfestigkeit", "tensile strength"),
-              t("gedruckte Teile sind quer zu den Schichten deutlich schwächer",
-                "printed parts are clearly weaker across the layers"), 2.0),
-    Werkstoff(t("ABS (3D-Druck)", "ABS (3D print)"), 2200, 0.35, 1040, 40, t("Zugfestigkeit", "tensile strength"),
-              t("gedruckte Teile sind quer zu den Schichten deutlich schwächer",
-                "printed parts are clearly weaker across the layers"), 2.0),
-    Werkstoff(t("Baustahl S235",
-                "Structural steel S235"), 210000, 0.30, 7850, 235, t("Streckgrenze", "yield strength")),
-    Werkstoff("Aluminium EN AW-6060", 70000, 0.33, 2700, 150, t("Streckgrenze", "yield strength")),
-    Werkstoff(t("Messing CuZn39Pb3", "Brass CuZn39Pb3"), 97000, 0.35, 8470, 250, t("Streckgrenze", "yield strength")),
+    Werkstoff(t("PLA (3D-Druck)", "PLA (3D print)"), 3500, 0.36, 1240, 50, _ZUG, 0.13, 68e-6, 1800, 55, _DRUCK, 2.0),
+    Werkstoff(t("PETG (3D-Druck)", "PETG (3D print)"), 2100, 0.38, 1270, 45, _ZUG, 0.2, 60e-6, 1200, 70, _DRUCK, 2.0),
+    Werkstoff(t("ABS (3D-Druck)", "ABS (3D print)"), 2200, 0.35, 1040, 40, _ZUG, 0.17, 90e-6, 1400, 95, _DRUCK, 2.0),
+    Werkstoff(t("Baustahl S235", "Structural steel S235"), 210000, 0.30, 7850, 235, _STRECK, 50, 12e-6, 480),
+    Werkstoff("Aluminium EN AW-6060", 70000, 0.33, 2700, 150, _STRECK, 200, 23e-6, 900),
+    Werkstoff(t("Messing CuZn39Pb3", "Brass CuZn39Pb3"), 97000, 0.35, 8470, 250, _STRECK, 120, 21e-6, 380),
     Werkstoff(t("Holz, Fichte (längs zur Faser)",
-                "Wood, spruce (along the grain)"), 11000, 0.30, 470, 40, t("Festigkeit", "strength"),
+                "Wood, spruce (along the grain)"), 11000, 0.30, 470, 40, t("Festigkeit", "strength"), 0.22, 4e-6, 1600, 0,
               t("stark vereinfacht: Holz verhält sich quer zur Faser ganz anders",
                 "greatly simplified: wood behaves very differently across the grain"), 2.0),
+]
+
+# Was berechnet wird: Anzeige-Text, Kennung im Auftrag
+ANALYSEN = [
+    (t("Festigkeit (Kräfte)", "Strength (forces)"), "static"),
+    (t("Eigenfrequenzen (Schwingung)", "Natural frequencies (vibration)"), "modal"),
+    (t("Wärme (Temperatur)", "Heat (temperature)"), "thermal"),
 ]
 
 # Anzeige-Text, Richtung (None = senkrecht in die Fläche drücken)
@@ -64,6 +72,87 @@ RICHTUNGEN = [
     (t("↙ nach vorne (−Y)", "↙ to the front (−Y)"), [0, -1, 0]),
     (t("⊥ senkrecht auf die Fläche drücken", "⊥ press at right angles onto the face"), None),
 ]
+
+# Wärmequelle: Anzeige-Text, Kennung im Auftrag, Einheit
+WAERMEARTEN = [
+    (t("feste Temperatur", "fixed temperature"), "temp", " °C"),
+    (t("Heizleistung", "heating power"), "power", " W"),
+]
+
+# Kühlung aller nicht gewählten Flächen: Anzeige-Text, Wärmeübergang in W/(m²·K)
+KUEHLUNGEN = [
+    (t("ruhende Luft (10 W/m²K)", "still air (10 W/m²K)"), 10),
+    (t("Lüfter (50 W/m²K)", "fan (50 W/m²K)"), 50),
+    (t("fließendes Wasser (1000 W/m²K)", "flowing water (1000 W/m²K)"), 1000),
+    (t("keine Kühlung", "no cooling"), 0),
+]
+
+LASTEN_MAX = 6          # mehr Kräfte bzw. Wärmequellen werden unübersichtlich
+EIGENFORMEN = 6
+
+
+@dataclass
+class Last:
+    """Eine Kraft (wert in N, art = Zeile in RICHTUNGEN) oder Wärmequelle (wert in °C oder W, art = Zeile in WAERMEARTEN)."""
+    wert: float = 50.0
+    art: int = 0
+    flaechen: set = field(default_factory=set)
+
+
+@dataclass
+class Aufgabe:
+    """Alles, was zu einer FEM-Rechnung eingestellt ist."""
+    analyse: str = "static"
+    fixed: set = field(default_factory=set)
+    kraefte: list = field(default_factory=list)
+    waerme: list = field(default_factory=list)
+    umgebung: float = 20.0
+    kuehlung: float = 10.0
+    werkstoff: Werkstoff = WERKSTOFFE[0]
+    netz: str = "mittel"
+
+    @property
+    def lasten(self) -> list:
+        return {"static": self.kraefte, "thermal": self.waerme}.get(self.analyse, [])
+
+    def fehlt(self) -> str:
+        """Was für die Rechnung noch fehlt, als Satz ("" = vollständig)."""
+        gewaehlt = [x for x in self.lasten if x.flaechen]
+        if self.analyse == "static":
+            if not self.fixed and not gewaehlt:
+                return t("Bitte zuerst die Einspannung (📌) und die Kraftfläche (➜) im 3D-Bild anklicken.",
+                         "Please click the fixed faces (📌) and the load faces (➜) in the 3D view first.")
+            if not self.fixed:
+                return t("Es fehlt noch die Einspannung (📌).", "Still missing: the fixed faces (📌).")
+            if not gewaehlt:
+                return t("Es fehlt noch die Kraftfläche (➜).", "Still missing: the load faces (➜).")
+        if self.analyse == "thermal":
+            if not gewaehlt:
+                return t("Bitte zuerst die warme Fläche (🔥) im 3D-Bild anklicken.",
+                         "Please click the warm face (🔥) in the 3D view first.")
+            if not self.kuehlung and all(WAERMEARTEN[x.art][1] == "power" for x in gewaehlt):
+                return t("Die Wärme kann nirgends abfließen. Bitte eine Kühlung wählen oder eine zweite Fläche mit "
+                         "fester Temperatur hinzufügen (＋).",
+                         "The heat has nowhere to go. Please choose a type of cooling or add a second face with a "
+                         "fixed temperature (＋).")
+        return ""
+
+    def auftrag(self) -> dict:
+        """Der Teil des Auftrags für fem_runner.py, der von den Einstellungen abhängt."""
+        w = self.werkstoff
+        d = {"analysis": self.analyse, "fixed": sorted(self.fixed), "mesh": self.netz,
+             "material": {"name": w.name, "E": w.E, "nu": w.nu, "rho": w.rho, "k": w.k, "alpha": w.alpha, "c": w.c}}
+        if self.analyse == "static":
+            d["loads"] = [{"faces": sorted(x.flaechen), "force": x.wert, "direction": RICHTUNGEN[x.art][1]}
+                          for x in self.kraefte if x.flaechen]
+        elif self.analyse == "thermal":
+            d["heat"] = [{"faces": sorted(x.flaechen), "kind": WAERMEARTEN[x.art][1], "value": x.wert}
+                         for x in self.waerme if x.flaechen]
+            d.update(ambient=self.umgebung, film=self.kuehlung)
+        else:
+            d["modes"] = EIGENFORMEN
+        return d
+
 
 NETZE = [(t("grob (schnell)", "coarse (fast)"), "grob"), (t("mittel", "medium"), "mittel"),
          (t("fein (genauer, langsamer)", "fine (more precise, slower)"), "fein")]
@@ -109,8 +198,7 @@ class FemRunner(QObject):
         out = self.render_dir / f"fem_flaechen_{key}_{self._n}.json"
         self._start(tool, {"mode": "faces", "step": str(step), "faces_out": str(out)}, out)
 
-    def solve(self, tool: ToolInfo, step: Path, key: str, fixed, load, force: float, direction,
-              werkstoff: Werkstoff, netz: str, fcstd: Path | None):
+    def solve(self, tool: ToolInfo, step: Path, key: str, aufgabe: Aufgabe, fcstd: Path | None):
         self._n += 1
         out = self.render_dir / f"fem_ergebnis_{key}_{self._n}.json"
         ccx = self.work / "ccx"
@@ -120,10 +208,8 @@ class FemRunner(QObject):
                 old.unlink()
             except OSError:
                 pass
-        job = {"mode": "solve", "step": str(step), "fixed": sorted(fixed), "load": sorted(load),
-               "force": force, "direction": direction, "mesh": netz, "work_dir": str(ccx),
-               "material": {"name": werkstoff.name, "E": werkstoff.E, "nu": werkstoff.nu, "rho": werkstoff.rho},
-               "result_out": str(out), "fcstd_out": str(fcstd) if fcstd else ""}
+        job = {"mode": "solve", "step": str(step), "work_dir": str(ccx), "result_out": str(out),
+               "fcstd_out": str(fcstd) if fcstd else "", **aufgabe.auftrag()}
         self._start(tool, job, out)
 
     def _start(self, tool: ToolInfo, job: dict, out: Path):

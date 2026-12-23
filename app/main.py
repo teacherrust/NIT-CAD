@@ -1,4 +1,4 @@
-"""NIT-CAD – links Konstruktion (FreeCAD · SolidCraft · PythonSCAD · OpenSCAD · Onshape) mit FEM,
+"""NIT-CAD – links Konstruktion (FreeCAD · SolidCraft · PythonSCAD · Onshape) mit FEM,
 rechts KI-Chat, Browser oder Anleitung (Auswahl über die Leiste ganz links)."""
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ from sprache import bestimme, datei, dezimal, kuerzel, t, zahlenformat
 class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMixin, QMainWindow):
     """Das Hauptfenster. Die Mixins davor bringen je einen Teil der Methoden mit (Leisten, Chat, Weitergeben,
     Datei, Updates); sie arbeiten mit denselben Attributen (self.editor, self.cfg, …)."""
-    tools_found = Signal(object, object, object, object)
+    tools_found = Signal(object, object, object)
     slicers_found = Signal(object)
 
     def __init__(self, cfg: dict):
@@ -79,12 +79,11 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.history = History(self.work_dir / "verlauf")
         self.renderer = Renderer(self.render_dir, self)
         self.renderer.timeout_s = int(cfg.get("render_timeout_s", 120))
-        self.renderer.extra_args = {"openscad": list(cfg.get("openscad_extra_args", [])),
-                                    "pythonscad": list(cfg.get("pythonscad_extra_args", []))}
+        self.renderer.extra_args = {"pythonscad": list(cfg.get("pythonscad_extra_args", []))}
         self.renderer.solidcraft_allow_files = bool(cfg.get("solidcraft_allow_files", False))
         self.onshape_store = OnshapeStore(self.data_dir / "onshape.json")
         self.onshape = OnshapeRenderer(self.onshape_store, self.render_dir, self)
-        self.tools = (ToolInfo("openscad"), ToolInfo("pythonscad"), ToolInfo("freecad"), ToolInfo("solidcraft"))
+        self.tools = (ToolInfo("pythonscad"), ToolInfo("freecad"), ToolInfo("solidcraft"))
         self.slicers: list[slicer.Slicer] = []
         self.installer = PortableInstaller(self.data_dir, self)
         self.updater = updater.Updater(self.data_dir, self)
@@ -472,11 +471,10 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         dirs = portable_dirs(self.data_dir)
 
         def run():
-            o = find_tool("openscad", self.cfg.get("openscad_path", ""), dirs)
             p = find_tool("pythonscad", self.cfg.get("pythonscad_path", ""), dirs)
             f = find_tool("freecad", self.cfg.get("freecad_path", ""), dirs)
             sc = find_tool("solidcraft", self.cfg.get("solidcraft_path", ""), dirs)
-            self.tools_found.emit(o, p, f, sc)
+            self.tools_found.emit(p, f, sc)
         threading.Thread(target=run, daemon=True).start()
 
     def redetect_tools(self):
@@ -485,13 +483,13 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self._detect_tools()
 
     def tool_map(self) -> dict[str, ToolInfo]:
-        o, p, f, sc = self.tools
-        return {"openscad": o, "pythonscad": p, "freecad": f, "solidcraft": sc}
+        p, f, sc = self.tools
+        return {"pythonscad": p, "freecad": f, "solidcraft": sc}
 
-    def _on_tools(self, o: ToolInfo, p: ToolInfo, f: ToolInfo, sc: ToolInfo):
-        self.tools = (o, p, f, sc)
-        self.renderer.set_tools(o, p, f, sc)
-        parts = [t.label for t in (o, p, f, sc) if t.ok]
+    def _on_tools(self, p: ToolInfo, f: ToolInfo, sc: ToolInfo):
+        self.tools = (p, f, sc)
+        self.renderer.set_tools(p, f, sc)
+        parts = [t.label for t in (p, f, sc) if t.ok]
         self.tool_label.setText("  ·  ".join(parts) or t("Kein CAD-Programm gefunden!", "No CAD program found!"))
         first = not self._tools_ready
         self._tools_ready = True
@@ -509,9 +507,6 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         offered = set(s.value("portable_offered", [], type=list) or [])
         tools = self.tool_map()
         missing = [k for k in TOOL_KINDS if not tools[k].ok and k not in offered and asset_pattern(k)]
-        # OpenSCAD allein ist kein Grund zu fragen, wenn PythonSCAD vorhanden ist
-        if missing == ["openscad"] and tools["pythonscad"].ok:
-            missing = []
         if not missing:
             if not any(t.ok for t in tools.values()) and not self.onshape.configured:
                 QMessageBox.warning(self, APP, t("Es wurde kein CAD-Programm gefunden und kein Onshape-Schlüssel "
@@ -569,9 +564,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         for i, m in enumerate(MODES):
             ok = self.mode_available(m.key)
             self.mode_bar.setTabTextColor(i, theme.qc("tab_ok") if ok else theme.qc("tab_off"))
-            tip = {"scad": t("OpenSCAD-Code (.scad) – rechnet mit OpenSCAD oder PythonSCAD",
-                             "OpenSCAD code (.scad) – built with OpenSCAD or PythonSCAD"),
-                   "python": t("PythonSCAD: OpenSCAD mit Python-Syntax", "PythonSCAD: OpenSCAD with Python syntax"),
+            tip = {"python": t("PythonSCAD: Körper mit Python programmieren", "PythonSCAD: program bodies in Python"),
                    "freecad": t("FreeCAD-Python-Skript (Part) – liefert auch STEP und FCStd",
                                 "FreeCAD Python script (Part) – also gives you STEP and FCStd"),
                    "onshape": t("Onshape-FeatureScript über die API (kostet API-Aufrufe)",
@@ -664,7 +657,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
     def _update_actions(self):
         key, st = self.mode_key, self.st
         ok = st.last_ok
-        self.act_3mf.setEnabled(key in ("scad", "python", "solidcraft"))
+        self.act_3mf.setEnabled(key in ("python", "solidcraft"))
         self.act_step.setEnabled(key in ("freecad", "solidcraft"))
         self.act_fcstd.setEnabled(key == "freecad")
         self.act_freecad.setVisible(key in ("freecad", "solidcraft"))
@@ -689,6 +682,9 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
     def load_code(self, code: str, source: str, key: str | None = None):
         code = code.replace("\r\n", "\n")
         key = key or detect_mode(code)
+        if key == "scad":
+            self.offer_openscad(code)
+            return
         switched = key != self.mode_key
         if switched:
             self.set_mode(key)
@@ -785,7 +781,12 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         if self.isActiveWindow() and fw is not None and not self.chat.isAncestorOf(fw):
             return  # Kopieren im eigenen Editor o. Ä. ignorieren
         code = extract_code(text)
-        if code:
+        if code and detect_mode(code) == "scad":      # nur kopiert: nicht mit einem Fenster stören
+            self._status(t("OpenSCAD-Code kopiert – NIT-CAD arbeitet mit PythonSCAD. Übersetzen lassen: mit "
+                           "Strg+Umschalt+V einfügen.",
+                           "OpenSCAD code copied – NIT-CAD works with PythonSCAD. To have it translated: insert it "
+                           "with Ctrl+Shift+V."), 8000)
+        elif code:
             self.load_code(code, "Chat")
 
     def render_now(self, source: str = "Editor"):
@@ -973,6 +974,9 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         v = self._version_of(item)
         if not v:
             return
+        if v.lang == "scad":
+            self.offer_openscad(self.history.code_of(v))
+            return
         if v.lang != self.mode_key:
             self.set_mode(v.lang)
         self.editor.set_code(self.history.code_of(v))
@@ -1019,7 +1023,6 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         dlg.store_keys()
         old_url = self.cfg.get("chat_url", "")
         self.cfg["chat_url"] = dlg.url.text().strip()
-        self.cfg["openscad_path"] = dlg.scad.text().strip()
         self.cfg["pythonscad_path"] = dlg.pyscad.text().strip()
         self.cfg["freecad_path"] = dlg.freecad.text().strip()
         self.cfg["solidcraft_path"] = dlg.solidcraft.text().strip()
@@ -1091,6 +1094,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
                     code = data.get("code", "")
                     data = {"mode": detect_mode(code), "modes": {detect_mode(code): data}}
                 for k, d in data.get("modes", {}).items():
+                    if k == "scad" and d.get("code", "").strip():      # Reiter OpenSCAD: bis 1.4
+                        self._keep_openscad(d["code"], d.get("file", ""))
                     if k in self.states:
                         code = d.get("code", "")
                         self.states[k].doc.setPlainText(code)
@@ -1099,7 +1104,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
                         if k in PY_MODES and code.strip() and not d.get("trusted", True):
                             self.states[k].unconfirmed = True
                             self.states[k].findings = sicherheit.scan_python(code)
-                mode = data.get("mode") if data.get("mode") in self.states else MODES[0].key
+                mode = "python" if data.get("mode") == "scad" else data.get("mode")
+                mode = mode if mode in self.states else MODES[0].key
                 side = data.get("side", "chat")
             except (OSError, ValueError):
                 pass

@@ -47,17 +47,12 @@ class DownloadOfferDialog(QDialog):
         head.setWordWrap(True)
         lay.addWidget(head)
         self.boxes: dict[str, QCheckBox] = {}
-        scad_covered = tools["pythonscad"].ok or "pythonscad" in missing
         for k in missing:
             if not asset_pattern(k):
                 continue
-            text = t(f"{TOOL_NAMES[k]} – ca. {approx_size_mb(k)} MB",
-                     f"{TOOL_NAMES[k]} – approx. {approx_size_mb(k)} MB")
-            if k == "openscad" and scad_covered:
-                text += t("  (nicht nötig: PythonSCAD rechnet auch OpenSCAD-Code)",
-                          "  (not needed: PythonSCAD can also build OpenSCAD code)")
-            cb = QCheckBox(text)
-            cb.setChecked(not (k == "openscad" and scad_covered))
+            cb = QCheckBox(t(f"{TOOL_NAMES[k]} – ca. {approx_size_mb(k)} MB",
+                             f"{TOOL_NAMES[k]} – approx. {approx_size_mb(k)} MB"))
+            cb.setChecked(True)
             self.boxes[k] = cb
             lay.addWidget(cb)
         foot = QLabel(t("<i>Dieses Angebot erscheint nur einmal. Später jederzeit über "
@@ -147,9 +142,9 @@ class HilfeDialog(QDialog):
         grid.addWidget(self.onshape_status, r, 1)
         grid.addWidget(btn_keys, r, 2, Qt.AlignmentFlag.AlignTop)
         v.addLayout(grid)
-        note = QLabel(HINWEIS_PORTABEL + t("<br><br>OpenSCAD und PythonSCAD stehen unter der GPL, FreeCAD unter "
+        note = QLabel(HINWEIS_PORTABEL + t("<br><br>PythonSCAD steht unter der GPL, FreeCAD unter "
                         "der LGPL, SolidCraft unter MIT/Apache-2.0; sie werden unverändert von den Projektseiten geladen.",
-                                           "<br><br>OpenSCAD and PythonSCAD are licensed under the GPL, FreeCAD "
+                                           "<br><br>PythonSCAD is licensed under the GPL, FreeCAD "
                                            "under the LGPL, SolidCraft under MIT/Apache-2.0; they are downloaded "
                                            "unchanged from the projects’ own pages."))
         note.setWordWrap(True)
@@ -182,11 +177,7 @@ class HilfeDialog(QDialog):
             elif not self.win._tools_ready:
                 row["status"].setText(t("… wird gesucht", "… searching"))
             else:
-                hint = ""
-                if k == "openscad" and tools["pythonscad"].ok:
-                    hint = t(" – nicht nötig, PythonSCAD rechnet auch OpenSCAD-Code",
-                             " – not needed, PythonSCAD can also build OpenSCAD code")
-                row["status"].setText(t(f"✖ nicht gefunden{hint}", f"✖ not found{hint}"))
+                row["status"].setText(t("✖ nicht gefunden", "✖ not found"))
             possible = asset_pattern(k) is not None
             installed = tool.ok and tool.source in ("installiert", "eingestellt")
             row["dl"].setEnabled(possible and not busy and not installed)
@@ -273,13 +264,13 @@ class HilfeDialog(QDialog):
             t(f"<p><img src='{QUrl.fromLocalFile(str(icon)).toString()}' width='96' height='96'></p>"
               f"<h2>NIT-CAD {VERSION}</h2><p><b>Konstruieren mit KI – sofort in 3D</b></p>"
               f"<p>© {JAHR} {AUTOR} · {LIZENZ}-Lizenz<br><a href='{REPO}'>{REPO}</a></p>"
-              "<p>NIT-CAD startet FreeCAD, SolidCraft, PythonSCAD, OpenSCAD und Onshape – diese Programme gehören "
+              "<p>NIT-CAD startet FreeCAD, SolidCraft, PythonSCAD und Onshape – diese Programme gehören "
               "nicht zu NIT-CAD und haben eigene Lizenzen. Die 3D-Ansicht nutzt three.js (MIT-Lizenz).</p>"
               "<pre style='font-size:11px'>",
               f"<p><img src='{QUrl.fromLocalFile(str(icon)).toString()}' width='96' height='96'></p><h2>NIT-CAD "
               f"{VERSION}</h2><p><b>Designing with AI – instantly in 3D</b></p><p>© {JAHR} {AUTOR} · {LIZENZ} "
               f"licence<br><a href='{REPO}'>{REPO}</a></p><p>NIT-CAD starts FreeCAD, SolidCraft, PythonSCAD, "
-              "OpenSCAD and Onshape – these programs are not part of NIT-CAD and have their own licences. The 3D "
+              "and Onshape – these programs are not part of NIT-CAD and have their own licences. The 3D "
               "view uses three.js (MIT licence).</p><pre style='font-size:11px'>") + (lic.read_text(encoding="utf-8") if lic.exists() else "") + "</pre>")
         return tb
 

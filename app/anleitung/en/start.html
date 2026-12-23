@@ -28,7 +28,7 @@ whether it will hold.</p>
     📖 Guide. A second click on the same button hides the right-hand side. At the bottom: 🎓 Teachers, ❓ Help, ⚙ Options.</td></tr>
   <tr><td>2</td><td><b>File and tabs</b></td><td>📁 File on the far left (new, open, save, STL/STEP, 3D printing,
     laser cutter, technical drawing, submission package). Next to it, one tab for each CAD program: FreeCAD,
-    SolidCraft, PythonSCAD, OpenSCAD, Onshape. Each tab remembers its own code.</td></tr>
+    SolidCraft, PythonSCAD, Onshape. Each tab remembers its own code.</td></tr>
   <tr><td>3</td><td><b>Buttons of the tab</b></td><td>Directly below the active tab: ▶ Build, <b>Live</b>
     (rebuild while you type), 💬 To chat, ☁️ Onshape and 🧩 open in the CAD program.</td></tr>
   <tr><td>4</td><td><b>3D view</b></td><td>Left mouse button: rotate · right mouse button: move · mouse wheel: zoom.
@@ -45,7 +45,7 @@ whether it will hold.</p>
 
 <div class="schritt"><div class="nr">1</div><div>
   <h3>Choose a tab</h3>
-  <p>Which program is the right one? The cards below will help you. <b>FreeCAD</b> and <b>OpenSCAD</b> are good
+  <p>Which program is the right one? The cards below will help you. <b>PythonSCAD</b> and <b>FreeCAD</b> are good
   for getting started.</p>
 </div></div>
 
@@ -117,14 +117,12 @@ whether it will hold.</p>
     FEM. The best choice for technical parts.</span></a>
   <a class="karte" href="solidcraft.html"><b>SolidCraft</b><span>A list of commands like in a design tree:
     sketch, extrusion, hole. With STEP and FEM.</span></a>
-  <a class="karte" href="python.html"><b>PythonSCAD</b><span>OpenSCAD bodies with Python: loops, functions,
-    lists. Good for computer science lessons.</span></a>
-  <a class="karte" href="scad.html"><b>OpenSCAD</b><span>The simplest language: add and subtract bodies. Ideal for
-    getting started and for 3D printing.</span></a>
+  <a class="karte" href="python.html"><b>PythonSCAD</b><span>Add and subtract simple bodies, plus loops and
+    functions. Ideal for getting started, for 3D printing and for computer science lessons.</span></a>
   <a class="karte" href="onshape.html"><b>Onshape</b><span>FeatureScript in the cloud. The teacher has to enter an
     API key.</span></a>
-  <a class="karte" href="fem.html"><b>FEM (upper secondary school)</b><span>Will my part hold? Calculate stress and
-    deformation – in FreeCAD and SolidCraft.</span></a>
+  <a class="karte" href="fem.html"><b>FEM (upper secondary school)</b><span>Will my part hold? How does it
+    vibrate, how warm does it get? In FreeCAD and SolidCraft.</span></a>
   <a class="karte" href="aufgaben.html"><b>Projects</b><span>Nine parts in three levels, with check dimensions, hints
     and sample solutions to load.</span></a>
 </div>
@@ -191,14 +189,23 @@ technology lessons: three views on an A4 sheet (first-angle projection according
     left or bottom edge, steps (for example wall thickness or foot height) and the diameters of the holes (equal ones
     are combined, for example “6× Ø10”). Equal distances are shown as one dimension (“7× 15 (=105)”), and blind holes
     are given with their depth (“Ø10, 40 deep”). Centre lines are drawn too.</li>
+  <li><b>Rounded edges, chamfers and angles:</b> radii (“4× R8”), chamfers (“1×45°”) and sloping edges (“30°”). If one
+    size appears on many edges, it is given only once, with a note above the title block (“Rounded edges without a
+    dimension: R1”).</li>
   <li>Hidden edges are dashed. If the drawing gets too crowded, you can switch them off.</li>
+  <li><b>Section A–A:</b> Under <i>Section</i>, choose the front view or the side view. NIT-CAD cuts through the part and
+    takes the front half away: this shows how deep a hole is and how thick the walls are. Cut material is hatched, and
+    hidden edges are left out. In the other view, the arrows and the letters <b>A</b> show where the part is cut.
+    NIT-CAD suggests a position through the holes, and you can move it.</li>
   <li>At the bottom right the <b>title block</b> with title, name, class, date and scale. NIT-CAD chooses the scale
     itself (for example 1:1, 2:1 or 1:2), but you can also set it.</li>
 </ul>
 <p>If FreeCAD is installed, it calculates the exact edges in the FreeCAD and SolidCraft tabs. In the other
-tabs, NIT-CAD draws the edges from the triangle mesh and recognises circles by itself.</p>
-<div class="box achtung">NIT-CAD does not add dimensions for chamfers, rounded edges and sloping edges (angles). So
-check: is everything on the sheet that someone needs to make the part? Add missing dimensions by hand.</div>
+tabs, NIT-CAD draws the edges from the triangle mesh and recognises circles by itself. The section view always comes
+from the triangle mesh.</p>
+<div class="box achtung">An automatic drawing does not find every dimension. NIT-CAD leaves out dimensions for free-form
+shapes, lettering and repeating patterns (for example many fins). So check: is everything on the sheet that someone needs
+to make the part? Add missing dimensions by hand.</div>
 <div class="box tipp">Print the PDF at <b>actual size</b> (100 %), not with “fit to page”. Only then
 is the scale correct, and you can measure on the paper.</div>
 

@@ -6,6 +6,52 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.5.0] – 2026-12-23
+
+### Neu
+
+- **FEM: Eigenfrequenzen.** Bei *Berechnung* „Eigenfrequenzen (Schwingung)“ wählen: NIT-CAD berechnet die ersten sechs
+  Eigenfrequenzen mit und ohne Einspannung und zeigt jede Eigenform bewegt im 3D-Bild. Neues Beispiel **Stimmgabel** für
+  den Kammerton a′ (440 Hz).
+- **FEM: Wärme.** Flächen mit fester Temperatur oder Heizleistung anklicken, Umgebung und Kühlung wählen (ruhende Luft,
+  Lüfter, fließendes Wasser): NIT-CAD zeigt die Temperatur an jeder Stelle und warnt, wenn ein Kunststoff weich wird.
+  Mit einer Einspannung kommen auch Wärmespannung und Sicherheit heraus. Neues Beispiel **Kühlkörper**.
+- **FEM: mehrere Kräfte gleichzeitig.** ＋ fügt eine weitere Kraft hinzu (bis zu sechs), mit eigenen Flächen, eigener
+  Größe und Richtung. Zwei Kräfte auf derselben Fläche ergeben eine schräge Kraft.
+- FEM-Anleitung (Deutsch und Englisch): Abschnitte zu mehreren Kräften, Schwingung, Wärme und Wärmespannung mit
+  Vergleichsrechnungen von Hand, vier neue Aufgaben, Werkstofftabelle mit Wärmewerten.
+- **Technische Zeichnung: Schnitt A–A.** Die Vorder- oder die Seitenansicht lässt sich als Schnitt zeichnen, mit
+  Schraffur, Schnittverlauf, Pfeilen und Buchstaben. NIT-CAD schlägt eine Stelle durch die Bohrungen vor; sie lässt sich
+  verschieben.
+- **Technische Zeichnung: Radien, Fasen und Winkel** werden bemaßt („4× R8“, „1×45°“, „30°“). Gleiche Größen stehen nur
+  einmal da, für den Rest steht ein Hinweis über dem Schriftfeld.
+
+### Entfernt
+
+- **Der Reiter OpenSCAD ist weg.** NIT-CAD arbeitet jetzt mit vier Programmen: FreeCAD, SolidCraft, PythonSCAD und
+  Onshape. PythonSCAD baut dieselben Körper mit Python. Auch der portable Download von OpenSCAD, die Anleitungsseite und
+  die Vorlage für den Dialogpartner „Ranya“ sind entfallen.
+- Wer eine OpenSCAD-Datei (`.scad`) öffnet oder OpenSCAD-Code aus dem Chat übernimmt, bekommt angeboten, ihn von der KI
+  nach PythonSCAD übersetzen zu lassen. Stand in NIT-CAD 1.4 noch Code im Reiter OpenSCAD, liegt er nach dem ersten
+  Start als `openscad.scad` im Arbeitsordner.
+
+### Geändert
+
+- **Aufgaben 1, 2, 4 und 5** (Namensschild, Untersetzer, Handyständer, Bohrerständer) sind jetzt PythonSCAD-Aufgaben,
+  mit neuen Hilfen und Musterlösungen. Maße und Kontrollwerte sind gleich geblieben.
+- Technische Zeichnung: Maße stehen auch rechts oder über einer Ansicht, wenn die Hilfslinie sonst quer durch das Teil
+  liefe (z. B. die Breite einer Lasche). Durchmesser aus dem Dreiecksnetz sind genau (30 statt 29,98).
+- FEM: Wer eine Einstellung ändert (Kraft, Werkstoff, Netz …), sieht nicht mehr das alte Ergebnis, sondern wieder die
+  Flächen mit den Pfeilen, bis neu gerechnet ist.
+
+### Behoben
+
+- **FEM mit FreeCAD 26.3 unter Windows:** Gmsh startete auf vielen Rechnern nicht, weil FreeCAD 26.3 die Datei
+  `libomp140.x86_64.dll` nicht mitliefert. NIT-CAD gleicht das jetzt selbst aus, ohne die FreeCAD-Installation zu ändern.
+- FEM: Beim groben Netz scheiterten Teile mit Bohrungen (z. B. der Regalwinkel aus Aufgabe 7) an verzerrten Elementen,
+  gemeldet wurde aber „nicht ausreichend eingespannt“. NIT-CAD vernetzt jetzt von selbst noch einmal mit geraden
+  Elementkanten; hilft auch das nicht, nennt die Meldung den wirklichen Grund.
+
 ## [1.4.0] – 2026-12-23
 
 ### Neu
@@ -312,7 +358,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.4.0...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.0...v1.3.1

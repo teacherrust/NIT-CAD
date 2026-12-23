@@ -1,5 +1,5 @@
 **Anleitung:** Übersicht · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 [Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md) · [English](en/README.md)
 
 # So funktioniert NIT-CAD
@@ -11,12 +11,12 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 > Dieselbe Anleitung steht in NIT-CAD unter **📖 Anleitung**. Dort laden Knöpfe die Beispiele direkt in den
 > richtigen Reiter.
 
-![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.4.0)
+![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.5.0)
 
 | Nr. | Bereich | Wozu? |
 |---|---|---|
 | 1 | **Leiste ganz links** | Wählt, was rechts zu sehen ist: 💬 KI-Chat, 🌐 Browser, 📖 Anleitung. Ein zweiter Klick blendet die rechte Seite aus. Unten: 🎓 Lehrkräfte, ❓ Hilfe, ⚙ Optionen. |
-| 2 | **Datei und Reiter** | 📁 Datei ganz links (Neu, Öffnen, Speichern, STL/STEP, 3D-Druck, Lasercutter, technische Zeichnung, Abgabe-Paket). Daneben ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, OpenSCAD, Onshape. Jeder Reiter merkt sich seinen eigenen Code. |
+| 2 | **Datei und Reiter** | 📁 Datei ganz links (Neu, Öffnen, Speichern, STL/STEP, 3D-Druck, Lasercutter, technische Zeichnung, Abgabe-Paket). Daneben ein Reiter je CAD-Programm: FreeCAD, SolidCraft, PythonSCAD, Onshape. Jeder Reiter merkt sich seinen eigenen Code. |
 | 3 | **Knöpfe des Reiters** | Direkt unter dem aktiven Reiter: ▶ Berechnen, **Live** (beim Tippen neu berechnen), 💬 An Chat, ☁️ Onshape und 🧩 im CAD-Programm öffnen. |
 | 4 | **3D-Ansicht** | Linke Maustaste: drehen · rechte Maustaste: verschieben · Mausrad: zoomen. Oben rechts: Ansichten und **📏 Messen**. Unten links stehen die Maße, unten rechts der Knopf **🖨** für den 3D-Drucker. |
 | 5 | **Code · Parameter · Verlauf · Meldungen · FEM** | Der Code, die Schieberegler, alle früheren Versionen, Fehlermeldungen und die Festigkeitsrechnung. Über dem Code: ↶ Zurück, ↷ Vor, 📋 Einfügen, **Auto-Übernahme**, 📄 Kopieren und 💬 Erklär mir das. |
@@ -24,8 +24,8 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 
 ## Der Ablauf in sechs Schritten
 
-1. **Reiter wählen.** Welches Programm passt? Die Tabelle unten hilft. Für den Einstieg eignen sich FreeCAD und
-   OpenSCAD.
+1. **Reiter wählen.** Welches Programm passt? Die Tabelle unten hilft. Für den Einstieg eignen sich
+   PythonSCAD und FreeCAD.
 2. **Die KI vorbereiten.** Die KI muss wissen, in welcher Sprache sie schreiben soll. Dafür gibt es zwei Wege:
    - Deine Lehrkraft hat einen Dialogpartner für dein Programm eingerichtet. Dann öffnest du einfach dessen Link.
    - Oder du klickst auf **💬 An Chat → Start-Anweisung für …**. NIT-CAD fügt dann eine fertige Anweisung in das
@@ -40,7 +40,7 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
    kopierten Code. War der neue Code schlechter, bringt **↶ Zurück** den alten wieder. FreeCAD- und
    PythonSCAD-Code wird erst nach einem Klick auf **▶ Ausführen** gerechnet (siehe [Sicherheit](sicherheit.md)).
 
-   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.4.0)
+   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.5.0)
 
 5. **Ansehen, Maße ändern, verbessern.**
    - Im Reiter **Parameter** stehen Schieberegler für alle Maße.
@@ -78,8 +78,7 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 |---|---|---|:---:|:---:|
 | [FreeCAD](freecad.md) | Python-Skript (Arbeitsbereich Part) | technische Teile, Rundungen, Weitergabe an andere CAD-Programme | ✔ | ✔ |
 | [SolidCraft](solidcraft.md) | Liste von Konstruktionsbefehlen (JSON) | Arbeitsweise wie im „großen“ CAD: Skizze, Extrusion, Bohrung | ✔ | ✔ |
-| [PythonSCAD](pythonscad.md) | Python mit OpenSCAD-Körpern | Informatik: Schleifen, Listen, Funktionen | – | – |
-| [OpenSCAD](openscad.md) | OpenSCAD | Einstieg ab Klasse 7, 3D-Druck | – | – |
+| [PythonSCAD](pythonscad.md) | Python mit einfachen Grundkörpern | Einstieg ab Klasse 7, 3D-Druck, Informatik: Schleifen, Listen, Funktionen | – | – |
 | [Onshape](onshape.md) | FeatureScript | Cloud-CAD, API-Schlüssel nötig | (✔) | – |
 
 ## 3D-Drucker und Lasercutter
@@ -145,15 +144,23 @@ lernst: drei Ansichten auf einem A4-Blatt (Projektionsmethode 1 nach DIN ISO 545
   (zum Beispiel Wanddicke oder Fußhöhe) und die Durchmesser der Bohrungen (gleiche zusammengefasst, zum Beispiel
   „6× Ø10“). Gleiche Abstände stehen als Teilung da („7× 15 (=105)“), bei Sacklöchern die Tiefe („Ø10, 40 tief“).
   Dazu Mittellinien.
+- **Rundungen, Fasen und Winkel:** Radien („4× R8“), Fasen („1×45°“) und schräge Kanten („30°“). Kommt eine Größe an
+  vielen Kanten vor, steht sie nur einmal da und dazu ein Hinweis über dem Schriftfeld („Nicht bemaßte Rundungen R1“).
 - Verdeckte Kanten gestrichelt. Wird es zu unübersichtlich, schaltest du sie ab.
+- **Schnitt A–A:** Bei *Schnitt* wählst du die Vorder- oder die Seitenansicht. NIT-CAD schneidet das Teil durch und nimmt
+  die vordere Hälfte weg: So sieht man, wie tief eine Bohrung ist und wie dick die Wände sind. Geschnittenes Material
+  ist schraffiert, verdeckte Kanten entfallen. In der anderen Ansicht zeigen die Pfeile und Buchstaben **A**, wo
+  geschnitten wird. NIT-CAD schlägt eine Stelle durch die Bohrungen vor, du kannst sie verschieben.
 - Unten rechts das **Schriftfeld** mit Benennung, Name, Klasse, Datum und Maßstab. Den Maßstab wählt NIT-CAD selbst
   (zum Beispiel 1:1, 2:1 oder 1:2), du kannst ihn aber auch einstellen.
 
 Ist FreeCAD installiert, rechnet es in den Reitern FreeCAD und SolidCraft die Kanten genau. In den anderen Reitern
-zeichnet NIT-CAD die Kanten aus dem Dreiecksnetz und erkennt Kreise dabei selbst.
+zeichnet NIT-CAD die Kanten aus dem Dreiecksnetz und erkennt Kreise dabei selbst. Die Schnittansicht kommt immer aus
+dem Dreiecksnetz.
 
-> **Achtung:** Fasen, Rundungen und schräge Kanten (Winkel) bemaßt NIT-CAD nicht. Prüfe deshalb: Steht alles auf
-> dem Blatt, was man zum Bauen braucht? Fehlende Maße trägst du von Hand nach.
+> **Achtung:** Eine Automatik findet nicht jedes Maß. Bei Freiformen, Schrift und sich wiederholenden Mustern (zum
+> Beispiel vielen Rippen) lässt NIT-CAD Maße weg. Prüfe deshalb: Steht alles auf dem Blatt, was man zum Bauen braucht?
+> Fehlende Maße trägst du von Hand nach.
 
 > **Tipp:** Drucke die PDF in **tatsächlicher Größe** (100 %), nicht „an Seite anpassen“. Nur dann stimmt der
 > Maßstab, und du kannst auf dem Papier nachmessen.
@@ -162,7 +169,7 @@ zeichnet NIT-CAD die Kanten aus dem Dreiecksnetz und erkennt Kreise dabei selbst
 
 Alle Reiter verwenden dasselbe Beispiel: einen Chip in der Größe einer 1-Euro-Münze, damit er in den
 Einkaufswagen passt. Dazu kommen ein Griff mit Öse für den Schlüsselring und die eigenen Initialen in einer
-Mulde. So lassen sich die fünf Programme direkt vergleichen.
+Mulde. So lassen sich die vier Programme direkt vergleichen.
 
 Die Idee stammt aus dem Lernbaustein *CAD 1 – Einfache Körper erstellen* von Frank Trittler und Kolja Meyer
 ([cad1-os.nwt-online.de](https://cad1-os.nwt-online.de)). Die Beispieldateien liegen in

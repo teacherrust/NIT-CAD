@@ -26,7 +26,7 @@ from pathlib import Path
 from sprache import DATUM_ZEIT, KURZ_ZEIT, dezimal, herkunft, kuerzel, t
 from version import VERSION
 
-CODE_EXT = {"scad": ".scad", "python": ".py", "freecad": ".py", "onshape": ".fs", "solidcraft": ".json"}
+CODE_EXT = {"python": ".py", "freecad": ".py", "onshape": ".fs", "solidcraft": ".json"}
 
 ABGABE = t("Abgabe", "Submission")
 # Namen der Dateien im Paket

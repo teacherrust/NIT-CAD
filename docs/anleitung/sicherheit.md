@@ -1,17 +1,16 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
-[PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
+[PythonSCAD](pythonscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
 Sicherheit · [Lehrkräfte](lehrkraefte.md) · [English](en/sicherheit.md)
 
 # Sicherheit
 
-Code von einer KI ist ein Programm, und Programme können mehr als Körper bauen. NIT-CAD behandelt die fünf Reiter
+Code von einer KI ist ein Programm, und Programme können mehr als Körper bauen. NIT-CAD behandelt die vier Reiter
 deshalb unterschiedlich: je nachdem, was ihr Code auf dem Rechner anrichten könnte.
 
 | Reiter | Was der Code kann | Was NIT-CAD tut |
 |---|---|---|
 | FreeCAD, PythonSCAD | echtes Python: Dateien lesen/löschen, Programme starten, ins Internet | Code aus Chat oder Browser läuft erst nach Freigabe; Prüfung auf auffällige Befehle |
 | SolidCraft | Konstruktionsbefehle, dazu Datei- und Programmbefehle | Datei- und Programmbefehle sind gesperrt |
-| OpenSCAD | nur Geometrie | rechnet sofort |
 | Onshape | läuft auf dem Onshape-Server, kostet API-Aufrufe | sendet nur nach Klick auf ▶ Berechnen |
 
 ## Die gelbe und die rote Leiste
@@ -33,7 +32,7 @@ Vorher prüft NIT-CAD den Code auf Befehle, die eine Konstruktion nicht braucht:
 Findet NIT-CAD so etwas, wird die Leiste **rot**. Sie nennt die Zeilen, und die Zeilen werden im Code markiert.
 Wer trotzdem ausführt, muss das noch einmal bestätigen.
 
-![Rote Prüfleiste mit verdächtigen Zeilen](../../app/anleitung/img/sicherheit_rot.png?v=1.4.0)
+![Rote Prüfleiste mit verdächtigen Zeilen](../../app/anleitung/img/sicherheit_rot.png?v=1.5.0)
 
 > **Ehrlich gesagt:** Die Prüfung ist eine Hilfe, keine Sandbox. Wer es darauf anlegt, kann Python-Code so
 > verschleiern, dass keine Regel anschlägt. Der eigentliche Schutz ist, dass ein Mensch den Code ansieht und
