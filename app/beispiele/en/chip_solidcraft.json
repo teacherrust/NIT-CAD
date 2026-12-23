@@ -1,0 +1,20 @@
+{"commands": [
+  {"command": "parameters.add", "params": {"name": "diameter", "expression": "23.25 mm", "comment": "[20:0.05:30] Diameter of the token in mm (€1 coin: 23.25)"}},
+  {"command": "parameters.add", "params": {"name": "thickness", "expression": "2.33 mm", "comment": "[1.5:0.01:4] Thickness in mm (€1 coin: 2.33)"}},
+  {"command": "parameters.add", "params": {"name": "rim", "expression": "2.5 mm", "comment": "[1:0.5:5] Width of the rim around the recess in mm"}},
+  {"command": "parameters.add", "params": {"name": "recess", "expression": "0.5 mm", "comment": "[0.2:0.1:1] Depth of the recess in mm"}},
+  {"command": "parameters.add", "params": {"name": "distance", "expression": "20 mm", "comment": "[15:1:40] Distance from token centre to loop centre in mm"}},
+  {"command": "parameters.add", "params": {"name": "loop", "expression": "10 mm", "comment": "[6:0.5:16] Outer diameter of the loop in mm"}},
+  {"command": "parameters.add", "params": {"name": "hole", "expression": "5 mm", "comment": "[2:0.5:8] Hole for the key ring in mm"}},
+  {"command": "parameters.add", "params": {"name": "handle", "expression": "8 mm", "comment": "[4:0.5:12] Width of the handle in mm"}},
+  {"command": "parameters.add", "params": {"name": "letters", "expression": "5 mm", "comment": "[3:0.5:8] Height of the letters in mm"}},
+  {"command": "solid.cylinder", "params": {"diameter": "diameter", "height": "thickness", "base": [0, 0, 0], "body_name": "Token"}},
+  {"command": "solid.box", "params": {"length": "distance - diameter / 2 + rim", "width": "handle", "height": "thickness", "corner": ["diameter / 2 - rim", "-handle / 2", 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "loop", "height": "thickness", "base": ["distance", 0, 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "diameter - 2 * rim", "height": "1 mm", "base": [0, 0, "thickness - recess"], "operation": "cut"}},
+  {"command": "solid.cylinder", "params": {"diameter": "hole", "height": "thickness + 2 mm", "base": ["distance", 0, -1], "operation": "cut"}},
+  {"command": "sketch.create", "params": {"plane": "XY", "offset": "thickness - 2 * recess"}},
+  {"command": "sketch.text", "params": {"text": "CAD", "at": [0, 0], "height": "letters", "align": "center", "vertical_align": "middle"}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"distance": "recess + 0.01 mm", "operation": "cut"}}
+]}

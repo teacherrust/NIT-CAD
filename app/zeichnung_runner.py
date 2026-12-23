@@ -19,6 +19,11 @@ SICHTBAR = (0, 3)      # projectEx: 0 hart, 1 glatt, 2 Naht, 3 Umriss, 4 Iso –
 VERDECKT = (5, 8)
 
 
+def txt(deutsch, englisch):
+    """Text in der Sprache von NIT-CAD (wie sprache.t, hier ohne NIT-CAD im Suchpfad)."""
+    return englisch if os.environ.get("NITCAD_LANG") == "en" else deutsch
+
+
 def finish(code):
     sys.stdout.flush()
     sys.stderr.flush()
@@ -42,12 +47,12 @@ def main():
         import Part
         import TechDraw
     except Exception as exc:
-        print(f"ERROR: FreeCAD-Module fehlen: {exc}")
+        print(txt(f"ERROR: FreeCAD-Module fehlen: {exc}", f"ERROR: FreeCAD modules are missing: {exc}"))
         finish(2)
 
     shape = Part.read(job["step"])
     if shape.isNull() or not shape.Solids:
-        print("ERROR: Das Modell enthält keinen Volumenkörper.")
+        print(txt("ERROR: Das Modell enthält keinen Volumenkörper.", "ERROR: The model does not contain a solid body."))
         finish(1)
     try:
         bb = shape.optimalBoundingBox()      # genau; BoundBox ist bei Rundungen zu groß
@@ -83,5 +88,5 @@ try:
     main()
 except Exception:
     traceback.print_exc()
-    print("ERROR: Die Ansichten konnten nicht gerechnet werden.")
+    print(txt("ERROR: Die Ansichten konnten nicht gerechnet werden.", "ERROR: The views could not be calculated."))
     finish(3)

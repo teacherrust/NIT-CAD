@@ -1,4 +1,5 @@
-"""Rechter Bereich, Knopf „Anleitung“: bebilderte Anleitungen (HTML im Ordner app/anleitung).
+"""Rechter Bereich, Knopf „Anleitung“: bebilderte Anleitungen (HTML im Ordner app/anleitung,
+englisch in app/anleitung/en).
 
 Links der Form  nitcad:aktion/wert  lösen Aktionen in NIT-CAD aus, z. B.
   nitcad:beispiel/freecad   Beispiel in den Reiter FreeCAD laden und berechnen
@@ -19,6 +20,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLayout, QToolButton, QVBoxLayout, QWidget
 
 import theme
+from sprache import datei, t
 
 GUIDE_DIR = Path(__file__).resolve().parent / "anleitung"
 
@@ -31,7 +33,7 @@ PAGES = [
     ("scad", "OpenSCAD"),
     ("onshape", "Onshape"),
     ("fem", "FEM"),
-    ("aufgaben", "Aufgaben"),
+    ("aufgaben", t("Aufgaben", "Projects")),
 ]
 
 
@@ -148,9 +150,10 @@ class GuidePanel(QWidget):
             b.clicked.connect(lambda _=False, k=key: self.show_page(k))
             knoepfe.addWidget(b)
             self.buttons[key] = b
-        self.follow = QCheckBox("folgt dem Reiter")
+        self.follow = QCheckBox(t("folgt dem Reiter", "follows the tab"))
         self.follow.setChecked(True)
-        self.follow.setToolTip("Beim Wechsel des CAD-Reiters die passende Anleitung zeigen")
+        self.follow.setToolTip(t("Beim Wechsel des CAD-Reiters die passende Anleitung zeigen",
+                                 "Show the matching guide when you switch to another CAD tab"))
         bar.addWidget(self.follow, 0, Qt.AlignmentFlag.AlignTop)
 
         lay = QVBoxLayout(self)
@@ -164,9 +167,9 @@ class GuidePanel(QWidget):
         theme.apply_to_page(self.view.page())
 
     def show_page(self, key: str, anchor: str = ""):
-        f = GUIDE_DIR / f"{key}.html"
+        f = datei(GUIDE_DIR, f"{key}.html")
         if not f.exists():
-            f, key = GUIDE_DIR / "start.html", "start"
+            f, key = datei(GUIDE_DIR, "start.html"), "start"
         url = QUrl.fromLocalFile(str(f))
         if anchor:
             url.setFragment(anchor)

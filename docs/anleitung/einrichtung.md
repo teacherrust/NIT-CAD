@@ -1,6 +1,6 @@
 **Anleitung:** [Übersicht](README.md) · Einrichtung · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
 [PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
-[Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
+[Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md) · [English](en/einrichtung.md)
 
 # Installation und Einrichtung
 
@@ -124,6 +124,9 @@ Unter **⚙ Optionen** (links unten):
   eine fertige Adresse ein: **AIS.chat** oder **fobizz**, der Schüler-Login von fobizz
   (`https://app.fobizz.com/go`). Dort geben die Lernenden den Code aus dem KI-Klassenraum der Lehrkraft ein.
   Jede andere Adresse geht auch. Die Anmeldung im Chat bleibt gespeichert.
+- **Sprache / Language**: *Automatisch* folgt der Sprache des Betriebssystems (Deutsch, sonst Englisch). *Deutsch* und
+  *English* legen die Sprache fest. Nach dem Umstellen startet NIT-CAD neu. Umgestellt werden Oberfläche, Anleitung,
+  Beispiele, Aufgaben, Start-Anweisungen und Dialogpartner-Vorlagen. Eigener Code und der Verlauf bleiben, wie sie sind.
 - **Programmpfade**: Leer lassen heißt, NIT-CAD sucht selbst.
 - **Arbeitsordner**: Leer bedeutet `Dokumente\NIT-CAD`.
 - **Darstellung**: *Automatisch* folgt dem Hell- oder Dunkelmodus von Windows (bzw. macOS und Linux), *Hell* und *Dunkel* legen die Farben fest. Im Dunkelmodus dunkelt NIT-CAD auch den KI-Chat und andere Webseiten ab. Ist dabei etwas schlecht lesbar, das Häkchen dafür entfernen.
@@ -181,9 +184,10 @@ Benutzer des Rechners fest. Was jemand selbst unter ⚙ Optionen ändert, geht v
 }
 ```
 
-Mögliche Einträge (wie unter [Optionen](#optionen)): `chat_url`, `openscad_path`,
+Mögliche Einträge (wie unter [Optionen](#optionen)): `language` (`auto`, `de`, `en`), `chat_url`, `openscad_path`,
 `pythonscad_path`, `freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`),
 `updates` (`fragen`, `automatisch`, `aus`), `python_auto_run`, `solidcraft_allow_files`, `software_webgl`.
+Die Umgebungsvariable `NITCAD_LANG` (`de` oder `en`) geht vor `language`.
 Updates verteilt die Schul-IT dann selbst mit dem jeweils neuen Installer.
 
 **Slicer für den 3D-Drucker der Schule:** `slicer` legt fest, welcher Slicer am Knopf 🖨 voreingestellt ist. Leer

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+from sprache import t
 
 # Befehlsgruppen, die nur am Modell arbeiten. Dateien, Programm, Einstellungen und Erweiterungen
 # (file, doc, document, app, settings, plugin, render, view, …) bleiben gesperrt: NIT-CAD
@@ -31,32 +32,50 @@ BLOCKED_WORDS = ("export", "import", "save", "open", "load", "file", "insert_ste
 _CMD_KEY = re.compile(r'"command"\s*:')
 _STEP_MSG = re.compile(r"\bstep (\d+)(?: \(([\w.]+)\))?: (?:(warning|error|info|note): )?(.*)", re.I)
 
-_JSON_DE = [
-    ("Expecting ',' delimiter", "Hier fehlt ein Komma (oder eine schließende Klammer ] bzw. })."),
-    ("Expecting ':' delimiter", "Hier fehlt ein Doppelpunkt zwischen Name und Wert."),
+_JSON_HINWEISE = [
+    ("Expecting ',' delimiter", t("Hier fehlt ein Komma (oder eine schließende Klammer ] bzw. }).",
+                                  "A comma is missing here (or a closing bracket ] or }).")),
+    ("Expecting ':' delimiter", t("Hier fehlt ein Doppelpunkt zwischen Name und Wert.",
+                                  "A colon between name and value is missing here.")),
     ("Expecting property name enclosed in double quotes",
-     'Hier wird ein Name in doppelten Anführungszeichen erwartet, z. B. "length".'),
-    ("Expecting value", "Hier fehlt ein Wert (Zahl, \"Text\", [Liste] oder {…})."),
-    ("Unterminated string", "Ein Text ist nicht mit \" abgeschlossen."),
-    ("Extra data", "Nach dem Ende des Skripts steht noch etwas – erlaubt ist genau EIN JSON-Objekt."),
-    ("Invalid control character", "Ungültiges Zeichen (z. B. ein Zeilenumbruch) in einem Text."),
-    ("Invalid \\escape", "Ungültiger Rückstrich \\ in einem Text."),
+     t('Hier wird ein Name in doppelten Anführungszeichen erwartet, z. B. "length".',
+       'A name in double quotation marks is expected here, e.g. "length".')),
+    ("Expecting value", t("Hier fehlt ein Wert (Zahl, \"Text\", [Liste] oder {…}).",
+                          "A value is missing here (number, \"text\", [list] or {…}).")),
+    ("Unterminated string", t("Ein Text ist nicht mit \" abgeschlossen.", "A text is not closed with \".")),
+    ("Extra data", t("Nach dem Ende des Skripts steht noch etwas – erlaubt ist genau EIN JSON-Objekt.",
+                     "There is something after the end of the script – exactly ONE JSON object is allowed.")),
+    ("Invalid control character", t("Ungültiges Zeichen (z. B. ein Zeilenumbruch) in einem Text.",
+                                    "Invalid character (e.g. a line break) inside a text.")),
+    ("Invalid \\escape", t("Ungültiger Rückstrich \\ in einem Text.", "Invalid backslash \\ inside a text.")),
 ]
 
-# häufige Meldungen von SolidCraft → kurzer Hinweis auf Deutsch
+# häufige Meldungen von SolidCraft → kurzer, verständlicher Hinweis
 HINTS = [
-    ("unknown command", "Diesen Befehl gibt es in SolidCraft nicht – nur Befehle aus der Start-Anweisung verwenden."),
-    ("unknown key", "Diese Angabe kennt der Befehl nicht und lässt sie weg – Schreibweise prüfen (siehe Start-Anweisung)."),
-    ("unknown parameter", "Diesen Namen gibt es nicht – Parameter zuerst mit parameters.add anlegen oder Schreibweise prüfen."),
-    ("fillet is larger", "Die Rundung ist zu groß für die Kante – Radius verkleinern."),
-    ("runs past its faces", "Rundung oder Fase ist zu groß für die Kante – Maß verkleinern."),
-    ("unexpected", "Unbekannter oder falscher Parameter – Schreibweise prüfen."),
-    ("nothing was written", "Ein Konstruktionsschritt ist fehlgeschlagen; deshalb wurde kein Modell erzeugt."),
-    ("no profile", "Die Skizze hat keine geschlossene Fläche – Rechteck/Kreis/geschlossene Linie verwenden."),
-    ("no sketch", "Vorher mit sketch.create eine Skizze anlegen und mit sketch.finish abschließen."),
-    ("no body", "Es gibt noch keinen Körper, an dem dieser Schritt arbeiten kann."),
-    ("not found", "Ein Name (Körper, Skizze, Parameter oder Kante) wurde nicht gefunden – Schreibweise prüfen."),
-    ("cycle", "Zwei Parameter hängen im Kreis voneinander ab."),
+    ("unknown command", t("Diesen Befehl gibt es in SolidCraft nicht – nur Befehle aus der Start-Anweisung verwenden.",
+                          "SolidCraft does not have this command – only use commands from the start prompt.")),
+    ("unknown key", t("Diese Angabe kennt der Befehl nicht und lässt sie weg – Schreibweise prüfen (siehe Start-Anweisung).",
+                      "The command does not know this entry and ignores it – check the spelling (see start prompt).")),
+    ("unknown parameter", t("Diesen Namen gibt es nicht – Parameter zuerst mit parameters.add anlegen oder Schreibweise prüfen.",
+                            "This name does not exist – create the parameter with parameters.add first or check "
+                            "the spelling.")),
+    ("fillet is larger", t("Die Rundung ist zu groß für die Kante – Radius verkleinern.",
+                           "The fillet is too large for the edge – reduce the radius.")),
+    ("runs past its faces", t("Rundung oder Fase ist zu groß für die Kante – Maß verkleinern.",
+                              "The fillet or chamfer is too large for the edge – reduce the dimension.")),
+    ("unexpected", t("Unbekannter oder falscher Parameter – Schreibweise prüfen.",
+                     "Unknown or wrong parameter – check the spelling.")),
+    ("nothing was written", t("Ein Konstruktionsschritt ist fehlgeschlagen; deshalb wurde kein Modell erzeugt.",
+                              "A design step failed, so no model was created.")),
+    ("no profile", t("Die Skizze hat keine geschlossene Fläche – Rechteck/Kreis/geschlossene Linie verwenden.",
+                     "The sketch has no closed area – use a rectangle, a circle or a closed line.")),
+    ("no sketch", t("Vorher mit sketch.create eine Skizze anlegen und mit sketch.finish abschließen.",
+                    "Create a sketch with sketch.create first and finish it with sketch.finish.")),
+    ("no body", t("Es gibt noch keinen Körper, an dem dieser Schritt arbeiten kann.",
+                  "There is no body yet for this step to work on.")),
+    ("not found", t("Ein Name (Körper, Skizze, Parameter oder Kante) wurde nicht gefunden – Schreibweise prüfen.",
+                    "A name (body, sketch, parameter or edge) was not found – check the spelling.")),
+    ("cycle", t("Zwei Parameter hängen im Kreis voneinander ab.", "Two parameters depend on each other in a circle.")),
 ]
 
 
@@ -138,10 +157,10 @@ def command_lines(text: str) -> list[int]:
 
 
 def _json_error(e: json.JSONDecodeError) -> str:
-    for en, de in _JSON_DE:
-        if e.msg.startswith(en):
-            return f"JSON-Fehler (Spalte {e.colno}): {de}"
-    return f"JSON-Fehler (Spalte {e.colno}): {e.msg}"
+    for meldung, hinweis in _JSON_HINWEISE:
+        if e.msg.startswith(meldung):
+            return t(f"JSON-Fehler (Spalte {e.colno}): {hinweis}", f"JSON error (column {e.colno}): {hinweis}")
+    return t(f"JSON-Fehler (Spalte {e.colno}): {e.msg}", f"JSON error (column {e.colno}): {e.msg}")
 
 
 def prepare(code: str, allow_files: bool = False) -> tuple[dict | None, list[int], tuple | None]:
@@ -155,7 +174,9 @@ def prepare(code: str, allow_files: bool = False) -> tuple[dict | None, list[int
         return None, [], (e.lineno, _json_error(e))
     cmds = data.get("commands") if isinstance(data, dict) else data
     if not isinstance(cmds, list) or not cmds:
-        return None, [], (1, 'Das Skript muss so aufgebaut sein: {"commands": [ {"command": "…", "params": {…}}, … ]}')
+        return None, [], (1, t('Das Skript muss so aufgebaut sein: {"commands": [ {"command": "…", "params": {…}}, … ]}',
+                               'The script must look like this: {"commands": [ {"command": "…", "params": {…}}, … '
+                               ']}'))
     lines = command_lines(clean)
     if len(lines) != len(cmds):
         lines = []
@@ -163,17 +184,22 @@ def prepare(code: str, allow_files: bool = False) -> tuple[dict | None, list[int
     for k, c in enumerate(cmds):
         ln = lines[k] if lines else None
         if not isinstance(c, dict) or not isinstance(c.get("command"), str):
-            return None, lines, (ln, f'Schritt {k + 1}: Jeder Befehl braucht die Form {{"command": "…", "params": {{…}}}}.')
+            return None, lines, (ln, t(f'Schritt {k + 1}: Jeder Befehl braucht die Form {{"command": "…", "params": {{…}}}}.',
+                                       f'Step {k + 1}: every command needs the form {{"command": "…", "params": '
+                                       f'{{…}}}}.'))
         name = c["command"].strip()
         group, _, rest = name.partition(".")
         if not allow_files and (group not in ALLOWED_GROUPS or any(w in rest for w in BLOCKED_WORDS)):
-            return None, lines, (ln, f"Schritt {k + 1}: Der Befehl „{name}“ ist in NIT-CAD gesperrt – Speichern "
-                                     "und Exportieren erledigt NIT-CAD selbst (Lehrkräfte: ⚙ Optionen → Sicherheit).")
+            return None, lines, (ln, t(f"Schritt {k + 1}: Der Befehl „{name}“ ist in NIT-CAD gesperrt – Speichern "
+                                       "und Exportieren erledigt NIT-CAD selbst (Lehrkräfte: ⚙ Optionen → Sicherheit).",
+                                       f"Step {k + 1}: the command “{name}” is blocked in NIT-CAD – NIT-CAD takes "
+                                       "care of saving and exporting itself (teachers: ⚙ Options → Security)."))
         params = c.get("params", {})
         if params is None:
             params = {}
         if not isinstance(params, dict):
-            return None, lines, (ln, f'Schritt {k + 1}: "params" muss ein Objekt {{…}} sein.')
+            return None, lines, (ln, t(f'Schritt {k + 1}: "params" muss ein Objekt {{…}} sein.',
+                                       f'Step {k + 1}: "params" must be an object {{…}}.'))
         out.append({"command": name, "params": params})
     return {"commands": out}, lines, None
 
@@ -212,9 +238,10 @@ def parse_run(log: str, result_text: str, lines: list[int], commands: list | Non
     if isinstance(result, dict) and isinstance(result.get("error"), dict):
         e = result["error"]
         failed_step = int(e.get("step") or 0) or None
-        msg = str(e.get("error") or "Fehler")
+        msg = str(e.get("error") or t("Fehler", "Error"))
         cmd = e.get("command") or ""
-        errors.append((line_of(failed_step or 0), _hint(f"Schritt {failed_step} ({cmd}): {msg}" if failed_step else msg)))
+        errors.append((line_of(failed_step or 0), _hint(t(f"Schritt {failed_step} ({cmd}): {msg}",
+                                                          f"Step {failed_step} ({cmd}): {msg}") if failed_step else msg)))
     raw_lines = log.splitlines()
     timeline = []      # fehlgeschlagene Features: "Fillet1: …" unter "… timeline feature(s) failed …"
     for i, raw in enumerate(raw_lines):
@@ -227,8 +254,9 @@ def parse_run(log: str, result_text: str, lines: list[int], commands: list | Non
             break
     for name, msg in timeline:
         step = _step_of_feature(name, commands or [])
-        where = f"Schritt {step}, " if step else ""
-        errors.append((line_of(step), _hint(f"{where}„{name}“ ist fehlgeschlagen: {msg}")))
+        where = t(f"Schritt {step}, ", f"Step {step}, ") if step else ""
+        errors.append((line_of(step), _hint(t(f"{where}„{name}“ ist fehlgeschlagen: {msg}",
+                                              f"{where}“{name}” failed: {msg}"))))
     detail = {f"{n}: {m}" for n, m in timeline}
     for raw in raw_lines:
         s = raw.strip()
@@ -240,7 +268,7 @@ def parse_run(log: str, result_text: str, lines: list[int], commands: list | Non
             if step == failed_step and errors:
                 continue      # schon aus der JSON-Datei übernommen
             target = errors if level == "error" else warnings
-            target.append((line_of(step), _hint(f"Schritt {step}: {msg}")))
+            target.append((line_of(step), _hint(t(f"Schritt {step}: {msg}", f"Step {step}: {msg}"))))
             continue
         low = s.lower()
         if timeline and "timeline feature" in low:

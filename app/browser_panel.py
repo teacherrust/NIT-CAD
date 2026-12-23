@@ -16,8 +16,9 @@ from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QProgressBar, QToolButton,
 import theme
 from chat_panel import ChatPage
 from PySide6.QtWebEngineWidgets import QWebEngineView
+from sprache import datei, t
 
-START_PAGE = Path(__file__).resolve().parent / "anleitung" / "browser_start.html"
+START_PAGE = datei(Path(__file__).resolve().parent / "anleitung", "browser_start.html")
 SEARCH = "https://duckduckgo.com/?q="
 
 
@@ -61,12 +62,13 @@ class BrowserPanel(QWidget):
             b.clicked.connect(slot)
             bar.addWidget(b)
             return b
-        tb("◀", "Zurück", self.view.back)
-        tb("▶", "Vorwärts", self.view.forward)
-        tb("⟳", "Neu laden", self.view.reload)
-        tb("⌂", "Startseite mit nützlichen Links", self.go_home)
+        tb("◀", t("Zurück", "Back"), self.view.back)
+        tb("▶", t("Vorwärts", "Forward"), self.view.forward)
+        tb("⟳", t("Neu laden", "Reload"), self.view.reload)
+        tb("⌂", t("Startseite mit nützlichen Links", "Start page with useful links"), self.go_home)
         self.address = QLineEdit()
-        self.address.setPlaceholderText("Adresse eingeben oder suchen (DuckDuckGo) …")
+        self.address.setPlaceholderText(t("Adresse eingeben oder suchen (DuckDuckGo) …",
+                                          "Enter an address or search (DuckDuckGo) …"))
         self.address.setClearButtonEnabled(True)
         self.address.returnPressed.connect(lambda: self.open(self.address.text()))
         bar.addWidget(self.address, 1)

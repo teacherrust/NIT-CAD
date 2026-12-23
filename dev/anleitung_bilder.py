@@ -8,6 +8,8 @@ Browser-Profil der Test-Einstellungen schreibt Qt erst beim Beenden – es wird 
     python dev/anleitung_bilder.py          (dauert ein paar Minuten)
     python dev/anleitung_bilder.py ueberblick bild_fenster    (nur diese Bilder, Namen ohne .png)
     python dev/anleitung_bilder.py --sichtbar    (Fenster dabei zeigen; dann bitte nicht bedienen)
+    python dev/anleitung_bilder.py --englisch    (englische Oberfläche: app/anleitung/en/img und docs/bild_…_en.png)
+    Umgebungsvariable NITCAD_BILDER_FREECAD: Pfad zu einem bestimmten freecadcmd (sonst das gefundene FreeCAD)
     python dev/anleitung_bilder.py --onshape onshape_reiter onshape_ergebnis
         rechnet das Onshape-Beispiel einmal wirklich (etwa 5 API-Aufrufe) für onshape_ergebnis.png. Schlüssel aus
         den Umgebungsvariablen ONSHAPE_ACCESS_KEY und ONSHAPE_SECRET_KEY; sie werden nirgends gespeichert. Das
@@ -27,9 +29,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
-IMG = APP / "anleitung" / "img"
 DOCS = ROOT / "docs"
-ORG = "NIT-CAD-Anleitung"
+ENGLISCH = "--englisch" in sys.argv
+IMG = APP / "anleitung" / ("en/img" if ENGLISCH else "img")
+ORG = "NIT-CAD-Anleitung" + ("-en" if ENGLISCH else "")     # eigene Test-Einstellungen: beide Läufe gleichzeitig möglich
+os.environ["NITCAD_LANG"] = "en" if ENGLISCH else "de"      # vor dem Import von main: unabhängig von diesem PC
 sys.path.insert(0, str(APP))
 
 from PySide6.QtCore import QCoreApplication, QPoint, QRectF, QStandardPaths, Qt, QTimer, QUrl  # noqa: E402
@@ -38,7 +42,9 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 import fem_panel  # noqa: E402
 import main as M  # noqa: E402
+from sprache import datei, t, zahlenformat  # noqa: E402
 
+EN = "_en" if ENGLISCH else ""           # Bilder für die README: bild_fenster.png / bild_fenster_en.png
 LOG: list[str] = []
 NUR = {a.removesuffix(".png") for a in sys.argv[1:] if not a.startswith("-")}   # leer = alle Bilder
 ONSHAPE = "--onshape" in sys.argv
@@ -65,11 +71,22 @@ M.DownloadOfferDialog = _NoOffer
 
 # ------------------------------------------------------------------ Beispiel-Chat (neutral, keine echte Seite)
 def fake_chat() -> Path:
-    prompt = ("Konstruiere einen Einkaufswagenchip als Schlüsselanhänger: so groß wie eine 1-Euro-Münze "
-              "(23,25 mm, 2,33 mm dick), mit Mulde, Griff, Öse und 5-mm-Loch. In die Mulde die Initialen „CAD“. "
-              "Alle Maße als Parameter.")
-    code = (APP / "beispiele" / "chip_freecad.py").read_text(encoding="utf-8")
-    page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>KI-Chat (Beispielansicht)</title>
+    prompt = t("Konstruiere einen Einkaufswagenchip als Schlüsselanhänger: so groß wie eine 1-Euro-Münze "
+               "(23,25 mm, 2,33 mm dick), mit Mulde, Griff, Öse und 5-mm-Loch. In die Mulde die Initialen „CAD“. "
+               "Alle Maße als Parameter.",
+               "Design a shopping trolley token for my key ring: as big as a €1 coin (23.25 mm, 2.33 mm thick), with a "
+               "recess, a handle, a loop and a 5 mm hole. Put the initials “CAD” into the recess. "
+               "All dimensions as parameters.")
+    vorher = t("Gern! Hier ist dein Einkaufswagenchip als FreeCAD-Skript. Alle Maße stehen oben als Parameter. Du "
+               "kannst sie links im Reiter „Parameter“ mit den Schiebereglern ändern.",
+               "Sure! Here is your trolley token as a FreeCAD script. All dimensions are parameters at the top. You can "
+               "change them with the sliders in the “Parameters” tab on the left.")
+    nachher = t("Der Chip ist so groß wie eine 1-Euro-Münze. Möchtest du die Kanten abrunden oder andere Initialen?",
+                "The token is as big as a €1 coin. Would you like to round the edges or use other initials?")
+    titel = t("KI-Chat · Beispielansicht", "AI chat · sample view")
+    eingabe = t("Nachricht schreiben …", "Write a message …")
+    code = datei(APP / "beispiele", "chip_freecad.py").read_text(encoding="utf-8")
+    page = f"""<!DOCTYPE html><html lang="{t('de', 'en')}"><head><meta charset="utf-8"><title>{titel}</title>
 <style>
 body {{ font: 15px/1.5 "Segoe UI", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }}
 header {{ background: #334155; color: #fff; padding: 10px 16px; font-weight: 600; }}
@@ -81,13 +98,12 @@ pre {{ background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; f
 textarea {{ width: calc(100% - 32px); margin: 6px 16px; height: 60px; border: 1px solid #cbd5e1; border-radius: 10px;
            padding: 8px; font: inherit; }}
 </style></head><body>
-<header>KI-Chat · Beispielansicht</header>
+<header>{titel}</header>
 <div class="msg ich">{html.escape(prompt)}</div>
-<div class="msg ki">Gern! Hier ist dein Einkaufswagenchip als FreeCAD-Skript. Alle Maße stehen oben als Parameter. Du
-kannst sie links im Reiter „Parameter“ mit den Schiebereglern ändern.
+<div class="msg ki">{vorher}
 <pre><code class="language-python">{html.escape(code)}</code></pre>
-Der Chip ist so groß wie eine 1-Euro-Münze. Möchtest du die Kanten abrunden oder andere Initialen?</div>
-<textarea id="eingabe" placeholder="Nachricht schreiben …"></textarea>
+{nachher}</div>
+<textarea id="eingabe" placeholder="{eingabe}"></textarea>
 </body></html>"""
     f = TMP / "beispiel_chat.html"
     f.write_text(page, encoding="utf-8")
@@ -207,7 +223,7 @@ def build(a: Ablauf):
 
     def code_aus_chat(key):
         def act(w):
-            w.load_code((APP / "beispiele" / M.BEISPIELE[key][1]).read_text(encoding="utf-8"), "Chat", key)
+            w.load_code(datei(APP / "beispiele", M.BEISPIELE[key][1]).read_text(encoding="utf-8"), "Chat", key)
         act.__name__ = f"code_aus_chat_{key}"
         return act
 
@@ -228,7 +244,7 @@ def build(a: Ablauf):
     a.add(lambda w: save(callouts(w, [
         (1, w.side_buttons["chat"].parentWidget(), "mm"), (2, w.head, "mr"), (3, w.reiter_bar, "mr"),
         (4, w.viewer, "ml"), (5, w.tabs, "or"), (6, w.right, "or")]), IMG / "ueberblick.png"))
-    a.add(lambda w: save(w.grab(), DOCS / "bild_fenster.png", 1600))
+    a.add(lambda w: save(w.grab(), DOCS / f"bild_fenster{EN}.png", 1600))
     a.add(lambda w: w.chat.view.page().runJavaScript("window.scrollTo(0, document.body.scrollHeight)"), settle=800)
     a.add(lambda w: save(w.right.grab(), IMG / "chat_knopf.png"))
 
@@ -263,7 +279,7 @@ def build(a: Ablauf):
         LOG.append(f"Chip-FEM: σmax {s['vm_max']:.2f} N/mm², u {s['u_max']:.4f} mm, {s['nodes']} Knoten, "
                    f"{s['seconds']:.1f} s, S = {w.fem.safety(w.fem.st.result)[0]:.1f}")
         save(left(w).grab(), IMG / "fem_ergebnis.png")
-        save(w.grab(), DOCS / "bild_fem.png", 1600)
+        save(w.grab(), DOCS / f"bild_fem{EN}.png", 1600)
         w.fem.rb_u.setChecked(True)
 
     a.add(chip_ergebnis, settle=2000)
@@ -283,8 +299,10 @@ def build(a: Ablauf):
     a.add(lambda w: save(left(w).grab(), IMG / "python_pruefen.png"))
     a.add(lambda w: w.render_now("Editor"), rendered, settle=2500)
     a.add(lambda w: save(left(w).grab(), IMG / "python_modell.png"))
-    boese = ("from openscad import *\nimport os\n\nbreite = 30  # [10:1:100] Breite in mm\n"
-             "os.remove(\"C:/Schule/noten.xlsx\")\nshow(cube([breite, 20, 5]))\n")
+    boese = t("from openscad import *\nimport os\n\nbreite = 30  # [10:1:100] Breite in mm\n"
+              "os.remove(\"C:/Schule/noten.xlsx\")\nshow(cube([breite, 20, 5]))\n",
+              "from openscad import *\nimport os\n\nwidth = 30  # [10:1:100] Width in mm\n"
+              "os.remove(\"C:/School/marks.xlsx\")\nshow(cube([width, 20, 5]))\n")
     a.add(lambda w: w.load_code(boese, "Chat", "python"), settle=1500)
     a.add(lambda w: save(left(w).grab(), IMG / "sicherheit_rot.png"))
 
@@ -338,7 +356,7 @@ def build(a: Ablauf):
     a.add(beispiel("freecad"), rendered, settle=2000)
     a.add(lambda w: w.show_guide("freecad"), settle=3000)
     a.add(lambda w: w.viewer.set_view("iso"), settle=2500)    # nach dem Balken steht noch „Vorne“
-    a.add(lambda w: save(w.grab(), DOCS / "bild_anleitung.png", 1600))
+    a.add(lambda w: save(w.grab(), DOCS / f"bild_anleitung{EN}.png", 1600))
     a.add(lambda w: w.set_side("browser"), settle=3000)
     a.add(lambda w: save(w.right.grab(), IMG / "browser.png"))
 
@@ -352,12 +370,15 @@ def main():
     root = data.parent if data.parent.name == ORG else data
     if root.name == ORG:                                # Reste eines abgebrochenen Laufs
         shutil.rmtree(root, ignore_errors=True)
+    zahlenformat()
     app.setStyle("Fusion")
     M.theme.init(app, "light")                          # Bilder der Anleitung immer hell
     app.setWindowIcon(M.QIcon(str(M.ICON)))
     cfg = dict(M.load_config())
     cfg.update(work_dir=str(TMP / "arbeit"), chat_url=QUrl.fromLocalFile(str(fake_chat())).toString(),
                python_auto_run=False, solidcraft_allow_files=False, auto_clipboard=False, theme="light")
+    if os.environ.get("NITCAD_BILDER_FREECAD"):
+        cfg["freecad_path"] = os.environ["NITCAD_BILDER_FREECAD"]
     win = M.MainWindow(cfg)
     if ONSHAPE:
         onshape_vorbereiten(win, data)

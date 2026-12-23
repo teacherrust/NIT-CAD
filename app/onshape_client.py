@@ -25,6 +25,7 @@ import requests
 from PySide6.QtCore import QObject, Signal
 
 from renderer import RenderResult
+from sprache import t
 
 BASE = "https://cad.onshape.com/api/v10"
 TRUSTED_HOST = "onshape.com"     # Schlüssel nur bei Weiterleitungen innerhalb von Onshape mitsenden
@@ -32,11 +33,15 @@ ACCEPT_JSON = "application/json;charset=UTF-8; qs=0.09"
 DOC_NAME = "NIT-CAD"
 
 FEHLER = {
-    401: "Der API-Schlüssel ist ungültig (Access Key / Secret Key prüfen).",
-    402: "Das jährliche Onshape-API-Kontingent ist aufgebraucht.",
-    403: "Dem API-Schlüssel fehlen Rechte – beim Anlegen Lesen, Schreiben und Löschen erlauben.",
-    404: "Nicht gefunden – wurde das Onshape-Dokument gelöscht?",
-    429: "Zu viele Anfragen in kurzer Zeit – bitte kurz warten.",
+    401: t("Der API-Schlüssel ist ungültig (Access Key / Secret Key prüfen).",
+           "The API key is not valid (check Access Key / Secret Key)."),
+    402: t("Das jährliche Onshape-API-Kontingent ist aufgebraucht.", "The yearly Onshape API quota has been used up."),
+    403: t("Dem API-Schlüssel fehlen Rechte – beim Anlegen Lesen, Schreiben und Löschen erlauben.",
+           "The API key does not have enough rights – allow read, write and delete when you create it."),
+    404: t("Nicht gefunden – wurde das Onshape-Dokument gelöscht?",
+           "Not found – has the Onshape document been deleted?"),
+    429: t("Zu viele Anfragen in kurzer Zeit – bitte kurz warten.",
+           "Too many requests in a short time – please wait a moment."),
 }
 
 
@@ -63,7 +68,7 @@ def _dpapi(data: bytes, protect: bool) -> bytes:
     blob_out = BLOB()
     fn = ctypes.windll.crypt32.CryptProtectData if protect else ctypes.windll.crypt32.CryptUnprotectData
     if not fn(ctypes.byref(blob_in), None, None, None, None, 0x1, ctypes.byref(blob_out)):
-        raise OSError("DPAPI-Fehler")
+        raise OSError(t("DPAPI-Fehler", "DPAPI error"))
     try:
         return ctypes.string_at(blob_out.pbData, blob_out.cbData)
     finally:
@@ -157,9 +162,11 @@ class OnshapeStore:
         self.save()
 
     def storage_note(self) -> str:
-        return {"keyring": "im Schlüsselbund des Systems gespeichert",
-                "dpapi": "verschlüsselt nur für diesen Windows-Benutzer gespeichert",
-                "datei": "in einer nur für dich lesbaren Datei gespeichert (kein Schlüsselbund verfügbar)"
+        return {"keyring": t("im Schlüsselbund des Systems gespeichert", "saved in the system’s keychain"),
+                "dpapi": t("verschlüsselt nur für diesen Windows-Benutzer gespeichert",
+                           "saved encrypted for this Windows user only"),
+                "datei": t("in einer nur für dich lesbaren Datei gespeichert (kein Schlüsselbund verfügbar)",
+                           "saved in a file that only you can read (no keychain available)")
                 }.get(self.data.get("store") or ("dpapi" if sys.platform == "win32" else "datei"), "")
 
     def reset_workspace(self):
@@ -215,10 +222,13 @@ def lint(code: str) -> list:
     """Schnelle Prüfung ohne API-Aufruf. Liefert [(zeile|None, meldung)]."""
     errs = []
     if re.search(r"^\s*(from\s+\w+\s+import|import\s+\w+\s*$|def\s+\w+\s*\()", code, re.M):
-        errs.append((None, "Das sieht nach Python aus – Onshape braucht FeatureScript."))
+        errs.append((None, t("Das sieht nach Python aus – Onshape braucht FeatureScript.",
+                             "This looks like Python – Onshape needs FeatureScript.")))
     if not FEATURE_RE.search(code):
-        errs.append((None, "Kein Feature gefunden. Erwartet: export const meinFeature = defineFeature(function("
-                           "context is Context, id is Id, definition is map) precondition {} { … });"))
+        errs.append((None, t("Kein Feature gefunden. Erwartet: export const meinFeature = defineFeature(function("
+                             "context is Context, id is Id, definition is map) precondition {} { … });",
+                             "No feature found. Expected: export const myFeature = defineFeature(function(context "
+                             "is Context, id is Id, definition is map) precondition {} { … });")))
     stack, pairs = [], {")": "(", "]": "[", "}": "{"}
     in_str = in_block = False
     for ln, line in enumerate(code.splitlines(), 1):
@@ -243,14 +253,16 @@ def lint(code: str) -> list:
                 stack.append((c, ln))
             elif c in ")]}":
                 if not stack or stack[-1][0] != pairs[c]:
-                    errs.append((ln, f"Klammer „{c}“ passt nicht (öffnende Klammer fehlt oder falsche Art)."))
+                    errs.append((ln, t(f"Klammer „{c}“ passt nicht (öffnende Klammer fehlt oder falsche Art).",
+                                       f"Bracket “{c}” does not match (opening bracket missing or of the wrong "
+                                       "kind).")))
                     return errs
                 stack.pop()
             i += 1
         in_str = False
     if stack:
         c, ln = stack[-1]
-        errs.append((ln, f"Klammer „{c}“ wird nicht geschlossen."))
+        errs.append((ln, t(f"Klammer „{c}“ wird nicht geschlossen.", f"Bracket “{c}” is not closed.")))
     return errs
 
 
@@ -264,7 +276,8 @@ class OnshapeClient:
     def _auth(self):
         keys = self.store.keys()
         if not keys:
-            raise OnshapeError(0, "Kein Onshape-API-Schlüssel eingetragen (⚙ Optionen → Onshape).")
+            raise OnshapeError(0, t("Kein Onshape-API-Schlüssel eingetragen (⚙ Optionen → Onshape).",
+                                    "No Onshape API key entered (⚙ Options → Onshape)."))
         return keys
 
     def _count(self):
@@ -323,10 +336,12 @@ class OnshapeClient:
             if els:
                 st.set(ps_eid=els[0]["id"])
             else:
-                ps = self.call("POST", f"/partstudios/d/{did}/w/{wid}", json_body={"name": "KI-Bauteil"}).json()
+                ps = self.call("POST", f"/partstudios/d/{did}/w/{wid}",
+                               json_body={"name": t("KI-Bauteil", "AI part")}).json()
                 st.set(ps_eid=ps["id"])
         if not st.get("fs_eid"):
-            fs = self.call("POST", f"/featurestudios/d/{did}/w/{wid}", json_body={"name": "KI-Feature"}).json()
+            fs = self.call("POST", f"/featurestudios/d/{did}/w/{wid}",
+                           json_body={"name": t("KI-Feature", "AI feature")}).json()
             st.set(fs_eid=fs["id"])
             c = self.call("GET", f"/featurestudios/d/{did}/w/{wid}/e/{fs['id']}").json()
             m = HDR_RE.search(c.get("contents", "") or "")
@@ -363,7 +378,8 @@ class OnshapeClient:
         spec = next((s for s in specs if want and s.get("featureType") == want.group(1)), None)
         if not spec:            # nie ein anderes Feature nehmen: das wäre ein altes Bauteil
             return {"code": code, "status": "COMPILE", "url": self.doc_url(fs)}
-        feat = {"btType": "BTMFeature-134", "featureType": spec.get("featureType"), "name": "KI-Bauteil",
+        feat = {"btType": "BTMFeature-134", "featureType": spec.get("featureType"),
+                "name": t("KI-Bauteil", "AI part"),
                 "namespace": spec.get("namespace"), "parameters": []}
         # 3) Feature im Part Studio anlegen / ersetzen
         resp = None
@@ -412,7 +428,7 @@ class OnshapeClient:
                            files={"file": (path.name, fh, "application/octet-stream")}, data=data).json()
         tid = up.get("translationId")
         if not tid:
-            raise OnshapeError(0, "Onshape hat den Import nicht gestartet.")
+            raise OnshapeError(0, t("Onshape hat den Import nicht gestartet.", "Onshape did not start the import."))
         state = {}
         for wait in (2, 3, 4, 6, 8, 10, 15):
             time.sleep(wait)
@@ -420,7 +436,8 @@ class OnshapeClient:
             if state.get("requestState") != "ACTIVE":
                 break
         if state.get("requestState") != "DONE":
-            raise OnshapeError(0, f"Import fehlgeschlagen: {state.get('failureReason') or state.get('requestState')}")
+            raise OnshapeError(0, t(f"Import fehlgeschlagen: {state.get('failureReason') or state.get('requestState')}",
+                                    f"Import failed: {state.get('failureReason') or state.get('requestState')}"))
         eids = state.get("resultElementIds") or []
         return self.doc_url(eids[0] if eids else "")
 
@@ -459,13 +476,14 @@ class OnshapeRenderer(QObject):
         errs = lint(code)
         if errs:
             self.finished.emit(RenderResult(False, "onshape", code, source, errors=errs,
-                                            log="Lokale Prüfung (ohne API-Aufruf):\n" +
+                                            log=t("Lokale Prüfung (ohne API-Aufruf):\n",
+                                                  "Local check (without an API call):\n") +
                                                 "\n".join(m for _, m in errs)))
             return
         self._job += 1
         job = self._job
         self._busy = True
-        self.started.emit("Onshape (≈ 5 API-Aufrufe)")
+        self.started.emit(t("Onshape (≈ 5 API-Aufrufe)", "Onshape (≈ 5 API calls)"))
         t0 = time.perf_counter()
 
         def work():
@@ -481,25 +499,35 @@ class OnshapeRenderer(QObject):
                                    stl_path=out if out.exists() else None, onshape_url=r["url"],
                                    seconds=time.perf_counter() - t0, tool_label="Onshape")
                 if r["status"] == "COMPILE":
-                    res.errors = [(None, "Onshape kann den FeatureScript-Code nicht übersetzen (Syntax- oder "
-                                         "Namensfehler). Die genaue Stelle zeigt das Feature Studio „KI-Feature“ "
-                                         "in Onshape.")]
+                    res.errors = [(None, t("Onshape kann den FeatureScript-Code nicht übersetzen (Syntax- oder "
+                                           "Namensfehler). Die genaue Stelle zeigt das Feature Studio „KI-Feature“ "
+                                           "in Onshape.",
+                                           "Onshape cannot translate the FeatureScript code (syntax or name "
+                                           "error). The Feature Studio “AI feature” in Onshape shows the exact "
+                                           "place."))]
                 elif r["status"] == "ERROR":
-                    res.errors = [(None, "Onshape meldet einen Fehler beim Ausführen des Features. Häufige Ursachen: "
-                                         "fehlende Einheit (* millimeter), falsche Schlüssel in fCuboid/fCylinder/"
-                                         "opBoolean, eine leere Auswahl (qCreatedBy mit falscher ID).")]
+                    res.errors = [(None, t("Onshape meldet einen Fehler beim Ausführen des Features. Häufige Ursachen: "
+                                           "fehlende Einheit (* millimeter), falsche Schlüssel in fCuboid/fCylinder/"
+                                           "opBoolean, eine leere Auswahl (qCreatedBy mit falscher ID).",
+                                           "Onshape reports an error when running the feature. Common causes: "
+                                           "missing unit (* millimeter), wrong keys in "
+                                           "fCuboid/fCylinder/opBoolean, an empty selection (qCreatedBy with a "
+                                           "wrong ID)."))]
                 elif r["status"] in ("WARNING", "INFO"):
-                    res.warnings = [(None, f"Onshape-Status {r['status']}")]
-                res.log = f"Onshape-Status: {r['status']}\nDokument: {r['url']}"
+                    res.warnings = [(None, t(f"Onshape-Status {r['status']}", f"Onshape status {r['status']}"))]
+                res.log = t(f"Onshape-Status: {r['status']}\nDokument: {r['url']}",
+                            f"Onshape status: {r['status']}\nDocument: {r['url']}")
                 if res.ok and res.stl_path is None:
-                    res.ok, res.errors = False, [(None, "Onshape hat kein Ergebnis geliefert (leeres Part Studio?).")]
+                    res.ok, res.errors = False, [(None, t("Onshape hat kein Ergebnis geliefert (leeres Part Studio?).",
+                                                          "Onshape did not return a result (empty Part Studio?)."))]
             except OnshapeError as exc:
                 if exc.status == 404:
                     self.store.reset_workspace()
                 res = RenderResult(False, "onshape", code, source, errors=[(None, str(exc))], log=str(exc))
             except requests.RequestException as exc:
                 res = RenderResult(False, "onshape", code, source,
-                                   errors=[(None, f"Keine Verbindung zu Onshape: {exc}")], log=str(exc))
+                                   errors=[(None, t(f"Keine Verbindung zu Onshape: {exc}",
+                                                    f"No connection to Onshape: {exc}"))], log=str(exc))
             if job == self._job:
                 self._busy = False
                 self.finished.emit(res)

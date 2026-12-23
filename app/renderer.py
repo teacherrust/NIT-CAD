@@ -12,6 +12,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 
 import solidcraft
 from config import IS_WIN, NO_WINDOW, ToolInfo
+from sprache import kuerzel, t
 
 
 @dataclass
@@ -34,11 +35,11 @@ class RenderResult:
 
     def summary(self) -> str:
         if self.ok:
-            return f"Berechnet in {self.seconds:.1f} s"
+            return t(f"Berechnet in {self.seconds:.1f} s", f"Built in {self.seconds:.1f} s")
         if self.errors:
             line, msg = self.errors[0]
-            return (f"Zeile {line}: {msg}" if line else msg)
-        return "Unbekannter Fehler"
+            return (t(f"Zeile {line}: {msg}", f"Line {line}: {msg}") if line else msg)
+        return t("Unbekannter Fehler", "Unknown error")
 
 
 # ------------------------------------------------------------ Auswertung
@@ -48,15 +49,22 @@ _PY_LOC = re.compile(r'File "(?:<string>|[^"]*modell\.py)", line (\d+)')
 
 HINTS = [
     ("top level object is empty",
-     "Es wurde kein Körper erzeugt. (OpenSCAD: wird das Modul auch aufgerufen? "
-     "PythonSCAD: fehlt show(...)?)"),
+     t("Es wurde kein Körper erzeugt. (OpenSCAD: wird das Modul auch aufgerufen? "
+       "PythonSCAD: fehlt show(...)?)",
+       "No body was created. (OpenSCAD: is the module actually called? PythonSCAD: is show(...) missing?)")),
     ("not a 3D object",
-     "Das Ergebnis ist nur 2D. Für einen Körper z. B. linear_extrude(height=...) verwenden."),
-    ("syntax error", "Syntaxfehler – oft fehlt ein ; oder eine Klammer."),
-    ("does not support child modules", "Vermutlich fehlt ein ; am Ende der Zeile."),
-    ("FreeCADGui", "In NIT-CAD läuft FreeCAD ohne Oberfläche – FreeCADGui nicht verwenden."),
-    ("BRep_API: command not done", "Die Boolesche Operation ist fehlgeschlagen (Körper berühren sich nur oder sind ungültig)."),
-    ("No module named 'openscad'", "Das ist PythonSCAD-Code – bitte den Reiter PythonSCAD verwenden."),
+     t("Das Ergebnis ist nur 2D. Für einen Körper z. B. linear_extrude(height=...) verwenden.",
+       "The result is only 2D. To get a body, use e.g. linear_extrude(height=...).")),
+    ("syntax error", t("Syntaxfehler – oft fehlt ein ; oder eine Klammer.",
+                       "Syntax error – often a ; or a bracket is missing.")),
+    ("does not support child modules", t("Vermutlich fehlt ein ; am Ende der Zeile.",
+                                         "There is probably a ; missing at the end of the line.")),
+    ("FreeCADGui", t("In NIT-CAD läuft FreeCAD ohne Oberfläche – FreeCADGui nicht verwenden.",
+                     "FreeCAD runs without its window in NIT-CAD – do not use FreeCADGui.")),
+    ("BRep_API: command not done", t("Die Boolesche Operation ist fehlgeschlagen (Körper berühren sich nur oder sind ungültig).",
+                                     "The Boolean operation failed (the bodies only touch or are invalid).")),
+    ("No module named 'openscad'", t("Das ist PythonSCAD-Code – bitte den Reiter PythonSCAD verwenden.",
+                                     "This is PythonSCAD code – please use the PythonSCAD tab.")),
 ]
 
 
@@ -113,7 +121,7 @@ def parse_log(log: str, lang: str) -> tuple[list, list, list]:
         if "top level object is empty" in line.lower() or "not a 3d object" in line.lower():
             if not errors:
                 errors.append((None, line))
-    # Hinweise in verständlichem Deutsch ergänzen
+    # verständliche Hinweise ergänzen
     out = []
     for ln, msg in errors:
         hint = _hint_for(msg)
@@ -179,9 +187,10 @@ class Renderer(QObject):
         tool = self.tool_for(lang)
         if tool is None:
             need = {"python": "PythonSCAD", "freecad": "FreeCAD", "solidcraft": "SolidCraft"}.get(
-                lang, "OpenSCAD oder PythonSCAD")
+                lang, t("OpenSCAD oder PythonSCAD", "OpenSCAD or PythonSCAD"))
             self.finished.emit(RenderResult(False, lang, code, source, errors=[
-                (None, f"{need} wurde nicht gefunden. Pfad in den Einstellungen (⚙) eintragen.")]))
+                (None, t(f"{need} wurde nicht gefunden. Pfad in den Einstellungen (⚙) eintragen.",
+                         f"{need} was not found. Enter its path in the settings (⚙)."))]))
             return
 
         lines: list[int] = []
@@ -217,6 +226,7 @@ class Renderer(QObject):
         if lang == "freecad":
             for var in ("PYTHONHOME", "PYTHONPATH", "__PYVENV_LAUNCHER__", "VIRTUAL_ENV"):
                 env.remove(var)
+            env.insert("NITCAD_LANG", kuerzel())
             env.insert("CADWB_SRC", str(src))
             env.insert("CADWB_STL", str(out))
             env.insert("CADWB_STEP", str(step))
@@ -272,7 +282,7 @@ class Renderer(QObject):
         if not silent:
             info = self._job_info
             self.finished.emit(RenderResult(False, info["lang"], info["code"], info["source"],
-                                            errors=[(None, "Berechnung abgebrochen.")],
+                                            errors=[(None, t("Berechnung abgebrochen.", "Build cancelled."))],
                                             cancelled=True))
 
     def _on_timeout(self):
@@ -280,8 +290,9 @@ class Renderer(QObject):
         self.cancel(silent=True)
         self.finished.emit(RenderResult(False, info.get("lang", "scad"), info.get("code", ""),
                                         info.get("source", ""), errors=[
-            (None, f"Abgebrochen nach {self.timeout_s} s – das Modell ist zu aufwendig" +
-             (" (z. B. $fn verkleinern, minkowski() vermeiden)." if info.get("lang") in ("scad", "python") else "."))]))
+            (None, t(f"Abgebrochen nach {self.timeout_s} s – das Modell ist zu aufwendig",
+                     f"Cancelled after {self.timeout_s} s – the model is too complex") +
+             (t(" (z. B. $fn verkleinern, minkowski() vermeiden).", " (e.g. reduce $fn, avoid minkowski()).") if info.get("lang") in ("scad", "python") else "."))]))
 
     def _on_error(self, job: int, err):
         if job != self._job or self._proc is None:
@@ -292,7 +303,8 @@ class Renderer(QObject):
             self._proc.deleteLater()
             self._proc = None
             self.finished.emit(RenderResult(False, info["lang"], info["code"], info["source"],
-                                            errors=[(None, f"Programm konnte nicht gestartet werden: {info['tool']}")]))
+                                            errors=[(None, t(f"Programm konnte nicht gestartet werden: {info['tool']}",
+                                                             f"The program could not be started: {info['tool']}"))]))
 
     def _on_finished(self, job: int):
         if job != self._job or self._proc is None:
@@ -324,7 +336,7 @@ class Renderer(QObject):
             errors = []
         if not ok and not errors:
             tail = [l for l in log.strip().splitlines() if l.strip()][-3:]
-            text = " / ".join(tail) or "Keine Geometrie erzeugt."
+            text = " / ".join(tail) or t("Keine Geometrie erzeugt.", "No geometry was created.")
             errors = [(None, solidcraft._hint(text) if info["lang"] == "solidcraft" else text)]
         self.finished.emit(RenderResult(
             ok=ok, lang=info["lang"], code=info["code"], source=info["source"],

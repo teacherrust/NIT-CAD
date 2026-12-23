@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QPlainTextDocumentLayout, QPlainTextEdit, QTextEdi
 from shiboken6 import isValid
 
 import theme
+from sprache import t
 
 
 def _fmt(color: str, bold: bool = False, italic: bool = False) -> QTextCharFormat:
@@ -178,7 +179,8 @@ class CodeEditor(QPlainTextEdit):
         self.updateRequest.connect(self._update_area)
         self.cursorPositionChanged.connect(self._update_selections)
         self._update_margin()
-        self.setPlaceholderText("Hier erscheint der Code aus dem KI-Chat …")
+        self.setPlaceholderText(t("Hier erscheint der Code aus dem KI-Chat …",
+                                  "The code from the AI chat appears here …"))
 
     # -- eigenes Dokument je Reiter (behält Text und Rückgängig-Verlauf)
     def new_document(self, syntax: str) -> QTextDocument:
@@ -333,8 +335,10 @@ class CodeEditor(QPlainTextEdit):
             c = self.cursorForPosition(e.pos())    # Rechtsklick ohne Markierung: die angeklickte Zeile
         text, first, last, _focus = self.lines_for(c)
         if text.strip():
-            where = f"Zeile {first}" if first == last else f"Zeilen {first}–{last}"
-            act = QAction(f"💬 Erklär mir das ({where}) – an den KI-Chat", menu)
+            where = t(f"Zeile {first}",
+                      f"line {first}") if first == last else t(f"Zeilen {first}–{last}", f"lines {first}–{last}")
+            act = QAction(t(f"💬 Erklär mir das ({where}) – an den KI-Chat",
+                            f"💬 Explain this ({where}) – to the AI chat"), menu)
             act.triggered.connect(lambda: self.request_explain(c))
             top = menu.actions()[0] if menu.actions() else None
             menu.insertAction(top, act)

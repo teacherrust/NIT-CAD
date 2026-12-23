@@ -17,6 +17,7 @@ datas = [
     (str(APP / "freecad_runner.py"), "."),
     (str(APP / "zeichnung_runner.py"), "."),
     (str(ROOT / "README.md"), "."),             # Hilfe → Anleitung und Über NIT-CAD
+    (str(ROOT / "README.en.md"), "."),
     (str(ROOT / "LICENSE"), "."),
     (str(ROOT / "CHANGELOG.md"), "."),
     (str(ROOT / "docs" / "anleitung"), "docs/anleitung"),

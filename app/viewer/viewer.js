@@ -2,6 +2,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
+// Sprache: NIT-CAD ruft index.html?lang=de oder ?lang=en auf
+const EN = document.documentElement.lang === 'en';
+const txt = (de, en) => (EN ? en : de);
+const LOCALE = txt('de-DE', 'en-GB');
+
 const post = (type, data = {}) => console.log('@@viewer:' + JSON.stringify({ type, ...data }));
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
@@ -11,7 +16,8 @@ try {
   renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 } catch (e) {
   document.getElementById('msg').innerHTML =
-    '3D-Ansicht nicht verfügbar (WebGL fehlt).<br>In config.json "software_webgl": true setzen.';
+    txt('3D-Ansicht nicht verfügbar (WebGL fehlt).<br>In config.json "software_webgl": true setzen.',
+        '3D view not available (WebGL is missing).<br>Set "software_webgl": true in config.json.');
   post('error', { message: String(e) });
   throw e;
 }
@@ -131,7 +137,8 @@ function buildGrid() {
   }
   gridGroup.visible = showGrid;
   scene.add(gridGroup);
-  document.querySelector('#bGrid').title = `Raster anzeigen (Kästchen = ${step} mm)`;
+  document.querySelector('#bGrid').title =
+    txt(`Raster anzeigen (Kästchen = ${step} mm)`, `Show grid (squares = ${step} mm)`);
 }
 
 // ------------------------------------------------------------------ Kamera
@@ -218,10 +225,10 @@ async function loadModel(url, opts = {}) {
     document.getElementById('msg').style.display = 'none';
     const size = bbox.getSize(new THREE.Vector3());
     const st = meshStats(pos);
-    const f = v => (Math.round(v * 10) / 10).toLocaleString('de-DE');
+    const f = v => (Math.round(v * 10) / 10).toLocaleString(LOCALE);
     const info = document.getElementById('info');
     info.style.display = 'block';
-    info.textContent = `${f(size.x)} × ${f(size.y)} × ${f(size.z)} mm   ·   Volumen ${f(st.volume / 1000)} cm³`;
+    info.textContent = `${f(size.x)} × ${f(size.y)} × ${f(size.z)} mm   ·   ${txt('Volumen', 'Volume')} ${f(st.volume / 1000)} cm³`;
     setBanner('', '');
     drawMeasure();
     post('loaded', {
@@ -420,7 +427,7 @@ renderer.domElement.addEventListener('pointerleave', () => setHover(-1));
 // Ecken rasten ein (Eckpunkte der Dreiecke in der Nähe des Mauszeigers), sonst zählt der Punkt auf der Fläche.
 let measureOn = false, measurePts = [], measureGroup = null, measureHover = null;
 const MEASURE_COL = 0xe11d48, SNAP_PX = 12;
-const fmtMM = v => v.toLocaleString('de-DE', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const fmtMM = v => v.toLocaleString(LOCALE, { maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
 function modelMesh() {
   return modelGroup && modelGroup.children.find(o => o.isMesh);
@@ -486,11 +493,11 @@ function drawMeasure() {
 
 function measureText() {
   if (!measureOn) return '';
-  if (measurePts.length === 0) return '📏 Ersten Punkt anklicken – Ecken rasten ein.';
-  if (measurePts.length === 1) return '📏 Zweiten Punkt anklicken.';
+  if (measurePts.length === 0) return txt('📏 Ersten Punkt anklicken – Ecken rasten ein.', '📏 Click the first point – corners snap.');
+  if (measurePts.length === 1) return txt('📏 Zweiten Punkt anklicken.', '📏 Click the second point.');
   const d = measurePts[1].clone().sub(measurePts[0]);
-  return `📏 Abstand <b>${fmtMM(d.length())} mm</b>   ·   X ${fmtMM(Math.abs(d.x))} · Y ${fmtMM(Math.abs(d.y))} · ` +
-    `Z ${fmtMM(Math.abs(d.z))} mm   ·   neuer Klick: neu messen`;
+  return `📏 ${txt('Abstand', 'Distance')} <b>${fmtMM(d.length())} mm</b>   ·   X ${fmtMM(Math.abs(d.x))} · Y ${fmtMM(Math.abs(d.y))} · ` +
+    `Z ${fmtMM(Math.abs(d.z))} mm   ·   ${txt('neuer Klick: neu messen', 'click again: measure again')}`;
 }
 
 function updateMeasureLabel() {
@@ -634,14 +641,16 @@ function updateFem() {
   femMesh.geometry.computeBoundingSphere();
   femGroup.getObjectByName('ghost').visible = sc > 1.0001;
   femGroup.getObjectByName('maxmark').visible = femOpts.q === 'vm';
-  const fmt = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3)).replace('.', ',');
-  const title = femOpts.q === 'u' ? 'Verschiebung in mm' : 'Vergleichsspannung<br>(von Mises) in N/mm²';
+  const fmt = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3)).replace('.', txt(',', '.'));
+  const title = femOpts.q === 'u' ? txt('Verschiebung in mm', 'Displacement in mm')
+    : txt('Vergleichsspannung<br>(von Mises) in N/mm²', 'Equivalent stress<br>(von Mises) in N/mm²');
   const ticks = [];
   for (let k = 4; k >= 0; k--) ticks.push(`<div>${fmt(lo + span * k / 4)}${k === 4 && femOpts.q === 'vm' && femOpts.max > 0 ? ' +' : ''}</div>`);
   document.getElementById('legend').innerHTML =
     `<b>${title}</b><div class="lg"><div class="grad"></div><div class="ticks">${ticks.join('')}</div></div>` +
-    (sc > 1.0001 ? `<div class="sc">Verformung ${sc.toLocaleString('de-DE')}-fach überhöht</div>` : '') +
-    (femOpts.q === 'vm' ? '<div class="sc">● größte Spannung</div>' : '');
+    (sc > 1.0001 ? `<div class="sc">${txt(`Verformung ${sc.toLocaleString(LOCALE)}-fach überhöht`,
+      `Deformation exaggerated ${sc.toLocaleString(LOCALE)}×`)}</div>` : '') +
+    (femOpts.q === 'vm' ? `<div class="sc">● ${txt('größte Spannung', 'largest stress')}</div>` : '');
 }
 
 function setBanner(text, kind) {

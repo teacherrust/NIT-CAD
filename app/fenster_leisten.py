@@ -7,6 +7,7 @@ from PySide6.QtGui import QAction, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QMenu, QToolBar, QToolButton, QWidget
 
 import theme
+from sprache import t
 
 
 class LeistenMixin:
@@ -57,8 +58,11 @@ class LeistenMixin:
         return head
 
     def _build_file_button(self) -> QToolButton:
-        file_btn, fm = self._menu_button("📁 Datei", "Neu, Öffnen, Speichern, Exportieren, 3D-Druck, Lasercutter, "
-                                                    "technische Zeichnung, Abgabe-Paket")
+        file_btn, fm = self._menu_button(t("📁 Datei",
+                                           "📁 File"), t("Neu, Öffnen, Speichern, Exportieren, 3D-Druck, Lasercutter, "
+                                                      "technische Zeichnung, Abgabe-Paket",
+                                                      "New, open, save, export, 3D printing, laser cutter, "
+                                                      "technical drawing, submission package"))
         file_btn.setObjectName("datei")
         theme.style(file_btn,
                     "QToolButton#datei { padding:5px 12px; border:1px solid $tab_border; border-radius:6px;"
@@ -66,22 +70,27 @@ class LeistenMixin:
                     "QToolButton#datei:hover { background:$hover; }"
                     "QToolButton#datei:pressed, QToolButton#datei:open { background:$pressed; }"
                     "QToolButton#datei::menu-indicator { image:none; width:0px; }")
-        fm.addAction("Neu", self.new_file, QKeySequence.StandardKey.New)
-        fm.addAction("Öffnen …", self.open_dialog, QKeySequence.StandardKey.Open)
-        fm.addAction("Speichern", self.save, QKeySequence.StandardKey.Save)
-        fm.addAction("Speichern unter …", self.save_as)
+        fm.addAction(t("Neu", "New"), self.new_file, QKeySequence.StandardKey.New)
+        fm.addAction(t("Öffnen …", "Open …"), self.open_dialog, QKeySequence.StandardKey.Open)
+        fm.addAction(t("Speichern", "Save"), self.save, QKeySequence.StandardKey.Save)
+        fm.addAction(t("Speichern unter …", "Save as …"), self.save_as)
         fm.addSeparator()
-        self.act_stl = fm.addAction("STL exportieren (3D-Druck) …", lambda: self.export("stl"))
-        self.act_slicer = fm.addAction("🖨 An den Slicer übergeben (3D-Druck)", lambda: self.send_to_slicer())
-        self.act_3mf = fm.addAction("3MF exportieren …", lambda: self.export("3mf"))
-        self.act_step = fm.addAction("STEP exportieren (für andere CAD-Programme) …", lambda: self.export("step"))
-        self.act_fcstd = fm.addAction("FreeCAD-Datei (FCStd) speichern …", lambda: self.export("fcstd"))
-        fm.addAction("✂ Für den Lasercutter (SVG, DXF) …", lambda: self.open_laser())
-        fm.addAction("📐 Technische Zeichnung (PDF) …", lambda: self.open_zeichnung())
+        self.act_stl = fm.addAction(t("STL exportieren (3D-Druck) …",
+                                      "Export STL (3D printing) …"), lambda: self.export("stl"))
+        self.act_slicer = fm.addAction(t("🖨 An den Slicer übergeben (3D-Druck)",
+                                         "🖨 Pass to the slicer (3D printing)"), lambda: self.send_to_slicer())
+        self.act_3mf = fm.addAction(t("3MF exportieren …", "Export 3MF …"), lambda: self.export("3mf"))
+        self.act_step = fm.addAction(t("STEP exportieren (für andere CAD-Programme) …",
+                                       "Export STEP (for other CAD programs) …"), lambda: self.export("step"))
+        self.act_fcstd = fm.addAction(t("FreeCAD-Datei (FCStd) speichern …",
+                                        "Save FreeCAD file (FCStd) …"), lambda: self.export("fcstd"))
+        fm.addAction(t("✂ Für den Lasercutter (SVG, DXF) …",
+                       "✂ For the laser cutter (SVG, DXF) …"), lambda: self.open_laser())
+        fm.addAction(t("📐 Technische Zeichnung (PDF) …", "📐 Technical drawing (PDF) …"), lambda: self.open_zeichnung())
         fm.addSeparator()
-        fm.addAction("📦 Abgabe-Paket erstellen …", lambda: self.create_submission())
+        fm.addAction(t("📦 Abgabe-Paket erstellen …", "📦 Create submission package …"), lambda: self.create_submission())
         fm.addSeparator()
-        fm.addAction("Arbeitsordner öffnen",
+        fm.addAction(t("Arbeitsordner öffnen", "Open working folder"),
                      lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.work_dir))))
         self.addActions(fm.actions())  # Strg+N/O/S im ganzen Fenster
         self._update_print_button()
@@ -94,29 +103,36 @@ class LeistenMixin:
         tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         theme.style(tb, self.BAR_CSS.format(bg="$tab_sel_bg", pad="4px 6px", btn="4px 10px"))
 
-        self.act_render = QAction("▶ Berechnen", self)
-        self.act_render.setToolTip("Modell berechnen (F5 oder Strg+Enter)")
+        self.act_render = QAction(t("▶ Berechnen", "▶ Build"), self)
+        self.act_render.setToolTip(t("Modell berechnen (F5 oder Strg+Enter)", "Build the model (F5 or Ctrl+Enter)"))
         self.act_render.triggered.connect(lambda: self.render_now("Editor"))
         tb.addAction(self.act_render)
         tb.widgetForAction(self.act_render).setObjectName("berechnen")
         self.cb_live = QCheckBox("Live")
-        self.cb_live.setToolTip("Beim Tippen im Editor automatisch neu berechnen")
+        self.cb_live.setToolTip(t("Beim Tippen im Editor automatisch neu berechnen",
+                                  "Rebuild automatically while you type in the editor"))
         tb.addWidget(self.cb_live)
         tb.addSeparator()
 
-        chat_btn, self.chat_menu = self._menu_button("💬 An Chat", "Etwas in das Eingabefeld des Chats einfügen")
+        chat_btn, self.chat_menu = self._menu_button(t("💬 An Chat",
+                                                       "💬 To chat"), t("Etwas in das Eingabefeld des Chats einfügen",
+                                                                    "Put something into the input box of the chat"))
         self.chat_menu.aboutToShow.connect(self._fill_chat_menu)
         tb.addWidget(chat_btn)
 
-        on_btn, om = self._menu_button("☁️ Onshape", "Modell nach Onshape senden, Onshape-Dokument öffnen")
-        self.act_push = om.addAction("Aktuelles Modell nach Onshape senden …", self.push_to_onshape)
-        self.act_open_onshape = om.addAction("Onshape-Dokument im Browser öffnen", self.open_onshape)
+        on_btn, om = self._menu_button("☁️ Onshape", t("Modell nach Onshape senden, Onshape-Dokument öffnen",
+                                                       "Send model to Onshape, open Onshape document"))
+        self.act_push = om.addAction(t("Aktuelles Modell nach Onshape senden …",
+                                       "Send current model to Onshape …"), self.push_to_onshape)
+        self.act_open_onshape = om.addAction(t("Onshape-Dokument im Browser öffnen",
+                                               "Open Onshape document in the browser"), self.open_onshape)
         om.addSeparator()
-        om.addAction("API-Schlüssel / Verbindung …", self.open_settings)
+        om.addAction(t("API-Schlüssel / Verbindung …", "API key / connection …"), self.open_settings)
         tb.addWidget(on_btn)
 
-        self.act_freecad = QAction("🧩 In FreeCAD öffnen", self)
-        self.act_freecad.setToolTip("Das berechnete Modell in der Programmoberfläche öffnen und dort weiterbearbeiten")
+        self.act_freecad = QAction(t("🧩 In FreeCAD öffnen", "🧩 Open in FreeCAD"), self)
+        self.act_freecad.setToolTip(t("Das berechnete Modell in der Programmoberfläche öffnen und dort weiterbearbeiten",
+                                      "Open the model in the program itself and continue working on it there"))
         self.act_freecad.triggered.connect(self.open_in_app)
         tb.addAction(self.act_freecad)
         return tb
@@ -135,24 +151,35 @@ class LeistenMixin:
             bar.addAction(a)
             return a
 
-        self.act_undo = act("↶ Zurück", "Letzte Änderung am Code rückgängig machen (Strg+Z) – auch nach dem "
-                                       "Einfügen von neuem Code", self.editor.undo)
-        self.act_redo = act("↷ Vor", "Rückgängig gemachte Änderung wiederholen (Strg+Y)", self.editor.redo)
+        self.act_undo = act(t("↶ Zurück",
+                              "↶ Undo"), t("Letzte Änderung am Code rückgängig machen (Strg+Z) – auch nach dem "
+                                         "Einfügen von neuem Code",
+                                          "Undo the last change to the code (Ctrl+Z) – also after pasting new code"), self.editor.undo)
+        self.act_redo = act(t("↷ Vor", "↷ Redo"), t("Rückgängig gemachte Änderung wiederholen (Strg+Y)",
+                                       "Redo the change you have undone (Ctrl+Y)"), self.editor.redo)
         self.act_undo.setEnabled(False)
         self.act_redo.setEnabled(False)
         self.editor.undoAvailable.connect(self.act_undo.setEnabled)
         self.editor.redoAvailable.connect(self.act_redo.setEnabled)
         bar.addSeparator()
-        act("📋 Einfügen", "Code aus der Zwischenablage übernehmen: ersetzt den Code, wechselt in den passenden "
-                          "Reiter und berechnet (Strg+Umschalt+V)", self.paste_from_clipboard)
-        self.cb_auto = QCheckBox("Auto-Übernahme")
-        self.cb_auto.setToolTip("Wird im Chat Code kopiert, erscheint er sofort im passenden Reiter und wird berechnet.")
+        act(t("📋 Einfügen",
+              "📋 Paste"), t("Code aus der Zwischenablage übernehmen: ersetzt den Code, wechselt in den passenden "
+                            "Reiter und berechnet (Strg+Umschalt+V)",
+                            "Take the code from the clipboard: replaces the code, switches to the right tab and "
+                            "builds the model (Ctrl+Shift+V)"), self.paste_from_clipboard)
+        self.cb_auto = QCheckBox(t("Auto-Übernahme", "Auto-paste"))
+        self.cb_auto.setToolTip(t("Wird im Chat Code kopiert, erscheint er sofort im passenden Reiter und wird berechnet.",
+                                  "When code is copied in the chat, it appears in the right tab straight away and "
+                                  "is built."))
         self.cb_auto.setChecked(bool(self.cfg.get("auto_clipboard", True)))
         bar.addWidget(self.cb_auto)
         bar.addSeparator()
-        act("📄 Kopieren", "Den ganzen Code in die Zwischenablage kopieren",
+        act(t("📄 Kopieren",
+              "📄 Copy"), t("Den ganzen Code in die Zwischenablage kopieren", "Copy the whole code to the clipboard"),
             lambda: self._to_clipboard(self.editor.toPlainText()))
-        act("💬 Erklär mir das", "Die markierten Zeilen (oder die Zeile mit dem Cursor) vom KI-Chat erklären lassen",
+        act(t("💬 Erklär mir das",
+              "💬 Explain this"), t("Die markierten Zeilen (oder die Zeile mit dem Cursor) vom KI-Chat erklären lassen",
+                                  "Have the selected lines (or the line with the cursor) explained by the AI chat"),
             lambda: self.editor.request_explain())
         return bar
 

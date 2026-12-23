@@ -1,6 +1,8 @@
-![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png?v=1.3.2)
+![NIT-CAD – Konstruieren mit KI, sofort in 3D](docs/banner.png?v=1.4.0)
 
-[![Version 1.3.2](https://img.shields.io/badge/Version-1.3.2-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Version 1.4.0](https://img.shields.io/badge/Version-1.4.0-2b6cb0)](CHANGELOG.md) [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green)](LICENSE) [![Plattform: Windows | Linux | macOS](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+
+**Deutsch** · [English](README.en.md)
 
 # NIT-CAD
 
@@ -10,7 +12,7 @@ Die Schülerinnen und Schüler beschreiben ihr Bauteil, die KI schreibt den Code
 einem 3D-Körper. Maße ändert man mit Schiebereglern. Das Ergebnis lässt sich als STL drucken, als STEP
 weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf Festigkeit prüfen.
 
-![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png?v=1.3.2)
+![Das Fenster von NIT-CAD: links FreeCAD mit dem Einkaufswagenchip, rechts der KI-Chat](docs/bild_fenster.png?v=1.4.0)
 
 ## Inhalt
 
@@ -60,6 +62,8 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
 - **Sicherheit:** Python-Code aus dem Chat läuft erst nach Freigabe. Verdächtige Befehle werden markiert.
 - **Vorlagen für Lehrkräfte:** fertige AIS.chat-Dialogpartner, einer je Werkzeug.
 - **Portable CAD-Programme:** Fehlende Programme lädt NIT-CAD auf Wunsch herunter, ohne Installation.
+- **Deutsch und Englisch:** Oberfläche, Anleitung, Beispiele, Aufgaben, Start-Anweisungen und Dialogpartner gibt es in
+  beiden Sprachen. NIT-CAD folgt der Sprache des Betriebssystems oder der Wahl unter ⚙ Optionen.
 - **Hell oder dunkel:** NIT-CAD folgt dem Farbschema des Betriebssystems oder bleibt fest hell bzw. dunkel.
 - **Installer und Updates:** Für Windows gibt es einen Installer, auch für die stille Verteilung durch die Schul-IT.
   NIT-CAD meldet neue Versionen und spielt sie auf Wunsch selbst ein.
@@ -122,7 +126,7 @@ Knopf jedes Beispiel direkt. Auf GitHub:
 | [Sicherheit](docs/anleitung/sicherheit.md) | Warum KI-Code eine Freigabe braucht |
 | [Für Lehrkräfte](docs/anleitung/lehrkraefte.md) | Unterrichtsideen, Dialogpartner, Schulrechner, Datenschutz |
 
-![Die Anleitung in NIT-CAD](docs/bild_anleitung.png?v=1.3.2)
+![Die Anleitung in NIT-CAD](docs/bild_anleitung.png?v=1.4.0)
 
 ## FEM für die Oberstufe
 
@@ -138,7 +142,7 @@ Geprüft am einseitig eingespannten Biegebalken (100 × 10 × 10 mm, Stahl, 100 
 0,191 mm, die Rechnung von Hand 60,0 N/mm² und 0,1905 mm.
 → **[FEM-Anleitung mit Theorie und Aufgaben](docs/anleitung/fem.md)**
 
-![FEM am Einkaufswagenchip](docs/bild_fem.png?v=1.3.2)
+![FEM am Einkaufswagenchip](docs/bild_fem.png?v=1.4.0)
 
 ## Sicherheit
 
@@ -186,6 +190,7 @@ app/
   zeichnung.py         technische Zeichnung: Ansichten, verdeckte Kanten, Kreise, Maße, Blatt, PDF;
                        zeichnung_runner.py (läuft in freecadcmd: TechDraw), zeichnung_dialog.py das Fenster
   version.py           Versionsnummer, Autor, Lizenz
+  sprache.py           Deutsch oder Englisch: t("deutsch", "englisch") an jeder Textstelle, datei() für ganze Seiten
   modes.py             die fünf Reiter, codeutil.py Spracherkennung
   renderer.py          startet OpenSCAD/PythonSCAD/FreeCAD/SolidCraft ohne Oberfläche
   freecad_runner.py    läuft in freecadcmd: Skript ausführen, STL/STEP schreiben
@@ -199,12 +204,13 @@ app/
   portable.py          portable CAD-Programme laden und prüfen
   viewer/              3D-Ansicht (three.js): Modell, Flächenwahl, Messen, FEM-Farben
   anleitung/           Anleitung in der App (HTML, Bilder); beispiele/ die Beispiele und Musterlösungen
-  lehrer_vorlagen.py   Dialogpartner-Vorlagen; prompts.py Start-Anweisungen
+  lehrer_vorlagen.py   Dialogpartner-Vorlagen; prompts.py Start-Anweisungen (englisch: prompts_en.py)
   dialogpartner/       Instruktionen der AIS.chat-Dialogpartner (Textdateien)
-docs/anleitung/        Anleitung für GitHub (Markdown)
+                       Unterordner en/ in anleitung/, beispiele/ und dialogpartner/: die englische Fassung
+docs/anleitung/        Anleitung für GitHub (Markdown); en/ auf Englisch
 dev/
   anleitung_beispiele.py   setzt den Beispiel-Code in beide Anleitungen ein
-  anleitung_bilder.py      erzeugt alle Bilder der Anleitung neu
+  anleitung_bilder.py      erzeugt alle Bilder der Anleitung neu (--englisch: die englischen)
   logo.py                  erzeugt aus app/icons/nitcad.svg die Symbole, nitcad.ico und das Banner
   flyer.py                 erzeugt die Kurzvorstellung docs/NIT-CAD_Kurzvorstellung.pdf aus flyer/flyer.html
 onshape_test.py            Onshape-Test ohne Oberfläche (≈ 6–8 Aufrufe; --loeschen räumt auf)
@@ -223,6 +229,9 @@ python -m pytest
 Die Tests laufen bei jedem Push auf GitHub unter Windows, Linux und macOS. `python app/main.py --selbsttest`
 startet das ganze Fenster, probiert die Funktionen durch und beendet sich mit 0 (in Ordnung) oder 1. Ist ein
 CAD-Programm installiert, rechnet der Selbsttest auch ein Beispiel durch.
+
+**Texte in zwei Sprachen:** Jeder sichtbare Text steht als `t("deutsch", "englisch")` direkt im Code. Ein Test
+(`tests/test_sprache.py`) meldet deutsche Texte ohne englische Fassung und Seiten, die auf Englisch fehlen.
 
 **Installer** (Windows, mit [Inno Setup 6](https://jrsoftware.org/isdl.php)):
 

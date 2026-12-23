@@ -35,12 +35,15 @@ from pathlib import Path
 
 import laser
 from laser import Dreieck, Kontur, Punkt, Punkt3
+from sprache import DATUM, dezimal, kuerzel, t
 
 # Ansicht → (Achse nach rechts, Achse nach oben, Achse zum Betrachter), je (Achse, Vorzeichen); 0 = x, 1 = y, 2 = z
 SICHT = {"vorn": ((0, 1), (2, 1), (1, -1)),     # Blick in +y, Betrachter vorn
          "oben": ((0, 1), (1, 1), (2, 1)),      # Blick von oben
          "links": ((1, -1), (2, 1), (0, -1))}    # Blick von links in +x
-NAMEN = {"vorn": "Vorderansicht", "oben": "Draufsicht", "links": "Seitenansicht von links"}
+NAMEN = {"vorn": t("Vorderansicht", "Front view"), "oben": t("Draufsicht", "Top view"),
+         "links": t("Seitenansicht von links", "View from the left")}
+TIEF = t("tief", "deep")                 # Bohrungen: „Ø5, 10 tief“
 RICHTUNG = {"vorn": (0, -1, 0), "oben": (0, 0, 1), "links": (-1, 0, 0)}   # zum Betrachter (für FreeCAD)
 COS_KNICK = math.cos(math.radians(31))   # flacher ist eine Rundung (Facetten), kein Knick
 
@@ -96,7 +99,7 @@ class Zeichnung:
     titel: str = ""
     name: str = ""
     klasse: str = ""
-    datum: str = field(default_factory=lambda: time.strftime("%d.%m.%Y"))
+    datum: str = field(default_factory=lambda: time.strftime(DATUM[kuerzel()]))
     quelle: str = "netz"                   # "netz" oder "freecad"
     verdeckte: bool = True                 # verdeckte Kanten zeichnen
 
@@ -118,9 +121,9 @@ def _grenzen(lo: Punkt3, hi: Punkt3, key: str) -> tuple[float, float, float, flo
 
 
 def zahl(v: float) -> str:
-    """Maßzahl: höchstens zwei Nachkommastellen, Komma."""
+    """Maßzahl: höchstens zwei Nachkommastellen, auf Deutsch mit Komma."""
     s = f"{v:.2f}".rstrip("0").rstrip(".")
-    return ("0" if s in ("-0", "") else s).replace(".", ",")
+    return dezimal("0" if s in ("-0", "") else s)
 
 
 def massstab_text(s: float) -> str:
@@ -437,10 +440,10 @@ def _umriss(n: Netz, key: str) -> list[Kontur]:
 def aus_netz(dreiecke: list[Dreieck], titel: str = "") -> Zeichnung:
     """Zeichnung aus dem Dreiecksnetz (STL) – für jeden Reiter."""
     if not dreiecke:
-        raise ZeichnungFehler("Das Modell ist leer.")
+        raise ZeichnungFehler(t("Das Modell ist leer.", "The model is empty."))
     n = netz(dreiecke)
     if not n.dreiecke:
-        raise ZeichnungFehler("Das Modell hat keine Flächen.")
+        raise ZeichnungFehler(t("Das Modell hat keine Flächen.", "The model has no faces."))
     lo, hi = laser.grenzen(dreiecke)
     diag = math.dist(lo, hi) or 1.0
     ansichten = {}
@@ -467,15 +470,18 @@ def freecad_kanten(cmd: list[str], step: Path, arbeit: Path, timeout_s: int = 12
     env = {k: v for k, v in os.environ.items()
            if k not in ("PYTHONHOME", "PYTHONPATH", "__PYVENV_LAUNCHER__", "VIRTUAL_ENV")}
     env["NITCAD_ZEICHNUNG_JOB"] = str(auftrag)
+    env["NITCAD_LANG"] = kuerzel()
     try:
         r = subprocess.run([*cmd, str(RUNNER)], cwd=str(arbeit), env=env, capture_output=True, timeout=timeout_s,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise ZeichnungFehler(f"FreeCAD konnte die Ansichten nicht rechnen: {exc}") from exc
+        raise ZeichnungFehler(t(f"FreeCAD konnte die Ansichten nicht rechnen: {exc}",
+                                f"FreeCAD could not calculate the views: {exc}")) from exc
     if not aus.exists():
         log = (r.stdout + r.stderr).decode("utf-8", "replace").strip().splitlines()
         fehler = [z for z in log if z.startswith("ERROR")] or log[-3:]
-        raise ZeichnungFehler("FreeCAD konnte die Ansichten nicht rechnen.\n" + "\n".join(fehler))
+        raise ZeichnungFehler(t("FreeCAD konnte die Ansichten nicht rechnen.\n",
+                                "FreeCAD could not calculate the views.\n") + "\n".join(fehler))
     return json.loads(aus.read_text(encoding="utf-8"))
 
 
@@ -781,11 +787,11 @@ def _schilder(a: Ansicht, s: float, nach_rechts: bool) -> tuple[list[Schild], di
     gemeinsam = next(iter(tiefen)) if len(tiefen) == 1 and None not in tiefen else None
     gruppen: dict[str, list[Kreis]] = {}
     for c in a.kreise:
-        tief = f", {zahl(c.tiefe)} tief" if c.tiefe and gemeinsam is None else ""
+        tief = f", {zahl(c.tiefe)} {TIEF}" if c.tiefe and gemeinsam is None else ""
         gruppen.setdefault(f"Ø{zahl(2 * c.r)}" + tief, []).append(c)
     if gemeinsam is not None and len(gruppen) < 2:              # nur eine Bohrungsgröße: Tiefe direkt dazu
         gemeinsam = None
-        gruppen = {f"{t}, {zahl(cs[0].tiefe)} tief" if cs[0].tiefe else t: cs for t, cs in gruppen.items()}
+        gruppen = {f"{d}, {zahl(cs[0].tiefe)} {TIEF}" if cs[0].tiefe else d: cs for d, cs in gruppen.items()}
     sx = 1.0 if nach_rechts else -1.0
     schilder: list[Schild] = []
     kaesten: list[tuple[float, float, float, float]] = []      # Texte
@@ -823,7 +829,7 @@ def _schilder(a: Ansicht, s: float, nach_rechts: bool) -> tuple[list[Schild], di
         schilder.append(Schild(spitze, knick, (knick[0] + sx * (w + 2.0), knick[1]), text, nach_rechts))
     if gemeinsam is not None:
         oben = min([0.0] + [q[1] for q in kaesten])
-        hinweis = f"alle Bohrungen {zahl(gemeinsam)} tief"
+        hinweis = t(f"alle Bohrungen {zahl(gemeinsam)} tief", f"all holes {zahl(gemeinsam)} deep")
         x = 0.0 if nach_rechts else W
         knick = (x, oben - 1.5)
         w = _textbreite(hinweis)
@@ -1184,13 +1190,13 @@ def _schriftfeld(p, z: Zeichnung, blatt: Blatt, stift, text, linie) -> None:
                 wert = wert[:-2] + "…"
             text(x + 1.2, y + (9.5 if hoehe > 4 else 8.2), wert, hoehe)
 
-    feld(x0, y0, "Benennung", z.titel, 5.0, xb - x0 - 3)
-    feld(xb, y0, "Maßstab", massstab_text(blatt.s), 5.0)
-    feld(x0, 180.0, "Gezeichnet", z.name, TEXT_MM, xa - x0 - 3)
-    feld(xa, 180.0, "Datum", z.datum)
-    feld(x0, 190.0, "Klasse", z.klasse, TEXT_MM, xa - x0 - 3)
-    feld(xa, 190.0, "Werkstoff", "")
-    text(xb + 1.2, 182.6, "Projektionsmethode 1", 1.8, farbe=grau)
+    feld(x0, y0, t("Benennung", "Title"), z.titel, 5.0, xb - x0 - 3)
+    feld(xb, y0, t("Maßstab", "Scale"), massstab_text(blatt.s), 5.0)
+    feld(x0, 180.0, t("Gezeichnet", "Drawn by"), z.name, TEXT_MM, xa - x0 - 3)
+    feld(xa, 180.0, t("Datum", "Date"), z.datum)
+    feld(x0, 190.0, t("Klasse", "Class"), z.klasse, TEXT_MM, xa - x0 - 3)
+    feld(xa, 190.0, t("Werkstoff", "Material"), "")
+    text(xb + 1.2, 182.6, t("Projektionsmethode 1", "First-angle projection"), 1.8, farbe=grau)
     # Symbol nach ISO 5456-2: Kegelstumpf (spitzes Ende links), rechts daneben die Ansicht von links (zwei Kreise)
     cx, cy, h = xb + 9.0, 192.5, 3.0
     breit = stift(SCHMAL)
@@ -1203,8 +1209,11 @@ def _schriftfeld(p, z: Zeichnung, blatt: Blatt, stift, text, linie) -> None:
     mitte = stift(SCHMAL, "strichpunkt")
     linie((cx - 6, cy), (kx + h + 2, cy), mitte)
     linie((kx, cy - h - 1.5), (kx, cy + h + 1.5), mitte)
-    text(x1, y1 + 5.5, f"Maße in mm · {'Kanten aus FreeCAD' if z.quelle == 'freecad' else 'Kanten aus dem Netz'}"
-         " · erstellt mit NIT-CAD", 1.8, wo="r", farbe=grau)
+    text(x1, y1 + 5.5, t(f"Maße in mm · {'Kanten aus FreeCAD' if z.quelle == 'freecad' else 'Kanten aus dem Netz'}"
+           " · erstellt mit NIT-CAD",
+                         "Dimensions in mm · "
+                         f"{'edges from FreeCAD' if z.quelle == 'freecad' else 'edges from the mesh'} · created "
+                         "with NIT-CAD"), 1.8, wo="r", farbe=grau)
 
 
 def _ungefaehr(s: str, hoehe: float) -> float:
@@ -1243,11 +1252,12 @@ def pdf_daten(z: Zeichnung, blatt: Blatt) -> bytes:
     w.setResolution(dpi)
     w.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4), QPageLayout.Orientation.Landscape,
                                 QMarginsF(0, 0, 0, 0)))
-    w.setTitle(f"Technische Zeichnung – {z.titel}" if z.titel else "Technische Zeichnung")
+    w.setTitle(t(f"Technische Zeichnung – {z.titel}",
+                 f"Technical drawing – {z.titel}") if z.titel else t("Technische Zeichnung", "Technical drawing"))
     w.setCreator("NIT-CAD")
     p = QPainter()
     if not p.begin(w):
-        raise ZeichnungFehler("Die PDF-Datei kann nicht erzeugt werden.")
+        raise ZeichnungFehler(t("Die PDF-Datei kann nicht erzeugt werden.", "The PDF file cannot be created."))
     p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
     p.scale(dpi / 25.4, dpi / 25.4)
     zeichne(p, z, blatt)

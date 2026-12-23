@@ -12,6 +12,7 @@ APP = ROOT / "app"
 BEISPIELE = APP / "beispiele"
 sys.path.insert(0, str(APP))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("NITCAD_LANG", "de")     # die Tests prüfen deutsche Texte; Englisch: test_sprache.py
 if sys.platform == "win32":   # ohne Bildschirm kennt Qt unter Windows sonst keine Schriften (PDF ohne Text)
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 

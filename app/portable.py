@@ -29,6 +29,7 @@ from PySide6.QtCore import QObject, Signal
 
 from config import FROZEN, IS_MAC, IS_WIN, NO_WINDOW, TOOL_NAMES, portable_dirs
 from version import VERSION
+from sprache import t
 
 REPOS = {"openscad": "openscad/openscad", "pythonscad": "pythonscad/pythonscad", "freecad": "FreeCAD/FreeCAD",
          "solidcraft": "tangency-labs/solidcraft"}
@@ -105,7 +106,8 @@ def target_base(data_dir: Path | None) -> Path:
             return d
         except OSError:
             continue
-    raise OSError("Kein beschreibbarer Ordner für portable Programme gefunden.")
+    raise OSError(t("Kein beschreibbarer Ordner für portable Programme gefunden.",
+                    "No writable folder for portable programs found."))
 
 
 class PortableError(Exception):
@@ -116,16 +118,21 @@ def find_release(kind: str) -> dict:
     """{'tag', 'name', 'url', 'size', 'sha256'} der neuesten passenden Datei."""
     pat = asset_pattern(kind)
     if not pat:
-        raise PortableError(f"Für dieses Betriebssystem ({platform_key()}) gibt es keine portable "
-                            f"{TOOL_NAMES[kind]}-Version.")
+        raise PortableError(t(f"Für dieses Betriebssystem ({platform_key()}) gibt es keine portable "
+                              f"{TOOL_NAMES[kind]}-Version.",
+                              f"There is no portable {TOOL_NAMES[kind]} version for this operating system "
+                              f"({platform_key()})."))
     def get(url: str, **params):
         try:
             r = requests.get(url, params=params, headers=UA, timeout=20)
         except requests.RequestException as exc:
-            raise PortableError(f"Keine Verbindung zu GitHub: {exc}") from exc
+            raise PortableError(t(f"Keine Verbindung zu GitHub: {exc}", f"No connection to GitHub: {exc}")) from exc
         if r.status_code == 403:
-            raise PortableError("GitHub lässt gerade keine weiteren Abfragen zu (Limit pro Stunde, z. B. wenn viele "
-                                "Rechner der Schule gleichzeitig laden). Bitte später erneut versuchen.")
+            raise PortableError(t("GitHub lässt gerade keine weiteren Abfragen zu (Limit pro Stunde, z. B. wenn viele "
+                                  "Rechner der Schule gleichzeitig laden). Bitte später erneut versuchen.",
+                                  "GitHub is not accepting any more requests at the moment (hourly limit, e.g. "
+                                  "when many computers at the school download at the same time). Please try again "
+                                  "later."))
         return r
 
     api = f"https://api.github.com/repos/{REPOS[kind]}/releases"
@@ -152,7 +159,8 @@ def find_release(kind: str) -> dict:
                 return {"tag": rel["tag_name"], "name": a["name"], "url": a["browser_download_url"],
                         "size": int(a.get("size") or 0), "sha256": sha,
                         "sha256_url": side["browser_download_url"] if side and not sha else ""}
-    raise PortableError(f"Keine passende {TOOL_NAMES[kind]}-Datei für {platform_key()} gefunden.")
+    raise PortableError(t(f"Keine passende {TOOL_NAMES[kind]}-Datei für {platform_key()} gefunden.",
+                          f"No matching {TOOL_NAMES[kind]} file found for {platform_key()}."))
 
 
 # ------------------------------------------------------------------ Entpacken
@@ -165,13 +173,15 @@ def _extract_7z(archive: Path, dest: Path, log):
                                creationflags=NO_WINDOW)
             if r.returncode == 0:
                 return
-            log("Windows-tar konnte das Archiv nicht entpacken – versuche py7zr …")
+            log(t("Windows-tar konnte das Archiv nicht entpacken – versuche py7zr …",
+                  "Windows tar could not unpack the archive – trying py7zr …"))
     try:
         import py7zr  # noqa: F401
     except ImportError:
         if FROZEN:      # installierte Version: py7zr gehört dazu; fehlt es, lässt es sich nicht nachladen
-            raise PortableError("Das Archiv lässt sich nicht entpacken. Bitte FreeCAD von der Webseite installieren.")
-        log("Installiere das Entpack-Modul py7zr …")
+            raise PortableError(t("Das Archiv lässt sich nicht entpacken. Bitte FreeCAD von der Webseite installieren.",
+                                  "The archive cannot be unpacked. Please install FreeCAD from its website."))
+        log(t("Installiere das Entpack-Modul py7zr …", "Installing the unpacking module py7zr …"))
         subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "py7zr"], check=True,
                        creationflags=NO_WINDOW)
     import py7zr
@@ -184,7 +194,8 @@ def _extract_appimage(kind: str, image: Path, dest: Path):
     r = subprocess.run([str(image), "--appimage-extract"], cwd=dest, capture_output=True)
     root = dest / "squashfs-root"
     if r.returncode != 0 or not root.exists():
-        raise PortableError("AppImage konnte nicht entpackt werden: " + r.stderr.decode(errors="replace")[-300:])
+        raise PortableError(t("AppImage konnte nicht entpackt werden: ",
+                              "The AppImage could not be unpacked: ") + r.stderr.decode(errors="replace")[-300:])
     if kind == "freecad":
         # eigene Startdateien: Konsole (für NIT-CAD) und Oberfläche
         cmd = dest / "freecadcmd-werkbank"
@@ -203,11 +214,13 @@ def _extract_dmg(image: Path, dest: Path):
     r = subprocess.run(["hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", str(mnt),
                         str(image)], input=b"Y\n", capture_output=True)
     if r.returncode != 0:
-        raise PortableError("Disk-Image konnte nicht geöffnet werden: " + r.stderr.decode(errors="replace")[-300:])
+        raise PortableError(t("Disk-Image konnte nicht geöffnet werden: ",
+                              "The disk image could not be opened: ") + r.stderr.decode(errors="replace")[-300:])
     try:
         apps = list(mnt.glob("*.app"))
         if not apps:
-            raise PortableError("Im Disk-Image wurde kein Programm (.app) gefunden.")
+            raise PortableError(t("Im Disk-Image wurde kein Programm (.app) gefunden.",
+                                  "No program (.app) was found in the disk image."))
         for app in apps:
             subprocess.run(["ditto", str(app), str(dest / app.name)], check=True)
     finally:
@@ -229,31 +242,33 @@ def _expected_sha(url: str, name: str) -> str:
 
 
 def _extract_tar(archive: Path, dest: Path):
-    with tarfile.open(archive) as t:
+    with tarfile.open(archive) as tar:
         if hasattr(tarfile, "data_filter"):      # Python ≥ 3.12 (und neuere 3.10/3.11): sicheres Entpacken
-            t.extractall(dest, filter="data")
+            tar.extractall(dest, filter="data")
         else:
-            for m in t.getmembers():
+            for m in tar.getmembers():
                 if m.name.startswith(("/", "..")) or ".." in Path(m.name).parts:
-                    raise PortableError(f"Unsicherer Pfad im Archiv: {m.name}")
-            t.extractall(dest)
+                    raise PortableError(t(f"Unsicherer Pfad im Archiv: {m.name}",
+                                          f"Unsafe path in the archive: {m.name}"))
+            tar.extractall(dest)
 
 
 def install(kind: str, data_dir: Path | None, progress, cancelled) -> Path:
     """Lädt und entpackt. progress(prozent, text); cancelled() → True bricht ab. Gibt den Zielordner zurück."""
-    progress(0, "Suche die neueste Version …")
+    progress(0, t("Suche die neueste Version …", "Looking for the latest version …"))
     rel = find_release(kind)
     base = target_base(data_dir) / kind
     base.mkdir(parents=True, exist_ok=True)
     need = rel["size"] * 4          # Archiv + entpackt (gut komprimierte Programme werden 3-mal so groß)
     free = shutil.disk_usage(base).free
     if need and free < need:
-        raise PortableError(f"Zu wenig Speicherplatz: nötig ca. {need // 2**20} MB, frei {free // 2**20} MB.")
+        raise PortableError(t(f"Zu wenig Speicherplatz: nötig ca. {need // 2**20} MB, frei {free // 2**20} MB.",
+                              f"Not enough disk space: approx. {need // 2**20} MB needed, {free // 2**20} MB free."))
     dl_dir = base / "_download"
     dl_dir.mkdir(exist_ok=True)
     part = dl_dir / (rel["name"] + ".part")
     mb = rel["size"] / 2**20
-    progress(0, f"Lade {rel['name']} ({mb:.0f} MB) …")
+    progress(0, t(f"Lade {rel['name']} ({mb:.0f} MB) …", f"Downloading {rel['name']} ({mb:.0f} MB) …"))
     h = hashlib.sha256()
     with requests.get(rel["url"], stream=True, timeout=60, headers={"User-Agent": UA["User-Agent"]}) as r:
         r.raise_for_status()
@@ -262,18 +277,21 @@ def install(kind: str, data_dir: Path | None, progress, cancelled) -> Path:
         with part.open("wb") as fh:
             for chunk in r.iter_content(1 << 20):
                 if cancelled():
-                    raise PortableError("Abgebrochen.")
+                    raise PortableError(t("Abgebrochen.", "Cancelled."))
                 fh.write(chunk)
                 h.update(chunk)
                 done += len(chunk)
                 if total:
-                    progress(int(done * 90 / total), f"Lade {rel['name']}: {done / 2**20:.0f} von {total / 2**20:.0f} MB")
+                    progress(int(done * 90 / total), t(f"Lade {rel['name']}: {done / 2**20:.0f} von {total / 2**20:.0f} MB",
+                                                       f"Downloading {rel['name']}: {done / 2**20:.0f} of "
+                                                       f"{total / 2**20:.0f} MB"))
     expected = rel["sha256"]
     if not expected and rel["sha256_url"]:
         expected = _expected_sha(rel["sha256_url"], rel["name"])
     if expected and expected.lower() != h.hexdigest():
         part.unlink(missing_ok=True)
-        raise PortableError("Die Prüfsumme stimmt nicht – die Datei ist beschädigt. Bitte erneut versuchen.")
+        raise PortableError(t("Die Prüfsumme stimmt nicht – die Datei ist beschädigt. Bitte erneut versuchen.",
+                              "The checksum does not match – the file is damaged. Please try again."))
     archive = dl_dir / rel["name"]
     if archive.exists():
         archive.unlink()
@@ -284,7 +302,7 @@ def install(kind: str, data_dir: Path | None, progress, cancelled) -> Path:
     if dest.exists():
         shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
-    progress(92, "Entpacke … (das kann einige Minuten dauern)")
+    progress(92, t("Entpacke … (das kann einige Minuten dauern)", "Unpacking … (this can take a few minutes)"))
     try:
         if rel["name"].endswith(".zip"):
             with zipfile.ZipFile(archive) as z:
@@ -306,7 +324,7 @@ def install(kind: str, data_dir: Path | None, progress, cancelled) -> Path:
     for old in base.iterdir():
         if old.is_dir() and old != dest:
             shutil.rmtree(old, ignore_errors=True)
-    progress(100, f"{TOOL_NAMES[kind]} {rel['tag']} ist bereit.")
+    progress(100, t(f"{TOOL_NAMES[kind]} {rel['tag']} ist bereit.", f"{TOOL_NAMES[kind]} {rel['tag']} is ready."))
     return dest
 
 
@@ -332,7 +350,7 @@ class PortableInstaller(QObject):
         self._active.add(kind)
         self._cancel.discard(kind)
         self._queue.put(kind)
-        self.progress.emit(kind, 0, "Wartet …")
+        self.progress.emit(kind, 0, t("Wartet …", "Waiting …"))
         if not (self._thread and self._thread.is_alive()):
             self._thread = threading.Thread(target=self._work, daemon=True)
             self._thread.start()
@@ -350,7 +368,8 @@ class PortableInstaller(QObject):
                 dest = install(kind, self.data_dir,
                                lambda p, t, k=kind: self.progress.emit(k, p, t),
                                lambda k=kind: k in self._cancel)
-                ok, msg = True, f"{TOOL_NAMES[kind]} wurde nach {dest} geladen."
+                ok, msg = True, t(f"{TOOL_NAMES[kind]} wurde nach {dest} geladen.",
+                                  f"{TOOL_NAMES[kind]} was downloaded to {dest}.")
             except Exception as exc:     # Netz, Speicher, Entpacken …
                 ok, msg = False, str(exc) or exc.__class__.__name__
             self._active.discard(kind)

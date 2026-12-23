@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – FreeCAD</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../../icons/nitcad_64.png" alt="NIT-CAD logo">
+  <h1>FreeCAD tab <small>Example: shopping trolley token as a key ring</small></h1>
+</div>
+
+<div class="box ziel"><b>What this is about:</b> The AI writes a short Python script for FreeCAD. NIT-CAD lets
+FreeCAD do the calculations in the background. The result is a real CAD model with faces and edges. That is why
+rounded edges, export as <b>STEP</b> (for Onshape and other CAD programs) and <a href="fem.html">FEM</a> all work
+here.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/freecad">▶ Load and build the example</a>
+<a class="knopf hell" href="nitcad:start/freecad">💬 Start prompt to chat</a>
+<a class="knopf hell" href="nitcad:lehrer/freecad">🎓 Dialogue partner template</a></p>
+
+<figure>
+  <img src="img/freecad_modell.png" alt="FreeCAD tab with the trolley token in the 3D view">
+  <figcaption>The trolley token in the FreeCAD tab: with edges rounded by 0.5 mm, recess, loop and initials.</figcaption>
+</figure>
+
+<h2>Step by step</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Choose the FreeCAD tab and prepare the AI</h3>
+  <p>Click the <b>FreeCAD</b> tab at the top. Use your teacher’s dialogue partner. Or click
+  <b>💬 To chat → Start prompt for FreeCAD</b> and send the prompt in the chat. Then the AI knows what to do:
+  write a FreeCAD script, give all dimensions as parameters and call <code>Part.show(...)</code> at the
+  end.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Describe the part</h3>
+  <div class="prompt">Design a shopping trolley token as a key ring. The token is the same size as a €1 coin:
+  diameter 23.25 mm, thickness 2.33 mm. On top there is a recess, 0.5 mm deep, with a 2.5 mm rim. On the side there is
+  a handle, 8 mm wide, with a round loop (diameter 10 mm) and a 5 mm hole for the key ring. The centre of the hole is
+  20 mm from the centre of the token. Put the initials “CAD” into the recess, 0.5 mm deep. Round all edges by 0.5 mm.
+  Please give all dimensions as parameters.</div>
+  <p class="klein">Why 23.25 mm? The token replaces a €1 coin in the shopping trolley, so it has to be exactly the
+  same size.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Send the code to CAD – and check it</h3>
+  <p>In the chat, click <span class="knopf gruen">▶ Send to CAD</span> below the code. The code is now on the left in
+  the <b>Code</b> tab. A FreeCAD script is real Python, so NIT-CAD does not build it straight away.
+  First you see the <b>yellow bar</b>:</p>
+  <figure><img src="img/freecad_pruefen.png" alt="Yellow bar: check the code from the chat first, then Run"></figure>
+  <p>Take a quick look at the code. Are there only <code>import FreeCAD</code> and <code>import Part</code> at the top,
+  followed by numbers and solids? Then click <b>▶ Run</b>. If the bar turns <b>red</b>, NIT-CAD has found suspicious
+  commands, for example <code>os.remove</code> or <code>subprocess</code>. A part never needs these.
+  Ask in the chat what they are for.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>Look at the model and change dimensions</h3>
+  <p>Turn the token with the mouse. At the bottom left you can see width × depth × height. The <b>Parameters</b> tab has
+  a slider for every number at the top of the code that has a comment like <code># [20:0.05:30]</code> (smallest value,
+  step, largest value). When you move a slider, NIT-CAD rebuilds the model straight away. The line in the code
+  changes too.</p>
+  <figure><img src="img/freecad_regler.png" alt="Parameters tab with sliders"></figure>
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div>
+  <h3>Develop it further</h3>
+  <p>Ask for changes in the chat. For example:</p>
+  <div class="prompt">Put a heart into the recess instead of the initials.</div>
+  <div class="prompt">The handle should get narrower towards the loop.</div>
+  <p>Have you moved any sliders? Then send the AI your code first: <b>💬 To chat → Send current code</b>. Otherwise
+  it carries on with the old dimensions. If you get an error message, click <b>Send error to chat</b>.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">6</div><div>
+  <h3>Print, share, check</h3>
+  <ul>
+    <li><b>🖨 To …</b> (bottom right in the 3D view): opens the part directly in the slicer for the 3D printer.
+      <b>📁 File → Export STL</b> saves it as a file.</li>
+    <li><b>📁 File → ✂ For the laser cutter</b>: outline as SVG or DXF for flat parts, see
+      <a href="start.html#fertigen">3D printers and laser cutters</a>.</li>
+    <li><b>📁 File → Export STEP</b>: for Onshape, Fusion, SolidWorks … You can also do this directly with
+      <b>☁ Onshape → Send current model to Onshape</b>.</li>
+    <li><b>🧩 Open in FreeCAD</b>: opens the part in the real FreeCAD program. There you can continue working on it
+      with the mouse.</li>
+    <li><b>FEM</b> (tab at the bottom): Will the loop hold when someone pulls on the bunch of keys? →
+      <a href="fem.html">FEM guide</a></li>
+  </ul>
+</div></div>
+
+<h2>Good to know</h2>
+<ul>
+  <li>The AI should only use the <b>Part</b> workbench: <code>Part.makeBox</code>,
+    <code>makeCylinder</code>, <code>fuse</code>, <code>cut</code>, <code>makeFillet</code>. Sketches with constraints
+    (Sketcher) work too, but the AI makes more mistakes with them.</li>
+  <li>It is best to round the edges last: <code>result.makeFillet(0.5, result.Edges)</code>. If the radius is too
+    large for an edge, FreeCAD reports an error. Then make the radius smaller.</li>
+  <li>Text: <code>Part.makeWireString</code> with a font file. The example uses the font that comes with
+    FreeCAD.</li>
+  <li>FreeCAD runs without its window here, so commands with <code>FreeCADGui</code> do not work.</li>
+</ul>
+
+<details>
+  <summary>The example code (FreeCAD)</summary>
+<!--BEISPIEL:chip_freecad.py-->
+<pre><code># Shopping trolley token with a loop for the key ring – FreeCAD (Python script, Part workbench)
+# Idea: German teaching unit “CAD 1 – Einfache Körper erstellen” (F. Trittler, K. Meyer), cad1-os.nwt-online.de
+# Same size as a €1 coin, so that the token fits into the shopping trolley.
+import FreeCAD as App
+import Part
+
+diameter = 23.25  # [20:0.05:30] Diameter of the token in mm (€1 coin: 23.25)
+thickness = 2.33  # [1.5:0.01:4] Thickness in mm (€1 coin: 2.33)
+rim = 2.5  # [1:0.5:5] Width of the rim around the recess in mm
+recess = 0.5  # [0.2:0.1:1] Depth of the recess in mm
+distance = 20  # [15:1:40] Distance from token centre to loop centre in mm
+loop = 10  # [6:0.5:16] Outer diameter of the loop in mm
+hole = 5  # [2:0.5:8] Hole for the key ring in mm
+handle = 8  # [4:0.5:12] Width of the handle in mm
+fillet = 0.5  # [0:0.1:1] Radius of the rounded edges in mm (0 = none)
+letters = 5  # [3:0.5:8] Height of the letters in mm
+initials = "CAD"
+
+V = App.Vector
+
+# 1. token, 2. handle made of a rectangle and a circle
+token = Part.makeCylinder(diameter / 2, thickness)
+handle_body = Part.makeBox(distance - diameter / 2 + rim, handle, thickness, V(diameter / 2 - rim, -handle / 2, 0))
+loop_body = Part.makeCylinder(loop / 2, thickness, V(distance, 0, 0))
+result = token.fuse([handle_body, loop_body]).removeSplitter()
+
+# round the outer edges (before cutting anything out, that keeps it simple)
+if fillet &gt; 0:
+    result = result.makeFillet(fillet, result.Edges)
+
+# 3. recess, 4. hole for the ring
+hollow = Part.makeCylinder(diameter / 2 - rim, 1, V(0, 0, thickness - recess))
+ring_hole = Part.makeCylinder(hole / 2, thickness + 2, V(distance, 0, -1))
+result = result.cut([hollow, ring_hole])
+
+# 5. initials: FreeCAD's own font (osifont), 0.5 mm deep into the bottom of the recess
+font = App.getResourceDir() + "Mod/TechDraw/Resources/fonts/osifont-lgpl3fe.ttf"
+characters = Part.makeWireString(initials, font, letters, 0)
+faces = [Part.Face(wires, "Part::FaceMakerBullseye") for wires in characters if wires]
+if faces:
+    text = Part.makeCompound(faces)
+    text.scale(letters / text.BoundBox.YLength)       # exactly “letters” mm high
+    centre = text.BoundBox.Center
+    text.translate(V(-centre.x, -centre.y, thickness - 2 * recess))
+    result = result.cut(text.extrude(V(0, 0, recess + 0.01)))
+
+Part.show(result, "TrolleyToken")</code></pre>
+<!--/BEISPIEL-->
+</details>
+
+<p class="klein">Idea: teaching unit <i>CAD 1 – Einfache Körper erstellen</i> (F. Trittler, K. Meyer),
+<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a> (in German).</p>
+</main>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 - app/anleitung/*.html (Anleitung in NIT-CAD): als <pre><code>
 - docs/anleitung/*.md (Anleitung auf GitHub): als Codeblock mit Sprache
+- die englischen Seiten in den Unterordnern en/ bekommen die Beispiele aus app/beispiele/en
 
 Nach jeder Änderung an einem Beispiel einmal ausführen:   python dev/anleitung_beispiele.py
 """
@@ -18,11 +19,12 @@ SPRACHE = {".py": "python", ".scad": "openscad", ".json": "json"}
 def fill(page: Path) -> int:
     text = page.read_text(encoding="utf-8")
     markdown = page.suffix == ".md"
+    beispiele = APP / "beispiele" / ("en" if page.parent.name == "en" else "")
     count = 0
 
     def repl(m):
         nonlocal count
-        datei = APP / "beispiele" / m.group(2)
+        datei = beispiele / m.group(2)
         code = datei.read_text(encoding="utf-8").rstrip("\n")
         count += 1
         if markdown:
@@ -41,7 +43,10 @@ def fill(page: Path) -> int:
 
 
 if __name__ == "__main__":
-    seiten = sorted((APP / "anleitung").glob("*.html")) + sorted((ROOT / "docs" / "anleitung").glob("*.md"))
+    html_seiten, md_seiten = APP / "anleitung", ROOT / "docs" / "anleitung"
+    seiten = [p for ordner, muster in ((html_seiten, "*.html"), (html_seiten / "en", "*.html"),
+                                       (md_seiten, "*.md"), (md_seiten / "en", "*.md"))
+              for p in sorted(ordner.glob(muster))]
     for p in seiten:
         n = fill(p)
         if n:

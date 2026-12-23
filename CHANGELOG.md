@@ -6,6 +6,34 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.4.0] – 2026-12-23
+
+### Neu
+
+- **NIT-CAD auf Englisch:** Oberfläche, 3D-Ansicht, Meldungen, bebilderte Anleitung, alle Beispiele, die
+  Aufgabensammlung mit Musterlösungen, die Start-Anweisungen für die KI, die fünf Dialogpartner-Vorlagen, das
+  Abgabe-Paket mit Lernprotokoll und die technische Zeichnung gibt es jetzt in beiden Sprachen. In den englischen
+  Beispielen heißen auch die Parameter englisch (`diameter`, `thickness` …); die Körper sind dieselben.
+- **⚙ Optionen → Sprache / Language:** *Automatisch* folgt dem Betriebssystem (Deutsch, sonst Englisch), oder die
+  Sprache fest wählen. NIT-CAD startet nach dem Umstellen neu. Für die Schul-IT: `"language"` in `config.json`
+  (`auto`, `de`, `en`) oder die Umgebungsvariable `NITCAD_LANG`.
+- **Dokumentation auf Englisch:** [README.en.md](README.en.md) und [docs/anleitung/en](docs/anleitung/en/README.md),
+  auf jeder Seite ein Link zur anderen Sprache. Auch die Meldungen von `start.bat` und `start.sh` sind zweisprachig.
+
+### Geändert
+
+- Auf einem Rechner, dessen Betriebssystem nicht auf Deutsch eingestellt ist, startet NIT-CAD jetzt auf Englisch.
+  Zurück auf Deutsch: ⚙ Options → Sprache / Language → *Deutsch*.
+- Zahlenfelder zeigen das Dezimalzeichen passend zur Sprache von NIT-CAD (2,5 oder 2.5).
+- Einstellungsfenster: Auf kleinen Bildschirmen lässt sich der Inhalt scrollen, statt dass Texte abgeschnitten werden.
+
+### Behoben
+
+- Sicherheitsprüfung: Harmlose englische Namen wie `socket(…)` oder `connect(…)` in einer Konstruktion färben die
+  Leiste nicht mehr rot. Wirkliche Netzwerkbefehle (`import socket`, `socket.…(`, `.connect(`) werden weiter markiert.
+- Anleitung und Fenstertexte: einige veraltete Angaben berichtigt (Lasercutter „Umriss“, Lage der Bohrungen in der
+  technischen Zeichnung, Hilfe 2 in Aufgabe 6).
+
 ## [1.3.2] – 2026-12-14
 
 ### Behoben
@@ -284,7 +312,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.2...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.2.1...v1.3.0

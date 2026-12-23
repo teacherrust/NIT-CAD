@@ -1,6 +1,6 @@
 **Anleitung:** Übersicht · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
 [PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
-[Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
+[Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md) · [English](en/README.md)
 
 # So funktioniert NIT-CAD
 
@@ -11,7 +11,7 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
 > Dieselbe Anleitung steht in NIT-CAD unter **📖 Anleitung**. Dort laden Knöpfe die Beispiele direkt in den
 > richtigen Reiter.
 
-![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.3.2)
+![Das Fenster von NIT-CAD mit nummerierten Bereichen](../../app/anleitung/img/ueberblick.png?v=1.4.0)
 
 | Nr. | Bereich | Wozu? |
 |---|---|---|
@@ -40,7 +40,7 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
    kopierten Code. War der neue Code schlechter, bringt **↶ Zurück** den alten wieder. FreeCAD- und
    PythonSCAD-Code wird erst nach einem Klick auf **▶ Ausführen** gerechnet (siehe [Sicherheit](sicherheit.md)).
 
-   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.3.2)
+   ![Codeblock im Chat mit dem Knopf „In CAD übernehmen“](../../app/anleitung/img/chat_knopf.png?v=1.4.0)
 
 5. **Ansehen, Maße ändern, verbessern.**
    - Im Reiter **Parameter** stehen Schieberegler für alle Maße.
@@ -110,7 +110,7 @@ Ein Lasercutter schneidet flache Platten aus Sperrholz, Pappe oder Acryl. Er bra
 Zeichnung mit den Schnittlinien. **📁 Datei → ✂ Für den Lasercutter (SVG, DXF)** (auch im Pfeil-Menü am Knopf 🖨)
 macht daraus eine solche Zeichnung:
 
-- **Art:** *Schnitt an einer Stelle* schneidet das Modell durch, wie mit einem Messer. *Schatten* nimmt den ganzen
+- **Umriss:** *Schnitt an einer Stelle* schneidet das Modell durch, wie mit einem Messer. *Schatten* nimmt den ganzen
   Umriss, so wie das Teil von oben einen Schatten wirft. Das ist richtig für Teile mit Schrägen oder Fasen.
 - **Blickrichtung:** meist *von oben*. Für ein aufrecht konstruiertes Teil *von vorn* oder *von der Seite*.
 - **Schnitt bei:** am besten in der Mitte der Platte (so ist es voreingestellt). Mit dem Regler verschiebst du die

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBo
 import theme
 from config import IS_WIN
 from fem import FEM_MODES, NETZE, RICHTUNGEN, WERKSTOFFE, FemRunner
+from sprache import dezimal, t, tausender
 
 UEBERHOEHUNG = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]
 
@@ -37,8 +38,8 @@ def de(v: float, digits: int = 2) -> str:
     if v == 0:
         return "0"
     if abs(v) < 0.01:
-        return f"{v:.2e}".replace(".", ",")
-    return f"{v:.{digits}f}".replace(".", ",")
+        return dezimal(f"{v:.2e}")
+    return dezimal(f"{v:.{digits}f}")
 
 
 class FemPanel(QWidget):
@@ -62,10 +63,14 @@ class FemPanel(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self.stack)
 
-        off = QLabel("<p style='font-size:13px'><b>FEM – Festigkeit berechnen</b></p>"
-                     "<p>FEM gibt es in den Reitern <b>FreeCAD</b> und <b>SolidCraft</b>, weil dort echte Flächen "
-                     "entstehen (STEP). Gerechnet wird mit FreeCAD (Gmsh und CalculiX).</p>"
-                     "<p>OpenSCAD und PythonSCAD liefern nur ein Dreiecksnetz zum Drucken – das reicht für FEM nicht.</p>")
+        off = QLabel(t("<p style='font-size:13px'><b>FEM – Festigkeit berechnen</b></p>"
+                       "<p>FEM gibt es in den Reitern <b>FreeCAD</b> und <b>SolidCraft</b>, weil dort echte Flächen "
+                       "entstehen (STEP). Gerechnet wird mit FreeCAD (Gmsh und CalculiX).</p>"
+                       "<p>OpenSCAD und PythonSCAD liefern nur ein Dreiecksnetz zum Drucken – das reicht für FEM nicht.</p>",
+                       "<p style='font-size:13px'><b>FEM – calculating strength</b></p><p>FEM is available in the "
+                       "<b>FreeCAD</b> and <b>SolidCraft</b> tabs, because they create real faces (STEP). FreeCAD "
+                       "does the calculation (Gmsh and CalculiX).</p><p>OpenSCAD and PythonSCAD only give you a "
+                       "mesh of triangles for printing – that is not enough for FEM.</p>"))
         off.setWordWrap(True)
         off.setAlignment(Qt.AlignmentFlag.AlignTop)
         off.setContentsMargins(12, 10, 12, 10)
@@ -77,23 +82,27 @@ class FemPanel(QWidget):
         g.setHorizontalSpacing(8)
         g.setVerticalSpacing(6)
         r = 0
-        head = QLabel("<b>Festigkeit prüfen (FEM)</b> – wo wird mein Teil am stärksten belastet, hält es? "
-                      "<a href='guide:fem'>Anleitung FEM</a>")
+        head = QLabel(t("<b>Festigkeit prüfen (FEM)</b> – wo wird mein Teil am stärksten belastet, hält es? "
+                        "<a href='guide:fem'>Anleitung FEM</a>",
+                        "<b>Check strength (FEM)</b> – where is my part stressed most, will it hold? <a "
+                        "href='guide:fem'>FEM guide</a>"))
         head.setWordWrap(True)
         head.linkActivated.connect(lambda _: self.win.show_guide("fem"))
         g.addWidget(head, r, 0, 1, 4)
         r += 1
 
-        g.addWidget(QLabel("<b>1</b> Flächen:"), r, 0)
-        self.b_fix = QPushButton("📌 Einspannung wählen")
-        self.b_fix.setToolTip("Im 3D-Bild die Flächen anklicken, an denen das Teil festgehalten wird (blau).")
-        self.b_load = QPushButton("➜ Kraftfläche wählen")
-        self.b_load.setToolTip("Im 3D-Bild die Flächen anklicken, auf die die Kraft wirkt (rot).")
+        g.addWidget(QLabel(t("<b>1</b> Flächen:", "<b>1</b> Faces:")), r, 0)
+        self.b_fix = QPushButton(t("📌 Einspannung wählen", "📌 Choose fixed faces"))
+        self.b_fix.setToolTip(t("Im 3D-Bild die Flächen anklicken, an denen das Teil festgehalten wird (blau).",
+                                "In the 3D view, click the faces where the part is held in place (blue)."))
+        self.b_load = QPushButton(t("➜ Kraftfläche wählen", "➜ Choose load faces"))
+        self.b_load.setToolTip(t("Im 3D-Bild die Flächen anklicken, auf die die Kraft wirkt (rot).",
+                                 "In the 3D view, click the faces on which the force acts (red)."))
         for b in (self.b_fix, self.b_load):
             b.setCheckable(True)
         self.b_fix.clicked.connect(lambda on: self._pick("fixed" if on else None))
         self.b_load.clicked.connect(lambda on: self._pick("load" if on else None))
-        b_clear = QPushButton("Auswahl löschen")
+        b_clear = QPushButton(t("Auswahl löschen", "Clear selection"))
         b_clear.clicked.connect(self._clear_selection)
         g.addWidget(self.b_fix, r, 1)
         g.addWidget(self.b_load, r, 2)
@@ -104,13 +113,13 @@ class FemPanel(QWidget):
         g.addWidget(self.sel_label, r, 1, 1, 3)
         r += 1
 
-        g.addWidget(QLabel("<b>2</b> Kraft:"), r, 0)
+        g.addWidget(QLabel(t("<b>2</b> Kraft:", "<b>2</b> Force:")), r, 0)
         self.force = QDoubleSpinBox()
         self.force.setRange(0.01, 1e7)
         self.force.setDecimals(1)
         self.force.setValue(50)
         self.force.setSuffix(" N")
-        self.force.setToolTip("1 N ≈ Gewichtskraft von 100 g, 10 N ≈ 1 kg")
+        self.force.setToolTip(t("1 N ≈ Gewichtskraft von 100 g, 10 N ≈ 1 kg", "1 N ≈ weight of 100 g, 10 N ≈ 1 kg"))
         self.dir = QComboBox()
         for text, _ in RICHTUNGEN:
             self.dir.addItem(text)
@@ -119,7 +128,7 @@ class FemPanel(QWidget):
         g.addWidget(self.dir, r, 2, 1, 2)
         r += 1
 
-        g.addWidget(QLabel("<b>3</b> Werkstoff:"), r, 0)
+        g.addWidget(QLabel(t("<b>3</b> Werkstoff:", "<b>3</b> Material:")), r, 0)
         self.mat = QComboBox()
         for w in WERKSTOFFE:
             self.mat.addItem(w.name)
@@ -131,15 +140,15 @@ class FemPanel(QWidget):
         g.addWidget(self.mat_label, r, 2, 1, 2)
         r += 1
 
-        g.addWidget(QLabel("<b>4</b> Netz:"), r, 0)
+        g.addWidget(QLabel(t("<b>4</b> Netz:", "<b>4</b> Mesh:")), r, 0)
         self.mesh = QComboBox()
         for text, _ in NETZE:
             self.mesh.addItem(text)
         self.mesh.setCurrentIndex(1)
-        self.b_run = QPushButton("▶ FEM berechnen")
+        self.b_run = QPushButton(t("▶ FEM berechnen", "▶ Calculate FEM"))
         self.b_run.setStyleSheet("font-weight:600; padding:4px 14px;")
         self.b_run.clicked.connect(self.solve)
-        self.b_cancel = QPushButton("Abbrechen")
+        self.b_cancel = QPushButton(t("Abbrechen", "Cancel"))
         self.b_cancel.clicked.connect(lambda: self.runner.cancel())
         self.b_cancel.hide()
         g.addWidget(self.mesh, r, 1)
@@ -158,29 +167,31 @@ class FemPanel(QWidget):
         show = QWidget()
         sl = QHBoxLayout(show)
         sl.setContentsMargins(0, 0, 0, 0)
-        self.rb_vm = QRadioButton("Spannung")
-        self.rb_u = QRadioButton("Verschiebung")
+        self.rb_vm = QRadioButton(t("Spannung", "Stress"))
+        self.rb_u = QRadioButton(t("Verschiebung", "Displacement"))
         self.rb_vm.setChecked(True)
         grp = QButtonGroup(self)
         grp.addButton(self.rb_vm)
         grp.addButton(self.rb_u)
         self.rb_vm.toggled.connect(self._display_changed)
-        self.cb_limit = QCheckBox("rot = Festigkeit erreicht")
-        self.cb_limit.setToolTip("Farbskala endet bei der Festigkeit des Werkstoffs: rote Stellen würden versagen.")
+        self.cb_limit = QCheckBox(t("rot = Festigkeit erreicht", "red = strength reached"))
+        self.cb_limit.setToolTip(t("Farbskala endet bei der Festigkeit des Werkstoffs: rote Stellen würden versagen.",
+                                   "The colour scale ends at the strength of the material: red areas would fail."))
         self.cb_limit.toggled.connect(self._display_changed)
         self.scale = QSlider(Qt.Orientation.Horizontal)
         self.scale.setRange(0, len(UEBERHOEHUNG) - 1)
-        self.scale.setToolTip("Verformung überhöht darstellen (die echte Verformung ist meist winzig)")
+        self.scale.setToolTip(t("Verformung überhöht darstellen (die echte Verformung ist meist winzig)",
+                                "Exaggerate the deformation (the real deformation is usually tiny)"))
         self.scale.valueChanged.connect(self._display_changed)
         self.scale_label = QLabel()
-        b_model = QPushButton("Modell")
-        b_model.setToolTip("Zurück zur normalen Ansicht")
+        b_model = QPushButton(t("Modell", "Model"))
+        b_model.setToolTip(t("Zurück zur normalen Ansicht", "Back to the normal view"))
         b_model.clicked.connect(self.show_model)
-        sl.addWidget(QLabel("Anzeige:"))
+        sl.addWidget(QLabel(t("Anzeige:", "Show:")))
         sl.addWidget(self.rb_vm)
         sl.addWidget(self.rb_u)
         sl.addWidget(self.cb_limit)
-        sl.addWidget(QLabel("  Überhöhung:"))
+        sl.addWidget(QLabel(t("  Überhöhung:", "  Exaggeration:")))
         sl.addWidget(self.scale, 1)
         sl.addWidget(self.scale_label)
         sl.addWidget(b_model)
@@ -191,11 +202,13 @@ class FemPanel(QWidget):
         act = QWidget()
         al = QHBoxLayout(act)
         al.setContentsMargins(0, 0, 0, 0)
-        self.b_chat = QPushButton("💬 Ergebnis an den Chat")
-        self.b_chat.setToolTip("Zusammenfassung in das Chat-Eingabefeld einfügen, z. B. um Verbesserungen zu besprechen")
+        self.b_chat = QPushButton(t("💬 Ergebnis an den Chat", "💬 Result to chat"))
+        self.b_chat.setToolTip(t("Zusammenfassung in das Chat-Eingabefeld einfügen, z. B. um Verbesserungen zu besprechen",
+                                 "Put a summary into the input box of the chat, e.g. to discuss improvements"))
         self.b_chat.clicked.connect(self.send_to_chat)
-        self.b_fc = QPushButton("🧩 FEM in FreeCAD öffnen")
-        self.b_fc.setToolTip("Die ganze Analyse (Netz, Randbedingungen, Ergebnis) in FreeCAD ansehen")
+        self.b_fc = QPushButton(t("🧩 FEM in FreeCAD öffnen", "🧩 Open FEM in FreeCAD"))
+        self.b_fc.setToolTip(t("Die ganze Analyse (Netz, Randbedingungen, Ergebnis) in FreeCAD ansehen",
+                               "View the whole analysis (mesh, boundary conditions, result) in FreeCAD"))
         self.b_fc.clicked.connect(self.open_in_freecad)
         al.addWidget(self.b_chat)
         al.addWidget(self.b_fc)
@@ -271,10 +284,13 @@ class FemPanel(QWidget):
         model = self._model()
         fresh = bool(model and st.step == str(model.step_path))
         nf, nl = len(st.fixed), len(st.load)
-        txt = f"<span style='color:{theme.c('blue')}'>■</span> Einspannung: {nf} Fläche{'n' if nf != 1 else ''}" \
-              f" &nbsp; <span style='color:{theme.c('red2')}'>■</span> Kraft: {nl} Fläche{'n' if nl != 1 else ''}"
+        txt = t(f"<span style='color:{theme.c('blue')}'>■</span> Einspannung: {nf} Fläche{'n' if nf != 1 else ''}" \
+                f" &nbsp; <span style='color:{theme.c('red2')}'>■</span> Kraft: {nl} Fläche{'n' if nl != 1 else ''}",
+                f"<span style='color:{theme.c('blue')}'>■</span> Fixed: {nf} face{'s' if nf != 1 else ''} &nbsp; "
+                f"<span style='color:{theme.c('red2')}'>■</span> Load: {nl} face{'s' if nl != 1 else ''}")
         if (nf or nl) and model and not fresh:
-            txt += " &nbsp;<i>(Modell geändert – wird beim Rechnen neu zugeordnet)</i>"
+            txt += t(" &nbsp;<i>(Modell geändert – wird beim Rechnen neu zugeordnet)</i>",
+                     " &nbsp;<i>(model changed – will be matched again when calculating)</i>")
         self.sel_label.setText(txt)
         has_res = bool(st.result and model and st.result_step == str(model.step_path))
         self.show_row.setEnabled(has_res)
@@ -282,14 +298,20 @@ class FemPanel(QWidget):
         self.b_fc.setEnabled(has_res and bool(st.result.get("fcstd")) and bool(self._freecad() and self._freecad().gui))
         if not has_res:
             if not self._freecad():
-                self.result.setText("<b>FreeCAD fehlt.</b> FEM rechnet mit FreeCAD – bitte installieren oder über "
-                                    "❓ Hilfe → CAD-Programme als portable Version laden.")
+                self.result.setText(t("<b>FreeCAD fehlt.</b> FEM rechnet mit FreeCAD – bitte installieren oder über "
+                                      "❓ Hilfe → CAD-Programme als portable Version laden.",
+                                      "<b>FreeCAD is missing.</b> FEM uses FreeCAD for the calculation – please "
+                                      "install it or download it as a portable version under ❓ Help → CAD programs."))
             elif not model:
-                self.result.setText("Zuerst ein Modell berechnen (▶ Berechnen). Dann Einspannung und Kraftfläche "
-                                    "im 3D-Bild anklicken und „▶ FEM berechnen“.")
+                self.result.setText(t("Zuerst ein Modell berechnen (▶ Berechnen). Dann Einspannung und Kraftfläche "
+                                      "im 3D-Bild anklicken und „▶ FEM berechnen“.",
+                                      "Build a model first (▶ Build). Then click the fixed faces and the load "
+                                      "faces in the 3D view and press “▶ Calculate FEM”."))
             else:
-                self.result.setText("Einspannung (blau) und Kraftfläche (rot) im 3D-Bild anklicken, Kraft und "
-                                    "Werkstoff einstellen, dann „▶ FEM berechnen“.")
+                self.result.setText(t("Einspannung (blau) und Kraftfläche (rot) im 3D-Bild anklicken, Kraft und "
+                                      "Werkstoff einstellen, dann „▶ FEM berechnen“.",
+                                      "Click the fixed faces (blue) and the load faces (red) in the 3D view, set "
+                                      "force and material, then press “▶ Calculate FEM”."))
 
     def apply_theme(self):
         """Hell/Dunkel umgeschaltet: die farbigen Texte neu schreiben."""
@@ -303,7 +325,7 @@ class FemPanel(QWidget):
 
     def _update_mat_label(self):
         w = WERKSTOFFE[self.mat.currentIndex()]
-        self.mat_label.setText(f"E = {w.E:,.0f} N/mm², {w.R_name} ≈ {w.R:g} N/mm²".replace(",", "."))
+        self.mat_label.setText(f"E = {tausender(w.E)} N/mm², {w.R_name} ≈ {w.R:g} N/mm²")
         self.mat_label.setToolTip(w.hinweis)
         st = self.st
         if st and st.result:
@@ -331,19 +353,24 @@ class FemPanel(QWidget):
         st = self.st
         self.win.viewer.load_faces(st.faces_path, st.fixed, st.load, self._direction())
         self.win.viewer.set_pick(mode)
-        self.win._status("Flächen im 3D-Bild anklicken (nochmal klicken = abwählen). Drehen mit gedrückter Maus.", 8000)
+        self.win._status(t("Flächen im 3D-Bild anklicken (nochmal klicken = abwählen). Drehen mit gedrückter Maus.",
+                           "Click faces in the 3D view (click again = deselect). Rotate with the mouse button held "
+                           "down."), 8000)
 
     def _ensure_faces(self, then):
         """Flächen des aktuellen Modells laden (einmal je Modell), dann then() aufrufen."""
         st, model, fc = self.st, self._model(), self._freecad()
         if not model:
             self._pick(None, quiet=True)
-            QMessageBox.information(self, "FEM", "Zuerst ein Modell berechnen (▶ Berechnen).")
+            QMessageBox.information(self, "FEM", t("Zuerst ein Modell berechnen (▶ Berechnen).",
+                                                   "Build a model first (▶ Build)."))
             return
         if not fc:
             self._pick(None, quiet=True)
-            QMessageBox.warning(self, "FEM", "FEM rechnet mit FreeCAD. FreeCAD wurde nicht gefunden "
-                                "(❓ Hilfe → CAD-Programme).")
+            QMessageBox.warning(self, "FEM", t("FEM rechnet mit FreeCAD. FreeCAD wurde nicht gefunden "
+                                  "(❓ Hilfe → CAD-Programme).",
+                                               "FEM uses FreeCAD for the calculation. FreeCAD was not found (❓ "
+                                               "Help → CAD programs)."))
             return
         if st.step == str(model.step_path) and st.faces_path and st.faces_path.exists():
             then()
@@ -416,19 +443,24 @@ class FemPanel(QWidget):
             return
         if not (st.fixed and st.load):
             if not st.fixed and not st.load:
-                QMessageBox.information(self, "FEM", "Bitte zuerst die Einspannung (📌) und die Kraftfläche (➜) "
-                                        "im 3D-Bild anklicken.")
+                QMessageBox.information(self, "FEM", t("Bitte zuerst die Einspannung (📌) und die Kraftfläche (➜) "
+                                          "im 3D-Bild anklicken.",
+                                                       "Please click the fixed faces (📌) and the load faces (➜) in "
+                                                       "the 3D view first."))
             else:
-                QMessageBox.information(self, "FEM", "Es fehlt noch " + ("die Einspannung (📌)." if not st.fixed
-                                                                         else "die Kraftfläche (➜)."))
+                fehlt = (t("die Kraftfläche (➜).", "the load faces (➜).") if st.fixed
+                         else t("die Einspannung (📌).", "the fixed faces (📌)."))
+                QMessageBox.information(self, "FEM", t("Es fehlt noch ", "Still missing: ") + fehlt)
             return
         self._ensure_faces(self._solve_now)
 
     def _solve_now(self):
         st, model, fc = self.st, self._model(), self._freecad()
         if not (st.fixed and st.load):
-            QMessageBox.information(self, "FEM", "Die gewählten Flächen gibt es im geänderten Modell nicht mehr. "
-                                    "Bitte Einspannung und Kraftfläche neu wählen.")
+            QMessageBox.information(self, "FEM", t("Die gewählten Flächen gibt es im geänderten Modell nicht mehr. "
+                                      "Bitte Einspannung und Kraftfläche neu wählen.",
+                                                   "The selected faces no longer exist in the changed model. "
+                                                   "Please choose fixed faces and load faces again."))
             return
         self._pick(None, quiet=True)
         fcstd = self.runner.work / f"fem_{self.key}.FCStd"
@@ -441,10 +473,12 @@ class FemPanel(QWidget):
         self.b_run.setEnabled(False)
         self.b_cancel.show()
         if mode == "faces":
-            self.win._status("FEM: Flächen werden vorbereitet …", 0)
+            self.win._status(t("FEM: Flächen werden vorbereitet …", "FEM: preparing faces …"), 0)
         else:
-            self.result.setText("⏳ Netz erzeugen und rechnen … (je nach Teil und Netz einige Sekunden bis Minuten)")
-            self.win.viewer.set_banner("FEM: vernetzen und rechnen …", "busy")
+            self.result.setText(t("⏳ Netz erzeugen und rechnen … (je nach Teil und Netz einige Sekunden bis Minuten)",
+                                  "⏳ Creating the mesh and calculating … (a few seconds to minutes, depending on "
+                                  "part and mesh)"))
+            self.win.viewer.set_banner(t("FEM: vernetzen und rechnen …", "FEM: meshing and calculating …"), "busy")
 
     def _on_finished(self, mode: str, ok: bool, msg: str, data):
         self.b_run.setEnabled(True)
@@ -455,7 +489,8 @@ class FemPanel(QWidget):
             if not ok:
                 self._after_faces = None
                 self._pick(None, quiet=True)
-                QMessageBox.warning(self, "FEM", "Die Flächen konnten nicht vorbereitet werden:\n\n" + msg)
+                QMessageBox.warning(self, "FEM", t("Die Flächen konnten nicht vorbereitet werden:\n\n",
+                                                   "The faces could not be prepared:\n\n") + msg)
                 return
             faces = json.loads(Path(data).read_text(encoding="utf-8")).get("faces", [])
             if st.faces and (st.fixed or st.load):
@@ -468,7 +503,8 @@ class FemPanel(QWidget):
             return
         self.win.viewer.set_banner("", "")
         if not ok:
-            self.result.setText(f"<span style='color:{theme.c('red')}'><b>FEM fehlgeschlagen:</b> {msg}</span>")
+            self.result.setText(t(f"<span style='color:{theme.c('red')}'><b>FEM fehlgeschlagen:</b> {msg}</span>",
+                                  f"<span style='color:{theme.c('red')}'><b>FEM failed:</b> {msg}</span>"))
             return
         fcstd = self.runner.work / f"fem_{self.key}.FCStd"
         data["fcstd"] = str(fcstd) if fcstd.exists() else ""
@@ -482,7 +518,8 @@ class FemPanel(QWidget):
         self._refresh()
         self.win.viewer.load_fem(Path(data["path"]), "vm", self._scale_value(), 0)
         self._update_scale_label()
-        self.win._status(f"FEM fertig in {data.get('seconds_total', 0):.1f} s", 6000)
+        self.win._status(t(f"FEM fertig in {data.get('seconds_total', 0):.1f} s",
+                           f"FEM finished in {data.get('seconds_total', 0):.1f} s"), 6000)
 
     # ------------------------------------------------------------------ Ergebnis
     def _auto_scale(self, data) -> int:
@@ -509,7 +546,7 @@ class FemPanel(QWidget):
 
     def _update_scale_label(self):
         f = self._scale_value()
-        self.scale_label.setText("echt" if f == 1 else f"{f:,.0f}-fach".replace(",", "."))
+        self.scale_label.setText(t("echt", "real") if f == 1 else tausender(f) + t("-fach", "×"))
 
     def _display_changed(self, *_):
         self._update_scale_label()
@@ -522,12 +559,15 @@ class FemPanel(QWidget):
         w = WERKSTOFFE[self.mat.currentIndex()]
         smax = data["summary"]["vm_max"]
         S = w.R / smax if smax > 0 else float("inf")
-        need = 2.0 if "3D-Druck" in w.name or "Holz" in w.name else 1.5
+        need = w.sicher
         if S >= need:
-            return S, theme.c("green"), f"✔ ausreichend (empfohlen S ≥ {de(need, 1)})"
+            return S, theme.c("green"), t(f"✔ ausreichend (empfohlen S ≥ {de(need, 1)})",
+                                          f"✔ sufficient (recommended S ≥ {de(need, 1)})")
         if S >= 1:
-            return S, theme.c("orange"), f"⚠ knapp – empfohlen S ≥ {de(need, 1)}"
-        return S, theme.c("red"), "✖ das Teil versagt (bleibende Verformung oder Bruch)"
+            return S, theme.c("orange"), t(f"⚠ knapp – empfohlen S ≥ {de(need, 1)}",
+                                           f"⚠ tight – recommended S ≥ {de(need, 1)}")
+        return S, theme.c("red"), t("✖ das Teil versagt (bleibende Verformung oder Bruch)",
+                                    "✖ the part fails (permanent deformation or breakage)")
 
     def _summary_html(self, data) -> str:
         s = data["summary"]
@@ -537,20 +577,32 @@ class FemPanel(QWidget):
         p99 = s.get("vm_p99", 0)
         peak = ""
         if p99 and s["vm_max"] > 1.6 * p99:
-            peak = (f"<br><i>Die Spitze ist viel höher als im Rest des Teils (99 % der Knoten liegen unter "
-                    f"{de(p99)} N/mm²) – an scharfen Innenecken und direkt an der Einspannung überschätzt FEM die "
-                    f"Spannung (Singularität). Eine Rundung an der Ecke hilft auch dem echten Teil.</i>")
-        nodes = f"{s['nodes']:,}".replace(",", ".")
-        elems = f"{s['elements']:,}".replace(",", ".")
-        return (f"<b>Größte Vergleichsspannung</b> σ<sub>v,max</sub> = <b>{de(s['vm_max'])} N/mm²</b> "
-                f"(● im Bild, bei x = {de(x, 1)}, y = {de(y, 1)}, z = {de(z, 1)} mm)<br>"
-                f"<b>Größte Verschiebung</b> u<sub>max</sub> = <b>{de(s['u_max'], 3)} mm</b><br>"
-                f"<b>Sicherheit</b> S = {w.R_name} / σ<sub>v,max</sub> = {de(w.R, 0)} / {de(s['vm_max'])} = "
-                f"<b style='color:{col}'>{de(S, 1) if S < 1000 else '> 1000'}</b> "
-                f"<span style='color:{col}'>{verdict}</span><br>"
-                f"<span style='color:{theme.c('muted2')}'>Werkstoff {w.name} · Kraft {de(self.force.value(), 1)} N · "
-                f"Masse {de(s.get('mass_g', 0), 1)} g · Netz {nodes} Knoten, {elems} Elemente "
-                f"(Größe {de(s['element_size'], 1)} mm) · {de(data.get('seconds_total', s['seconds']), 1)} s</span>"
+            peak = (t(f"<br><i>Die Spitze ist viel höher als im Rest des Teils (99 % der Knoten liegen unter "
+                      f"{de(p99)} N/mm²) – an scharfen Innenecken und direkt an der Einspannung überschätzt FEM die "
+                      f"Spannung (Singularität). Eine Rundung an der Ecke hilft auch dem echten Teil.</i>",
+                      "<br><i>The peak is much higher than in the rest of the part (99 % of the nodes are below "
+                      f"{de(p99)} N/mm²) – at sharp inside corners and right at the fixed faces FEM overestimates "
+                      "the stress (singularity). A fillet at the corner also helps the real part.</i>"))
+        nodes = tausender(s['nodes'])
+        elems = tausender(s['elements'])
+        return (t(f"<b>Größte Vergleichsspannung</b> σ<sub>v,max</sub> = <b>{de(s['vm_max'])} N/mm²</b> "
+                  f"(● im Bild, bei x = {de(x, 1)}, y = {de(y, 1)}, z = {de(z, 1)} mm)<br>"
+                  f"<b>Größte Verschiebung</b> u<sub>max</sub> = <b>{de(s['u_max'], 3)} mm</b><br>"
+                  f"<b>Sicherheit</b> S = {w.R_name} / σ<sub>v,max</sub> = {de(w.R, 0)} / {de(s['vm_max'])} = "
+                  f"<b style='color:{col}'>{de(S, 1) if S < 1000 else '> 1000'}</b> "
+                  f"<span style='color:{col}'>{verdict}</span><br>"
+                  f"<span style='color:{theme.c('muted2')}'>Werkstoff {w.name} · Kraft {de(self.force.value(), 1)} N · "
+                  f"Masse {de(s.get('mass_g', 0), 1)} g · Netz {nodes} Knoten, {elems} Elemente "
+                  f"(Größe {de(s['element_size'], 1)} mm) · {de(data.get('seconds_total', s['seconds']), 1)} s</span>",
+                  f"<b>Largest equivalent stress</b> σ<sub>v,max</sub> = <b>{de(s['vm_max'])} N/mm²</b> (● in the "
+                  f"picture, at x = {de(x, 1)}, y = {de(y, 1)}, z = {de(z, 1)} mm)<br><b>Largest displacement</b> "
+                  f"u<sub>max</sub> = <b>{de(s['u_max'], 3)} mm</b><br><b>Safety factor</b> S = {w.R_name} / "
+                  f"σ<sub>v,max</sub> = {de(w.R, 0)} / {de(s['vm_max'])} = <b "
+                  f"style='color:{col}'>{de(S, 1) if S < 1000 else '> 1000'}</b> <span "
+                  f"style='color:{col}'>{verdict}</span><br><span style='color:{theme.c('muted2')}'>Material "
+                  f"{w.name} · force {de(self.force.value(), 1)} N · mass {de(s.get('mass_g', 0), 1)} g · mesh "
+                  f"{nodes} nodes, {elems} elements (size {de(s['element_size'], 1)} mm) · "
+                  f"{de(data.get('seconds_total', s['seconds']), 1)} s</span>")
                 + peak)
 
     def show_model(self):
@@ -565,17 +617,25 @@ class FemPanel(QWidget):
         w = WERKSTOFFE[self.mat.currentIndex()]
         S, _, verdict = self.safety(st.result)
         richt = self.dir.currentText()
-        return (f"Ich habe mein Bauteil mit FEM (FreeCAD, CalculiX) berechnet:\n"
-                f"- Werkstoff: {w.name} (E = {w.E:g} N/mm², {w.R_name} ≈ {w.R:g} N/mm²)\n"
-                f"- Einspannung: {len(st.fixed)} Fläche(n), Kraft {self.force.value():g} N auf {len(st.load)} "
-                f"Fläche(n), Richtung: {richt}\n"
-                f"- Größte Vergleichsspannung (von Mises): {s['vm_max']:.2f} N/mm² bei "
-                f"x = {s['vm_max_at'][0]:.1f}, y = {s['vm_max_at'][1]:.1f}, z = {s['vm_max_at'][2]:.1f} mm\n"
-                f"- Größte Verschiebung: {s['u_max']:.4f} mm\n"
-                f"- Sicherheit S = {S:.2f} ({verdict})\n\n"
-                f"Erkläre mir das Ergebnis kurz. Wie kann ich die Konstruktion verbessern, damit sie stabiler wird "
-                f"(oder Material spart), ohne die Funktion zu verändern? Gib danach den vollständigen geänderten "
-                f"Code aus.")
+        return (t(f"Ich habe mein Bauteil mit FEM (FreeCAD, CalculiX) berechnet:\n"
+                  f"- Werkstoff: {w.name} (E = {w.E:g} N/mm², {w.R_name} ≈ {w.R:g} N/mm²)\n"
+                  f"- Einspannung: {len(st.fixed)} Fläche(n), Kraft {self.force.value():g} N auf {len(st.load)} "
+                  f"Fläche(n), Richtung: {richt}\n"
+                  f"- Größte Vergleichsspannung (von Mises): {s['vm_max']:.2f} N/mm² bei "
+                  f"x = {s['vm_max_at'][0]:.1f}, y = {s['vm_max_at'][1]:.1f}, z = {s['vm_max_at'][2]:.1f} mm\n"
+                  f"- Größte Verschiebung: {s['u_max']:.4f} mm\n"
+                  f"- Sicherheit S = {S:.2f} ({verdict})\n\n"
+                  f"Erkläre mir das Ergebnis kurz. Wie kann ich die Konstruktion verbessern, damit sie stabiler wird "
+                  f"(oder Material spart), ohne die Funktion zu verändern? Gib danach den vollständigen geänderten "
+                  f"Code aus.",
+                  f"I have analysed my part with FEM (FreeCAD, CalculiX):\n- Material: {w.name} (E = {w.E:g} "
+                  f"N/mm², {w.R_name} ≈ {w.R:g} N/mm²)\n- Fixed: {len(st.fixed)} face(s), force "
+                  f"{self.force.value():g} N on {len(st.load)} face(s), direction: {richt}\n- Largest equivalent "
+                  f"stress (von Mises): {s['vm_max']:.2f} N/mm² at x = {s['vm_max_at'][0]:.1f}, y = "
+                  f"{s['vm_max_at'][1]:.1f}, z = {s['vm_max_at'][2]:.1f} mm\n- Largest displacement: "
+                  f"{s['u_max']:.4f} mm\n- Safety factor S = {S:.2f} ({verdict})\n\nExplain the result to me "
+                  "briefly. How can I improve the design so that it becomes stronger (or saves material) without "
+                  "changing what it does? Then give me the complete changed code."))
 
     def send_to_chat(self):
         text = self.report_text()
@@ -597,4 +657,4 @@ class FemPanel(QWidget):
             subprocess.Popen([fc.gui, str(target)], creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
         else:
             subprocess.Popen([fc.gui, str(target)], start_new_session=True)
-        self.win._status(f"FreeCAD wird geöffnet: {target}", 6000)
+        self.win._status(t(f"FreeCAD wird geöffnet: {target}", f"Opening FreeCAD: {target}"), 6000)

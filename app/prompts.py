@@ -1,4 +1,9 @@
-"""Textbausteine, die in den KI-Chat eingefügt werden (je Werkzeug eine Start-Anweisung)."""
+"""Textbausteine, die in den KI-Chat eingefügt werden (je Werkzeug eine Start-Anweisung).
+
+Die englischen Start-Anweisungen stehen in prompts_en.py.
+"""
+import prompts_en
+from sprache import englisch, t
 
 _REGELN_ENDE = """\
 5. Erkläre danach in 2–3 kurzen Sätzen, was der Code macht.
@@ -185,7 +190,10 @@ Regeln für deine Antworten:
 
 START = {"scad": START_OPENSCAD, "python": START_PYTHONSCAD, "freecad": START_FREECAD, "onshape": START_ONSHAPE,
          "solidcraft": START_SOLIDCRAFT}
-NAMES = {"scad": "OpenSCAD", "python": "PythonSCAD", "freecad": "FreeCAD-Python", "onshape": "Onshape-FeatureScript",
+if englisch():
+    START = prompts_en.START
+NAMES = {"scad": "OpenSCAD", "python": "PythonSCAD", "freecad": t("FreeCAD-Python", "FreeCAD Python"),
+         "onshape": t("Onshape-FeatureScript", "Onshape FeatureScript"),
          "solidcraft": "SolidCraft"}
 FENCES = {"scad": "openscad", "python": "python", "freecad": "python", "onshape": "featurescript",
           "solidcraft": "json"}
@@ -201,29 +209,41 @@ def error_report(result, lang: str) -> str:
     name = NAMES.get(lang, "CAD")
     lines = []
     for ln, msg in result.errors[:6]:
-        lines.append(f"- Zeile {ln}: {_eine_zeile(msg)}" if ln else f"- {_eine_zeile(msg)}")
+        lines.append(f"- {t('Zeile', 'Line')} {ln}: {_eine_zeile(msg)}" if ln else f"- {_eine_zeile(msg)}")
     for ln, msg in result.warnings[:4]:
-        lines.append(f"- Warnung{' Zeile ' + str(ln) if ln else ''}: {_eine_zeile(msg)}")
-    return (f"Mein {name}-Code lässt sich nicht berechnen. Meldungen:\n" + "\n".join(lines) +
-            "\n\nBitte korrigiere den Fehler und gib den vollständigen Code wieder in einem Codeblock aus.")
+        lines.append(t(f"- Warnung{' Zeile ' + str(ln) if ln else ''}: {_eine_zeile(msg)}",
+                       f"- Warning{' line ' + str(ln) if ln else ''}: {_eine_zeile(msg)}"))
+    return (t(f"Mein {name}-Code lässt sich nicht berechnen. Meldungen:\n",
+              f"My {name} code cannot be built. Messages:\n") + "\n".join(lines) +
+            t("\n\nBitte korrigiere den Fehler und gib den vollständigen Code wieder in einem Codeblock aus.",
+              "\n\nPlease correct the error and give me the complete code again in one code block."))
 
 
 def code_report(code: str, lang: str, size=None) -> str:
     fence = FENCES.get(lang, "")
     dims = ""
     if size:
-        dims = f" Das Modell ist aktuell {size[0]:.1f} × {size[1]:.1f} × {size[2]:.1f} mm groß."
-    return (f"Hier ist mein aktueller Stand (ich habe evtl. Parameter verändert).{dims}\n\n"
-            f"```{fence}\n{code.rstrip()}\n```\n\n")
+        dims = t(f" Das Modell ist aktuell {size[0]:.1f} × {size[1]:.1f} × {size[2]:.1f} mm groß.",
+                 f" The model is currently {size[0]:.1f} × {size[1]:.1f} × {size[2]:.1f} mm in size.")
+    return (t(f"Hier ist mein aktueller Stand (ich habe evtl. Parameter verändert).{dims}\n\n"
+              f"```{fence}\n{code.rstrip()}\n```\n\n",
+              "Here is where I am at the moment (I may have changed some "
+              f"parameters).{dims}\n\n```{fence}\n{code.rstrip()}\n```\n\n"))
 
 
 def explain_report(snippet: str, lang: str, first: int, last: int, focus: str = "") -> str:
     """„Erklär mir das“: Zeilen aus dem Editor, die die KI einfach erklären soll – ohne neuen Code."""
     name = NAMES.get(lang, "CAD")
     fence = FENCES.get(lang, "")
-    where = f"Zeile {first}" if first == last else f"die Zeilen {first} bis {last}"
-    extra = f"\n\nMich interessiert besonders dieser Teil: {focus}" if focus else ""
-    return (f"Erkläre mir bitte {where} aus meinem {name}-Code – einfach und kurz, so dass ich es verstehe:\n\n"
-            f"```{fence}\n{snippet.rstrip()}\n```{extra}\n\n"
-            "Was bewirkt jeder Teil, und was passiert am Modell, wenn ich die Zahlen darin ändere? "
-            "Gib dabei keinen neuen Code aus – ich möchte nur verstehen, was hier steht.")
+    where = t(f"Zeile {first}",
+              f"line {first}") if first == last else t(f"die Zeilen {first} bis {last}", f"lines {first} to {last}")
+    extra = t(f"\n\nMich interessiert besonders dieser Teil: {focus}",
+              f"\n\nI am particularly interested in this part: {focus}") if focus else ""
+    return (t(f"Erkläre mir bitte {where} aus meinem {name}-Code – einfach und kurz, so dass ich es verstehe:\n\n"
+              f"```{fence}\n{snippet.rstrip()}\n```{extra}\n\n"
+              "Was bewirkt jeder Teil, und was passiert am Modell, wenn ich die Zahlen darin ändere? "
+              "Gib dabei keinen neuen Code aus – ich möchte nur verstehen, was hier steht.",
+              f"Please explain {where} of my {name} code to me – simply and briefly, so that I can understand "
+              f"it:\n\n```{fence}\n{snippet.rstrip()}\n```{extra}\n\nWhat does each part do, and what happens to "
+              "the model if I change the numbers in it? Do not give me any new code – I just want to understand "
+              "what is written here."))

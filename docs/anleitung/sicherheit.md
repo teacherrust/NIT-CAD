@@ -1,6 +1,6 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
 [PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
-Sicherheit · [Lehrkräfte](lehrkraefte.md)
+Sicherheit · [Lehrkräfte](lehrkraefte.md) · [English](en/sicherheit.md)
 
 # Sicherheit
 
@@ -33,7 +33,7 @@ Vorher prüft NIT-CAD den Code auf Befehle, die eine Konstruktion nicht braucht:
 Findet NIT-CAD so etwas, wird die Leiste **rot**. Sie nennt die Zeilen, und die Zeilen werden im Code markiert.
 Wer trotzdem ausführt, muss das noch einmal bestätigen.
 
-![Rote Prüfleiste mit verdächtigen Zeilen](../../app/anleitung/img/sicherheit_rot.png?v=1.3.2)
+![Rote Prüfleiste mit verdächtigen Zeilen](../../app/anleitung/img/sicherheit_rot.png?v=1.4.0)
 
 > **Ehrlich gesagt:** Die Prüfung ist eine Hilfe, keine Sandbox. Wer es darauf anlegt, kann Python-Code so
 > verschleiern, dass keine Regel anschlägt. Der eigentliche Schutz ist, dass ein Mensch den Code ansieht und
@@ -54,7 +54,7 @@ Rechner alles, was das angemeldete Konto darf: Dateien löschen, Programme start
 KI kann sich irren, und ein eingefügter Text oder eine Webseite kann ihr schädlichen Code unterschieben. Der Klick
 auf **▶ Ausführen** gibt den Lernenden einen Moment zum Hinschauen, und die Prüfung markiert auffällige Befehle
 rot. Die SolidCraft-Datei-Befehle braucht eine Konstruktion nie, denn Speichern und Exportieren erledigt NIT-CAD
-selbst. Dieses Fenster erklärt das auch direkt in NIT-CAD.
+selbst. Das Fenster ⚙ Optionen erklärt das auch direkt in NIT-CAD.
 
 ## Onshape-Schlüssel
 

@@ -24,6 +24,7 @@ import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from sprache import t
 
 # FROZEN: mit dem Installer eingerichtet (PyInstaller). Dann liegen die Programmdateien in _internal/
 # neben NIT-CAD.exe, und der Programmordner ist oft schreibgeschützt (C:\Program Files).
@@ -61,12 +62,13 @@ def config_paths() -> tuple[Path | None, Path]:
 TOOL_NAMES = {"openscad": "OpenSCAD", "pythonscad": "PythonSCAD", "freecad": "FreeCAD", "solidcraft": "SolidCraft"}
 TOOL_KINDS = ("freecad", "solidcraft", "pythonscad", "openscad")
 
-# Fertige KI-Chat-Adressen für ⚙ Optionen: (Knopf, Adresse, Erklärung). Ein Klick trägt die Adresse ein.
+# Fertige KI-Chat-Adressen für ⚙ Optionen: (Knopf, Adresse, Erklärung deutsch/englisch). Ein Klick trägt die Adresse ein.
 CHAT_PRESETS = (
     ("AIS.chat", "https://app.ais-chat.schule",
-     "AIS.chat – Anmeldung mit dem Schul-Login (z. B. VIDIS)"),
+     ("AIS.chat – Anmeldung mit dem Schul-Login (z. B. VIDIS)", "AIS.chat – log in with the school login (e.g. VIDIS)")),
     ("fobizz", "https://app.fobizz.com/go",
-     "Schüler-Login von fobizz – die Lernenden geben den Code aus dem KI-Klassenraum der Lehrkraft ein"),
+     ("Schüler-Login von fobizz – die Lernenden geben den Code aus dem KI-Klassenraum der Lehrkraft ein",
+      "fobizz login for pupils – learners enter the code from the teacher’s AI classroom")),
 )
 
 DEFAULTS: dict = {
@@ -81,6 +83,8 @@ DEFAULTS: dict = {
     "work_dir": "",
     # Code aus der Zwischenablage automatisch übernehmen
     "auto_clipboard": True,
+    # Sprache: "auto" (Deutsch auf einem deutschen Betriebssystem, sonst Englisch), "de" oder "en" (sprache.py)
+    "language": "auto",
     # Farben: "auto" (wie das Betriebssystem), "light" (hell) oder "dark" (dunkel)
     "theme": "auto",
     # im Dunkelmodus auch KI-Chat und Webseiten abdunkeln
@@ -105,7 +109,8 @@ DEFAULTS: dict = {
 def _read_json(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
-        raise ValueError("Die Datei muss ein JSON-Objekt { … } enthalten.")
+        raise ValueError(t("Die Datei muss ein JSON-Objekt { … } enthalten.",
+                           "The file must contain a JSON object { … }."))
     return data
 
 
@@ -117,13 +122,15 @@ def load_config() -> dict:
         try:
             base.update(_read_json(school))
         except Exception as exc:  # fehlerhafte Vorgaben: ohne sie starten
-            print(f"Vorgaben {school} konnten nicht gelesen werden: {exc}", file=sys.stderr)
+            print(t(f"Vorgaben {school} konnten nicht gelesen werden: {exc}",
+                    f"The school’s default settings {school} could not be read: {exc}"), file=sys.stderr)
     cfg = dict(base)
     if own.exists():
         try:
             cfg.update(_read_json(own))
         except Exception as exc:  # fehlerhafte Datei nicht überschreiben, nur melden
-            print(f"config.json konnte nicht gelesen werden: {exc}", file=sys.stderr)
+            print(t(f"config.json konnte nicht gelesen werden: {exc}",
+                    f"config.json could not be read: {exc}"), file=sys.stderr)
             cfg["_config_error"] = str(exc)
     cfg["_base"] = base
     return cfg
@@ -180,9 +187,9 @@ class ToolInfo:
     def label(self) -> str:
         name = TOOL_NAMES[self.kind]
         if not self.ok:
-            return f"{name}: nicht gefunden"
+            return t(f"{name}: nicht gefunden", f"{name}: not found")
         extra = " · Manifold" if self.manifold else ""
-        port = " (portabel)" if self.source == "portabel" else ""
+        port = t(" (portabel)", " (portable)") if self.source == "portabel" else ""
         return f"{name} {self.version}{extra}{port}"
 
 

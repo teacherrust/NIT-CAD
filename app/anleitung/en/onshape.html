@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – Onshape</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../../icons/nitcad_64.png" alt="NIT-CAD logo">
+  <h1>Onshape tab <small>Example: shopping trolley token as FeatureScript</small></h1>
+</div>
+
+<div class="box ziel"><b>What this is about:</b> Onshape is a CAD program in the browser that many schools use. The AI
+writes <b>FeatureScript</b> for it. This is the programming language that Onshape uses to build its own tools. NIT-CAD
+sends the script to an Onshape document through the Onshape interface (API) and shows the result here in 3D.</div>
+
+<div class="box achtung"><b>Before you start:</b> A teacher has to enter an API key under <b>⚙ Options → Onshape</b>.
+Every build uses about 5 API calls. Education accounts have 2,500 calls per year.
+That is why NIT-CAD <b>never builds automatically</b> in this tab, only when you click <b>▶ Build</b>.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/onshape">Load the example into the tab</a>
+<a class="knopf hell" href="nitcad:start/onshape">💬 Start prompt to chat</a>
+<a class="knopf hell" href="nitcad:lehrer/onshape">🎓 Dialogue partner template</a></p>
+
+<figure>
+  <img src="img/onshape_reiter.png" alt="Onshape tab with the FeatureScript example">
+  <figcaption>The FeatureScript example in the Onshape tab. It is only built after you click ▶ Build.</figcaption>
+</figure>
+
+<h2>Two ways to Onshape</h2>
+<table>
+  <tr><th></th><th>Way A: FeatureScript in the Onshape tab</th><th>Way B: build in FreeCAD or SolidCraft, then send</th></tr>
+  <tr><td>How it works</td><td>AI writes FeatureScript → ▶ Build</td>
+      <td>Finish the part in FreeCAD/SolidCraft → <b>☁ Onshape → Send current model to Onshape</b></td></tr>
+  <tr><td>Cost</td><td>≈ 5 calls per build</td><td>≈ 3–6 calls, only once at the end</td></tr>
+  <tr><td>Result in Onshape</td><td>A feature whose code you can keep changing in Onshape</td>
+      <td>Imported part (STEP) with real faces</td></tr>
+  <tr><td>Recommendation</td><td>For courses that learn FeatureScript</td><td><b>For everyone else</b>: trying things out
+      costs nothing here</td></tr>
+</table>
+
+<h2>Step by step (way A)</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Prepare the AI and describe the part</h3>
+  <p><b>Onshape</b> tab → <b>💬 To chat → Start prompt for Onshape</b>. Then:</p>
+  <div class="prompt">Design a shopping trolley token (diameter 23.25 mm, thickness 2.33 mm) with a recess 0.5 mm deep
+  and a 2.5 mm rim. On the side there is a handle, 8 mm wide, with a loop (10 mm) and a 5 mm hole, 20 mm from the
+  centre. Give all dimensions as constants at the top of the code.</div>
+  <p class="klein">Text is awkward in FeatureScript. It is better to add the initials in Onshape with the
+  text tool of a sketch and then cut them out 0.5 mm deep. The teaching unit does it the same way.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Check and send</h3>
+  <p>After <span class="knopf gruen">▶ Send to CAD</span> the code is in the tab. NIT-CAD itself finds
+  obvious mistakes, such as missing brackets or Python code that got in by accident. This needs no API call. The code
+  is only sent to Onshape when you click <b>▶ Build</b>.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Look at the result</h3>
+  <p>NIT-CAD shows the part in 3D and reports errors from Onshape with the line number. With <b>☁ Onshape →
+  Open Onshape document in the browser</b> you can see the part in Onshape itself. It is in the document
+  <b>“NIT-CAD”</b> of the account that the key belongs to.</p>
+  <figure><img src="../img/onshape_ergebnis.png" alt="The trolley token, built by Onshape"><figcaption>Built by Onshape
+    and shown in NIT-CAD: 36.6 × 23.2 × 2.3 mm, the same as in the other tabs. This used 5 API calls.
+    </figcaption></figure>
+</div></div>
+
+<h2>Good to know</h2>
+<ul>
+  <li>NIT-CAD automatically sets the first line <code>FeatureScript 2600;</code> to the current Onshape version.</li>
+  <li>In FeatureScript, lengths always have a unit: <code>thickness * millimeter</code>.</li>
+  <li>The key stays protected on this computer: encrypted on Windows, in the system’s keychain on macOS and
+    Linux. For a class, it is best to use a separate school account.</li>
+</ul>
+
+<details>
+  <summary>The example code (FeatureScript)</summary>
+<!--BEISPIEL:chip_onshape.fs-->
+<pre><code>FeatureScript 2600;
+import(path : "onshape/std/geometry.fs", version : "2600.0");
+
+// Shopping trolley token with a loop for the key ring – Onshape (FeatureScript)
+// Idea: German teaching unit “CAD 1 – Einfache Körper erstellen” (F. Trittler, K. Meyer), cad1-os.nwt-online.de
+// In Onshape, the easiest way to add the initials is the text tool of a sketch.
+
+const diameter = 23.25;    // [20:0.05:30] Diameter of the token in mm (€1 coin: 23.25)
+const thickness = 2.33;    // [1.5:0.01:4] Thickness in mm (€1 coin: 2.33)
+const rim = 2.5;           // [1:0.5:5] Width of the rim around the recess in mm
+const recess = 0.5;        // [0.2:0.1:1] Depth of the recess in mm
+const distance = 20;       // [15:1:40] Distance from token centre to loop centre in mm
+const loop = 10;           // [6:0.5:16] Outer diameter of the loop in mm
+const hole_diameter = 5;   // [2:0.5:8] Hole for the key ring in mm
+const handle = 8;          // [4:0.5:12] Width of the handle in mm
+
+annotation { "Feature Type Name" : "Trolley token" }
+export const trolleyToken = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        // 1. token, 2. handle made of a rectangle and a circle
+        fCylinder(context, id + "token", {
+                "bottomCenter" : vector(0, 0, 0) * millimeter,
+                "topCenter" : vector(0, 0, thickness) * millimeter,
+                "radius" : diameter / 2 * millimeter
+        });
+        fCuboid(context, id + "handle", {
+                "corner1" : vector(diameter / 2 - rim, -handle / 2, 0) * millimeter,
+                "corner2" : vector(distance, handle / 2, thickness) * millimeter
+        });
+        fCylinder(context, id + "loop", {
+                "bottomCenter" : vector(distance, 0, 0) * millimeter,
+                "topCenter" : vector(distance, 0, thickness) * millimeter,
+                "radius" : loop / 2 * millimeter
+        });
+        const bodies = qUnion([qCreatedBy(id + "token", EntityType.BODY), qCreatedBy(id + "handle", EntityType.BODY),
+                               qCreatedBy(id + "loop", EntityType.BODY)]);
+        opBoolean(context, id + "join", {
+                "tools" : bodies,
+                "operationType" : BooleanOperationType.UNION
+        });
+
+        // 3. recess, 4. hole for the ring
+        fCylinder(context, id + "recess", {
+                "bottomCenter" : vector(0, 0, thickness - recess) * millimeter,
+                "topCenter" : vector(0, 0, thickness + 1) * millimeter,
+                "radius" : (diameter / 2 - rim) * millimeter
+        });
+        fCylinder(context, id + "hole", {
+                "bottomCenter" : vector(distance, 0, -1) * millimeter,
+                "topCenter" : vector(distance, 0, thickness + 1) * millimeter,
+                "radius" : hole_diameter / 2 * millimeter
+        });
+        opBoolean(context, id + "cut", {
+                "tools" : qUnion([qCreatedBy(id + "recess", EntityType.BODY), qCreatedBy(id + "hole", EntityType.BODY)]),
+                "targets" : bodies,
+                "operationType" : BooleanOperationType.SUBTRACTION
+        });
+    });</code></pre>
+<!--/BEISPIEL-->
+</details>
+
+<p class="klein">Idea: teaching unit <i>CAD 1 – Einfache Körper erstellen</i> (F. Trittler, K. Meyer),
+<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a> (in German).</p>
+</main>
+</body>
+</html>

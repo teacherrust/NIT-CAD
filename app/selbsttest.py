@@ -18,6 +18,7 @@ from einstellungen_dialog import SettingsDialog
 from fenster_basis import BEISPIELE
 from laser_dialog import LaserDialog
 from modes import BY_KEY
+from sprache import datei, t
 
 if TYPE_CHECKING:
     from main import MainWindow
@@ -60,16 +61,17 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
                 if key == "balken":
                     continue
                 win.set_mode(mode)
-                win.editor.set_code((APP_DIR / "beispiele" / name).read_text(encoding="utf-8"))
+                win.editor.set_code(datei(APP_DIR / "beispiele", name).read_text(encoding="utf-8"))
                 win._after_text_change()
                 check(win.mode_key == mode, f"Reiter {mode}")
                 check(len(win.params.params) > 0, f"Regler im Beispiel {name}")
             win.editor.request_explain()
-            check("Erkläre mir bitte" in QGuiApplication.clipboard().text(), "Erklär mir das")
+            check(t("Erkläre mir bitte",
+                    "Please explain") in QGuiApplication.clipboard().text(), t("Erklär mir das", "Explain this"))
             win.create_submission(tmp / "abgabe.zip", {"name": "Selbsttest", "verlauf": True, "protokoll": True})
             check((tmp / "abgabe.zip").is_file(), "Abgabe-Paket")
             with zipfile.ZipFile(tmp / "abgabe.zip") as z:
-                check(z.read("lernprotokoll.pdf")[:5] == b"%PDF-", "Lernprotokoll (PDF)")
+                check(z.read(t("lernprotokoll.pdf", "learning_log.pdf"))[:5] == b"%PDF-", "Lernprotokoll (PDF)")
             dlg = AbgabeDialog(win, win.mode.title, False, False, 0, win.submission_notes())
             dlg.close()
             laser_dlg = LaserDialog(win, _test_stl(tmp / "quader.stl"), "quader", tmp / "Laser")
@@ -78,12 +80,13 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
             laser_files = laser_dlg.speichern(tmp / "Laser" / "quader.svg", "beide")
             check([f.suffix for f in laser_files] == [".svg", ".dxf"] and all(f.is_file() for f in laser_files),
                   "Lasercutter: SVG und DXF")
-            check("20,0 × 10,0 mm" in laser_dlg.info.text(), "Lasercutter: Maße")
+            check(t("20,0 × 10,0 mm", "20.0 × 10.0 mm") in laser_dlg.info.text(), "Lasercutter: Maße")
             laser_dlg.art.setCurrentIndex(laser_dlg.art.findData("schatten"))
-            check("20,0 × 10,0 mm" in laser_dlg.info.text(), "Lasercutter: Schatten")
+            check(t("20,0 × 10,0 mm", "20.0 × 10.0 mm") in laser_dlg.info.text(), "Lasercutter: Schatten")
             laser_dlg.close()
             win._fill_print_menu()
-            check(any("Anderes Programm" in a.text() for a in win.print_menu.actions()), "Menü am Knopf 3D-Druck")
+            check(any(t("Anderes Programm",
+                        "another program") in a.text() for a in win.print_menu.actions()), "Menü am Knopf 3D-Druck")
             check(win.print_btn.text().startswith("🖨"), "Knopf 3D-Druck")
             SettingsDialog(win).close()
             win.show_help()
@@ -158,7 +161,7 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
 
         win.viewer.loaded.connect(loaded)
         win.renderer.finished.connect(failed)
-        win.load_code((APP_DIR / "beispiele" / name).read_text(encoding="utf-8"), "Beispiel", mode)
+        win.load_code(datei(APP_DIR / "beispiele", name).read_text(encoding="utf-8"), "Beispiel", mode)
 
     def timeout():
         errors.append("Zeitüberschreitung")

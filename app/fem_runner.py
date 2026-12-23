@@ -18,6 +18,11 @@ import traceback
 MESH_K = {"grob": (12, 1.0), "mittel": (22, 0.6), "fein": (35, 0.35)}   # (Teile der Diagonale, × dünnste Wand)
 
 
+def txt(deutsch, englisch):
+    """Text in der Sprache von NIT-CAD (wie sprache.t, hier ohne NIT-CAD im Suchpfad)."""
+    return englisch if os.environ.get("NITCAD_LANG") == "en" else deutsch
+
+
 def finish(code):
     sys.stdout.flush()
     sys.stderr.flush()
@@ -32,13 +37,15 @@ def load_solid(Part, step):
     shape = Part.read(step)
     solids = shape.Solids
     if not solids:
-        raise RuntimeError("Das Modell enthält keinen Volumenkörper.")
+        raise RuntimeError(txt("Das Modell enthält keinen Volumenkörper.", "The model does not contain a solid body."))
     if len(solids) == 1:
         return solids[0]
     fused = solids[0].fuse(solids[1:]).removeSplitter()
     if len(fused.Solids) != 1:
-        raise RuntimeError(f"Das Modell besteht aus {len(fused.Solids)} getrennten Körpern. Für FEM muss es ein "
-                           "zusammenhängendes Teil sein.")
+        raise RuntimeError(txt(f"Das Modell besteht aus {len(fused.Solids)} getrennten Körpern. Für FEM muss es ein "
+                               "zusammenhängendes Teil sein.",
+                               f"The model consists of {len(fused.Solids)} separate bodies. For FEM it has to be one "
+                               "connected part."))
     return fused.Solids[0]
 
 
@@ -76,7 +83,7 @@ def export_faces(Part, job):
            "volume": r4(solid.Volume)}
     with open(job["faces_out"], "w", encoding="utf-8") as fh:
         json.dump(out, fh, separators=(",", ":"))
-    say("INFO", f"{len(faces)} Flächen")
+    say("INFO", txt(f"{len(faces)} Flächen", f"{len(faces)} faces"))
 
 
 # ------------------------------------------------------------------ Rechnung
@@ -95,14 +102,19 @@ def run_gmsh(gmshtools, mesh, timeout):
         p = subprocess.run([tool.gmsh_bin, "-", geo], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=timeout, creationflags=flags)
     except subprocess.TimeoutExpired:
-        raise RuntimeError(f"Das Vernetzen dauert zu lange (über {timeout} s). Bitte „grob“ wählen oder sehr "
-                           "kleine Details (z. B. Schrift) für die Berechnung weglassen.")
+        raise RuntimeError(txt(f"Das Vernetzen dauert zu lange (über {timeout} s). Bitte „grob“ wählen oder sehr "
+                               "kleine Details (z. B. Schrift) für die Berechnung weglassen.",
+                               f"Meshing takes too long (over {timeout} s). Please choose “coarse” or leave out very "
+                               "small details (e.g. lettering) for the calculation."))
     except OSError as exc:
-        raise RuntimeError(f"Gmsh konnte nicht gestartet werden ({exc}). Gehört zu FreeCAD – evtl. unvollständig "
-                           "installiert.")
+        raise RuntimeError(txt(f"Gmsh konnte nicht gestartet werden ({exc}). Gehört zu FreeCAD – evtl. unvollständig "
+                               "installiert.",
+                               f"Gmsh could not be started ({exc}). It belongs to FreeCAD – perhaps the installation "
+                               "is incomplete."))
     if p.returncode != 0:
         tail = [ln for ln in (p.stdout + p.stderr).splitlines() if "rror" in ln][-2:]
-        raise RuntimeError("Das Netz konnte nicht erzeugt werden (Gmsh). " + " / ".join(tail))
+        raise RuntimeError(txt("Das Netz konnte nicht erzeugt werden (Gmsh). ",
+                               "The mesh could not be created (Gmsh). ") + " / ".join(tail))
     if hasattr(tool, "update_properties"):
         tool.update_properties()
     else:
@@ -121,9 +133,9 @@ def solve(App, Part, job):
     fixed = [i for i in job.get("fixed", []) if 0 <= i < nfaces]
     load = [i for i in job.get("load", []) if 0 <= i < nfaces]
     if not fixed:
-        raise RuntimeError("Keine Einspannung gewählt.")
+        raise RuntimeError(txt("Keine Einspannung gewählt.", "No fixed faces chosen."))
     if not load:
-        raise RuntimeError("Keine Kraftfläche gewählt.")
+        raise RuntimeError(txt("Keine Kraftfläche gewählt.", "No load faces chosen."))
 
     doc = App.newDocument("FEM")
     obj = doc.addObject("Part::Feature", "Teil")
@@ -196,11 +208,14 @@ def solve(App, Part, job):
     run_gmsh(gmshtools, mesh, int(job.get("mesh_timeout", 120)))
     fm = mesh.FemMesh
     if fm.VolumeCount == 0:
-        raise RuntimeError("Das Netz konnte nicht erzeugt werden (Gmsh).")
-    say("INFO", f"Netz: {fm.NodeCount} Knoten, {fm.VolumeCount} Elemente, Elementgröße {size:.2f} mm "
-                f"({time.time() - t1:.1f} s)")
+        raise RuntimeError(txt("Das Netz konnte nicht erzeugt werden (Gmsh).", "The mesh could not be created (Gmsh)."))
+    say("INFO", txt(f"Netz: {fm.NodeCount} Knoten, {fm.VolumeCount} Elemente, Elementgröße {size:.2f} mm "
+                    f"({time.time() - t1:.1f} s)",
+                    f"Mesh: {fm.NodeCount} nodes, {fm.VolumeCount} elements, element size {size:.2f} mm "
+                    f"({time.time() - t1:.1f} s)"))
     if fm.NodeCount > 400000:
-        raise RuntimeError("Das Netz ist zu fein (mehr als 400 000 Knoten). Bitte „grob“ oder „mittel“ wählen.")
+        raise RuntimeError(txt("Das Netz ist zu fein (mehr als 400 000 Knoten). Bitte „grob“ oder „mittel“ wählen.",
+                               "The mesh is too fine (more than 400 000 nodes). Please choose “coarse” or “medium”."))
 
     t2 = time.time()
     fea = ccxtools.FemToolsCcx(analysis, solver)
@@ -208,12 +223,15 @@ def solve(App, Part, job):
     ok = fea.run()
     res = [o for o in doc.Objects if o.isDerivedFrom("Fem::FemResultObject")]
     if not ok or not res or not res[0].vonMises:
-        txt = (getattr(fea, "ccx_stdout", "") or "") + (getattr(fea, "ccx_stderr", "") or "")
-        low = txt.lower()
+        ausgabe = (getattr(fea, "ccx_stdout", "") or "") + (getattr(fea, "ccx_stderr", "") or "")
+        low = ausgabe.lower()
         if "zero pivot" in low or "singular" in low or "nonpositive" in low:
-            raise RuntimeError("Das Teil ist nicht ausreichend eingespannt und kann sich frei bewegen. "
-                               "Mehr Flächen als Einspannung wählen.")
-        raise RuntimeError("CalculiX hat kein Ergebnis geliefert. " + txt.strip()[-300:])
+            raise RuntimeError(txt("Das Teil ist nicht ausreichend eingespannt und kann sich frei bewegen. "
+                                   "Mehr Flächen als Einspannung wählen.",
+                                   "The part is not held firmly enough and can move freely. Choose more faces as "
+                                   "fixed faces."))
+        raise RuntimeError(txt("CalculiX hat kein Ergebnis geliefert. ",
+                               "CalculiX did not return a result. ") + ausgabe.strip()[-300:])
     say("INFO", f"CalculiX: {time.time() - t2:.1f} s")
     r = res[0]
 
@@ -284,8 +302,10 @@ def solve(App, Part, job):
         try:
             doc.saveAs(job["fcstd_out"])
         except Exception as exc:
-            say("WARNING", f"FreeCAD-Datei konnte nicht gespeichert werden: {exc}")
-    say("INFO", f"größte Vergleichsspannung {smax:.2f} N/mm², größte Verschiebung {umax:.4f} mm")
+            say("WARNING", txt(f"FreeCAD-Datei konnte nicht gespeichert werden: {exc}",
+                               f"The FreeCAD file could not be saved: {exc}"))
+    say("INFO", txt(f"größte Vergleichsspannung {smax:.2f} N/mm², größte Verschiebung {umax:.4f} mm",
+                    f"largest equivalent stress {smax:.2f} N/mm², largest displacement {umax:.4f} mm"))
 
 
 def main():

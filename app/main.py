@@ -53,6 +53,7 @@ from fenster_leisten import LeistenMixin
 from fenster_updates import UpdateMixin
 from fenster_weitergeben import WeitergebenMixin
 from selbsttest import SELBSTTEST, run_selbsttest
+from sprache import bestimme, datei, dezimal, kuerzel, t, zahlenformat
 
 
 # ====================================================================== Hauptfenster
@@ -90,6 +91,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self._update_ready: tuple[updater.Update, Path] | None = None   # beim Schließen einspielen
         self._update_now = False             # nach dem Laden sofort einspielen (sonst beim Schließen)
         self._update_progress: QProgressDialog | None = None
+        self.neustart = False                # nach dem Schließen neu starten (Sprache gewechselt)
         self._help: HilfeDialog | None = None
         self._renders: dict[str, RenderResult] = {}
         self._ignore_clip = ""
@@ -175,7 +177,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.history_list = QListWidget()
         self.history_list.setIconSize(QSize(120, 90))
         self.history_list.setSpacing(2)
-        self.history_list.setToolTip("Doppelklick: diese Version wiederherstellen")
+        self.history_list.setToolTip(t("Doppelklick: diese Version wiederherstellen",
+                                       "Double-click: restore this version"))
         self.history_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
@@ -191,11 +194,13 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         cpl.addWidget(self.code_bar)
         cpl.addWidget(self.editor, 1)
         self.tabs.addTab(self.code_page, "Code")
-        self.tabs.addTab(self.params, "Parameter")
-        self.tabs.addTab(self.history_list, "Verlauf")
-        self.tabs.addTab(self.log, "Meldungen")
+        self.tabs.addTab(self.params, t("Parameter", "Parameters"))
+        self.tabs.addTab(self.history_list, t("Verlauf", "History"))
+        self.tabs.addTab(self.log, t("Meldungen", "Messages"))
         self.tabs.addTab(self.fem, "FEM")
-        self.tabs.setTabToolTip(4, "Festigkeit berechnen (Finite-Elemente-Methode, Oberstufe) – FreeCAD und SolidCraft")
+        self.tabs.setTabToolTip(4, t("Festigkeit berechnen (Finite-Elemente-Methode, Oberstufe) – FreeCAD und SolidCraft",
+                                     "Calculate strength (finite element method, upper school) – FreeCAD and "
+                                     "SolidCraft"))
 
         # gelbe Leiste: fremder Python-Code wartet auf Freigabe
         self.check_bar = QWidget()
@@ -205,8 +210,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.check_label = QLabel()
         self.check_label.setWordWrap(True)
         theme.style(self.check_label, "color:$warn_text; border:none;")
-        btn_run = QPushButton("▶ Ausführen")
-        btn_run.setToolTip("Code freigeben und berechnen (F5)")
+        btn_run = QPushButton(t("▶ Ausführen", "▶ Run"))
+        btn_run.setToolTip(t("Code freigeben und berechnen (F5)", "Approve the code and build the model (F5)"))
         theme.style(btn_run, "background:$btn_bg; color:$text; border:1px solid $warn_btn; padding:3px 12px;"
                              " font-weight:600;")
         btn_run.clicked.connect(lambda: self.render_now("Editor"))
@@ -222,9 +227,9 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.error_label.setWordWrap(True)
         theme.style(self.error_label, "color:$err_text; border:none;")
         self.error_label.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.error_label.setToolTip("Klicken: zur Fehlerzeile springen")
+        self.error_label.setToolTip(t("Klicken: zur Fehlerzeile springen", "Click: jump to the line with the error"))
         self.error_label.mousePressEvent = lambda e: self._goto_error()
-        btn_err = QPushButton("Fehler an Chat senden")
+        btn_err = QPushButton(t("Fehler an Chat senden", "Send error to chat"))
         theme.style(btn_err, "background:$btn_bg; color:$text; border:1px solid $err_line; padding:3px 10px;")
         btn_err.clicked.connect(self.send_error)
         eb.addWidget(self.error_label, 1)
@@ -280,15 +285,20 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
 
         self.onshape_label = QLabel()
         theme.style(self.onshape_label, "color:$muted2; padding-right:8px;")
-        self.onshape_label.setToolTip("Onshape-API-Aufrufe von NIT-CAD (Education: 2.500 pro Jahr)")
+        self.onshape_label.setToolTip(t("Onshape-API-Aufrufe von NIT-CAD (Education: 2.500 pro Jahr)",
+                                        "Onshape API calls made by NIT-CAD (Education: 2,500 per year)"))
         self.statusBar().addPermanentWidget(self.onshape_label)
-        self.tool_label = QLabel("Suche CAD-Programme …")
+        self.tool_label = QLabel(t("Suche CAD-Programme …", "Looking for CAD programs …"))
         theme.style(self.tool_label, "color:$muted2; padding-right:8px;")
         self.statusBar().addPermanentWidget(self.tool_label)
 
-    SIDES = [("chat", "💬", "KI-Chat", "Der KI-Chat (z. B. AIS.chat oder fobizz) – Code mit ▶ In CAD übernehmen holen"),
-             ("browser", "🌐", "Browser", "Ein normaler Browser mit Adresszeile (Strg+L), z. B. für Tutorials"),
-             ("guide", "📖", "Anleitung", "Bebilderte Anleitung zu jedem Reiter und zu FEM")]
+    SIDES = [("chat", "💬", t("KI-Chat",
+                             "AI chat"), t("Der KI-Chat (z. B. AIS.chat oder fobizz) – Code mit ▶ In CAD übernehmen holen",
+                                        "The AI chat (e.g. AIS.chat or fobizz) – fetch code with ▶ Send to CAD")),
+             ("browser", "🌐", "Browser", t("Ein normaler Browser mit Adresszeile (Strg+L), z. B. für Tutorials",
+                                           "A normal browser with an address bar (Ctrl+L), e.g. for tutorials")),
+             ("guide", "📖", t("Anleitung", "Guide"), t("Bebilderte Anleitung zu jedem Reiter und zu FEM",
+                                           "Illustrated guide to every tab and to FEM"))]
 
     def _build_sidebar(self) -> QWidget:
         bar = QWidget()
@@ -310,7 +320,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         if ICON.exists():
             logo.setPixmap(QPixmap(str(ICON)).scaled(46, 46, Qt.AspectRatioMode.KeepAspectRatio,
                                                     Qt.TransformationMode.SmoothTransformation))
-        logo.setToolTip(f"NIT-CAD {VERSION} – Konstruieren mit KI\n© {JAHR} {AUTOR} · {LIZENZ}-Lizenz")
+        logo.setToolTip(t(f"NIT-CAD {VERSION} – Konstruieren mit KI\n© {JAHR} {AUTOR} · {LIZENZ}-Lizenz",
+                          f"NIT-CAD {VERSION} – Designing with AI\n© {JAHR} {AUTOR} · {LIZENZ} licence"))
         name = QLabel("NIT-CAD")
         name.setAlignment(Qt.AlignmentFlag.AlignCenter)
         name.setStyleSheet("font-weight:700; font-size:11px; letter-spacing:0.5px;")
@@ -331,27 +342,34 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
 
         self.side_buttons: dict[str, QToolButton] = {}
         for key, icon, text, tip in self.SIDES:
-            b = side_button(icon, text, tip + "\n\nNochmal klicken: rechten Bereich ein-/ausblenden")
+            b = side_button(icon, text, tip + t("\n\nNochmal klicken: rechten Bereich ein-/ausblenden",
+                                                "\n\nClick again: show/hide the right-hand side"))
             b.setCheckable(True)
             b.clicked.connect(lambda _=False, k=key: self.set_side(k, toggle=True))
             self.side_buttons[key] = b
         v.addStretch(1)
-        teacher = side_button("🎓", "Lehrkräfte", "Kopiervorlagen für AIS.chat-Dialogpartner (ein Bot je Werkzeug)")
+        teacher = side_button("🎓", t("Lehrkräfte",
+                                     "Teachers"), t("Kopiervorlagen für AIS.chat-Dialogpartner (ein Bot je Werkzeug)",
+                                                   "Templates for AIS.chat dialogue partners (one bot per tool)"))
         teacher.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         tm = QMenu(teacher)
         for i, vorlage in enumerate(lehrer_vorlagen.VORLAGEN):
-            tm.addAction(f"Dialogpartner: {vorlage['titel']}", lambda i=i: self.open_template(i))
+            tm.addAction(t(f"Dialogpartner: {vorlage['titel']}",
+                           f"Dialogue partner: {vorlage['titel']}"), lambda i=i: self.open_template(i))
         fertig = [v for v in lehrer_vorlagen.VORLAGEN if v.get("link")]
         if fertig:
             tm.addSeparator()
             for vorlage in fertig:
-                name = dict(vorlage["felder"]).get("Name des Dialogpartners", vorlage["titel"])
-                tm.addAction(f"Fertig in AIS.chat öffnen: {name}",
+                name = dict(vorlage["felder"]).get(lehrer_vorlagen.FELD_NAME, vorlage["titel"])
+                tm.addAction(t(f"Fertig in AIS.chat öffnen: {name}", f"Open ready-made in AIS.chat: {name}"),
                              lambda u=vorlage["link"]: self.open_dialogpartner(u))
         teacher.setMenu(tm)
-        side_button("❓", "Hilfe", "CAD-Programme (portable Versionen laden) und Kurzanleitung").clicked.connect(
+        side_button("❓", t("Hilfe", "Help"), t("CAD-Programme (portable Versionen laden) und Kurzanleitung",
+                                    "CAD programs (download portable versions) and quick guide")).clicked.connect(
             lambda: self.show_help())
-        side_button("⚙", "Optionen", "Einstellungen: Programme, Chat-Adresse, Onshape-Schlüssel, Sicherheit"
+        side_button("⚙", t("Optionen",
+                           "Options"), t("Einstellungen: Programme, Chat-Adresse, Onshape-Schlüssel, Sicherheit",
+                                       "Settings: programs, chat address, Onshape key, security")
                     ).clicked.connect(self.open_settings)
         return bar
 
@@ -379,7 +397,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
     def _on_guide_action(self, what: str, value: str):
         if what == "beispiel" and value in BEISPIELE:
             mode, name = BEISPIELE[value]
-            code = (APP_DIR / "beispiele" / name).read_text(encoding="utf-8")
+            code = datei(APP_DIR / "beispiele", name).read_text(encoding="utf-8")
             self.load_code(code, "Beispiel", mode)
         elif what == "start" and value in prompts.START:
             self.set_side("chat")
@@ -396,7 +414,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             else:
                 name = BY_KEY[value].title if value in BY_KEY else value
                 idx = next((i for i, v in enumerate(lehrer_vorlagen.VORLAGEN)
-                            if v["titel"].startswith("Konstruktionspartner") and f"– {name} " in v["titel"]), 0)
+                            if v["titel"].startswith(t("Konstruktionspartner",
+                                                       "Design partner")) and f"– {name} " in v["titel"]), 0)
             self.open_template(min(idx, len(lehrer_vorlagen.VORLAGEN) - 1))
         elif what == "browser":
             self.set_side("browser")
@@ -418,7 +437,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.updater.failed.connect(self._on_update_failed)
         self.editor.explain.connect(self.send_explain)
         self.viewer.loaded.connect(self._on_model_loaded)
-        self.viewer.failed.connect(lambda m: self._status(f"3D-Ansicht: {m}", 8000))
+        self.viewer.failed.connect(lambda m: self._status(t(f"3D-Ansicht: {m}", f"3D view: {m}"), 8000))
         self.chat.code_received.connect(lambda code: self.load_code(code, "Chat"))
         self.chat.file_downloaded.connect(self._on_download)
         self.browser.code_received.connect(lambda code: self.load_code(code, "Browser"))
@@ -462,7 +481,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
 
     def redetect_tools(self):
         self._tools_ready = False
-        self.tool_label.setText("Suche CAD-Programme …")
+        self.tool_label.setText(t("Suche CAD-Programme …", "Looking for CAD programs …"))
         self._detect_tools()
 
     def tool_map(self) -> dict[str, ToolInfo]:
@@ -473,7 +492,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.tools = (o, p, f, sc)
         self.renderer.set_tools(o, p, f, sc)
         parts = [t.label for t in (o, p, f, sc) if t.ok]
-        self.tool_label.setText("  ·  ".join(parts) or "Kein CAD-Programm gefunden!")
+        self.tool_label.setText("  ·  ".join(parts) or t("Kein CAD-Programm gefunden!", "No CAD program found!"))
         first = not self._tools_ready
         self._tools_ready = True
         self._update_mode_tabs()
@@ -495,9 +514,12 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             missing = []
         if not missing:
             if not any(t.ok for t in tools.values()) and not self.onshape.configured:
-                QMessageBox.warning(self, APP, "Es wurde kein CAD-Programm gefunden und kein Onshape-Schlüssel "
-                                    "eingetragen.\n\nÜber ❓ Hilfe → CAD-Programme lässt sich eine portable "
-                                    "Version laden.")
+                QMessageBox.warning(self, APP, t("Es wurde kein CAD-Programm gefunden und kein Onshape-Schlüssel "
+                                      "eingetragen.\n\nÜber ❓ Hilfe → CAD-Programme lässt sich eine portable "
+                                      "Version laden.",
+                                                 "No CAD program was found and no Onshape key has been "
+                                                 "entered.\n\nYou can download a portable version under ❓ Help → "
+                                                 "CAD programs."))
             return
         dlg = DownloadOfferDialog(missing, tools, self)
         accepted = dlg.exec() == QDialog.DialogCode.Accepted
@@ -505,7 +527,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         if accepted and dlg.selected():
             self.start_portable(dlg.selected())
         else:
-            self._status("Portable Programme lassen sich später über ❓ Hilfe → CAD-Programme laden.", 8000)
+            self._status(t("Portable Programme lassen sich später über ❓ Hilfe → CAD-Programme laden.",
+                           "You can download portable programs later under ❓ Help → CAD programs."), 8000)
 
     def start_portable(self, kinds: list[str]):
         for k in kinds:
@@ -529,10 +552,13 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self._status(msg, 8000)
             self.redetect_tools()
         else:
-            self._status(f"{TOOL_NAMES[kind]}: Laden fehlgeschlagen", 8000)
-            QMessageBox.warning(self, APP, f"{TOOL_NAMES[kind]} konnte nicht geladen werden:\n\n{msg}\n\n"
-                                f"Alternative: von {RELEASE_PAGES[kind]} herunterladen und in den Ordner "
-                                f"„tools/{kind}“ entpacken.")
+            self._status(t(f"{TOOL_NAMES[kind]}: Laden fehlgeschlagen", f"{TOOL_NAMES[kind]}: download failed"), 8000)
+            QMessageBox.warning(self, APP, t(f"{TOOL_NAMES[kind]} konnte nicht geladen werden:\n\n{msg}\n\n"
+                                  f"Alternative: von {RELEASE_PAGES[kind]} herunterladen und in den Ordner "
+                                  f"„tools/{kind}“ entpacken.",
+                                             f"{TOOL_NAMES[kind]} could not be "
+                                             f"downloaded:\n\n{msg}\n\nAlternative: download it from "
+                                             f"{RELEASE_PAGES[kind]} and unpack it into the folder “tools/{kind}”."))
 
     def mode_available(self, key: str) -> bool:
         if key == "onshape":
@@ -543,19 +569,25 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         for i, m in enumerate(MODES):
             ok = self.mode_available(m.key)
             self.mode_bar.setTabTextColor(i, theme.qc("tab_ok") if ok else theme.qc("tab_off"))
-            tip = {"scad": "OpenSCAD-Code (.scad) – rechnet mit OpenSCAD oder PythonSCAD",
-                   "python": "PythonSCAD: OpenSCAD mit Python-Syntax",
-                   "freecad": "FreeCAD-Python-Skript (Part) – liefert auch STEP und FCStd",
-                   "onshape": "Onshape-FeatureScript über die API (kostet API-Aufrufe)",
-                   "solidcraft": "SolidCraft: parametrisches CAD mit JSON-Befehlen – liefert auch STEP"}[m.key]
-            self.mode_bar.setTabToolTip(i, tip + ("" if ok else f"\n\nNicht verfügbar: {m.missing_hint}") +
-                                        f"\n\nStrg+{i + 1}")
+            tip = {"scad": t("OpenSCAD-Code (.scad) – rechnet mit OpenSCAD oder PythonSCAD",
+                             "OpenSCAD code (.scad) – built with OpenSCAD or PythonSCAD"),
+                   "python": t("PythonSCAD: OpenSCAD mit Python-Syntax", "PythonSCAD: OpenSCAD with Python syntax"),
+                   "freecad": t("FreeCAD-Python-Skript (Part) – liefert auch STEP und FCStd",
+                                "FreeCAD Python script (Part) – also gives you STEP and FCStd"),
+                   "onshape": t("Onshape-FeatureScript über die API (kostet API-Aufrufe)",
+                                "Onshape FeatureScript via the API (uses up API calls)"),
+                   "solidcraft": t("SolidCraft: parametrisches CAD mit JSON-Befehlen – liefert auch STEP",
+                                   "SolidCraft: parametric CAD with JSON commands – also gives you STEP")}[m.key]
+            self.mode_bar.setTabToolTip(i, tip + ("" if ok else t(f"\n\nNicht verfügbar: {m.missing_hint}",
+                                                                  f"\n\nNot available: {m.missing_hint}")) +
+                                        t(f"\n\nStrg+{i + 1}", f"\n\nCtrl+{i + 1}"))
         self._update_onshape_label()
 
     def _update_onshape_label(self):
         if self.onshape.configured:
             today, total = self.onshape_store.counts()
-            self.onshape_label.setText(f"Onshape-API: heute {today} · gesamt {total}")
+            self.onshape_label.setText(t(f"Onshape-API: heute {today} · gesamt {total}",
+                                         f"Onshape API: today {today} · total {total}"))
         else:
             self.onshape_label.setText("")
 
@@ -585,11 +617,14 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self._update_title()
         self._update_undo()
         self.cb_live.setEnabled(m.live)
-        self.cb_live.setToolTip("Beim Tippen im Editor automatisch neu berechnen" if m.live else
-                                "Bei Onshape aus – jede Berechnung kostet API-Aufrufe.")
+        self.cb_live.setToolTip(t("Beim Tippen im Editor automatisch neu berechnen",
+                                  "Rebuild automatically while you type in the editor") if m.live else
+                                t("Bei Onshape aus – jede Berechnung kostet API-Aufrufe.",
+                                  "Off for Onshape – every build uses up API calls."))
         self._update_actions()
         if not self.renderer.busy and not self.onshape.busy:
-            self.act_render.setText("▶ Berechnen  ●" if st.dirty_params else "▶ Berechnen")
+            self.act_render.setText(t("▶ Berechnen  ●",
+                                      "▶ Build  ●") if st.dirty_params else t("▶ Berechnen", "▶ Build"))
         self.fem.set_mode(m.key)
         if not self.right.isHidden() and self.right.currentWidget() is self.guide:
             self.guide.follow_mode(m.key)
@@ -606,20 +641,25 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         if st.last_ok and st.last_ok.stl_path and st.last_ok.stl_path.exists():
             self.viewer.load_model(st.last_ok.stl_path, fit=True)
             if res and not res.ok and not res.cancelled:
-                self.viewer.set_banner("Fehler – angezeigt wird das letzte gültige Modell", "err")
+                self.viewer.set_banner(t("Fehler – angezeigt wird das letzte gültige Modell",
+                                         "Error – showing the last valid model"), "err")
             else:
                 self.viewer.set_banner("", "")
         else:
             self.viewer.clear()
             if not self.mode_available(m.key) and self._tools_ready:
-                self.viewer.set_banner(f"{m.title} nicht verfügbar: {m.missing_hint}", "err")
+                self.viewer.set_banner(t(f"{m.title} nicht verfügbar: {m.missing_hint}",
+                                         f"{m.title} not available: {m.missing_hint}"), "err")
             elif self.editor.toPlainText().strip() and m.live and self._tools_ready:
                 self.render_now("Sitzung")
             elif not self.editor.toPlainText().strip():
-                self.viewer.set_banner(f"{m.title}: Start-Anweisung über „💬 An Chat“ senden und Code aus dem "
-                                       f"Chat übernehmen – oder in der 📖 Anleitung das Beispiel laden.", "busy")
+                self.viewer.set_banner(t(f"{m.title}: Start-Anweisung über „💬 An Chat“ senden und Code aus dem "
+                                         f"Chat übernehmen – oder in der 📖 Anleitung das Beispiel laden.",
+                                         f"{m.title}: send the start prompt with “💬 To chat” and take the code "
+                                         "from the chat – or load the example in the 📖 guide."), "busy")
             elif m.key == "onshape":
-                self.viewer.set_banner("Onshape: mit ▶ Berechnen senden (≈ 5 API-Aufrufe)", "busy")
+                self.viewer.set_banner(t("Onshape: mit ▶ Berechnen senden (≈ 5 API-Aufrufe)",
+                                         "Onshape: send with ▶ Build (≈ 5 API calls)"), "busy")
 
     def _update_actions(self):
         key, st = self.mode_key, self.st
@@ -632,15 +672,17 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.print_btn.setVisible(has_model)
         self.viewer.place_corner()
         if key == "solidcraft":
-            self.act_freecad.setText("🧩 In SolidCraft öffnen")
+            self.act_freecad.setText(t("🧩 In SolidCraft öffnen", "🧩 Open in SolidCraft"))
             self.act_freecad.setEnabled(bool(ok and self.tool_map()["solidcraft"].gui))
         else:
-            self.act_freecad.setText("🧩 In FreeCAD öffnen")
+            self.act_freecad.setText(t("🧩 In FreeCAD öffnen", "🧩 Open in FreeCAD"))
             self.act_freecad.setEnabled(bool(ok and ok.fcstd_path))
         self.act_push.setEnabled(key != "onshape")
-        self.act_push.setText("Aktuelles Modell nach Onshape senden (STEP, echte Flächen) …"
+        self.act_push.setText(t("Aktuelles Modell nach Onshape senden (STEP, echte Flächen) …",
+                                "Send current model to Onshape (STEP, real faces) …")
                               if key in ("freecad", "solidcraft")
-                              else "Aktuelles Modell nach Onshape senden (STL, Netzkörper) …")
+                              else t("Aktuelles Modell nach Onshape senden (STL, Netzkörper) …",
+                                     "Send current model to Onshape (STL, mesh body) …"))
         self.act_open_onshape.setEnabled(bool(self.onshape.client.doc_url()))
 
     # ------------------------------------------------------------------ Code laden / berechnen
@@ -658,18 +700,23 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self._update_title()
         self.tabs.setCurrentWidget(self.code_page)
         if key == "onshape" and same and st.last_result and st.last_result.ok:
-            self._status("Dieser Code ist bereits in Onshape berechnet.", 4000)
+            self._status(t("Dieser Code ist bereits in Onshape berechnet.",
+                           "This code has already been built in Onshape."), 4000)
             return
-        where = f"Code übernommen → Reiter {self.mode.title}" + (" (automatisch erkannt)" if switched else "")
+        where = t(f"Code übernommen → Reiter {self.mode.title}",
+                  f"Code loaded → {self.mode.title} tab") + (t(" (automatisch erkannt)",
+                                                                   " (detected automatically)") if switched else "")
         if key == "onshape" and source != "Editor":
             # Jede Onshape-Berechnung kostet API-Aufrufe: nur auf ausdrücklichen Klick senden
             st.dirty_params = True
-            self.act_render.setText("▶ Berechnen  ●")
-            self.viewer.set_banner("Onshape: Code übernommen – mit ▶ Berechnen senden (≈ 5 API-Aufrufe)", "busy")
-            self._status(where + " – mit ▶ Berechnen an Onshape senden", 8000)
+            self.act_render.setText(t("▶ Berechnen  ●", "▶ Build  ●"))
+            self.viewer.set_banner(t("Onshape: Code übernommen – mit ▶ Berechnen senden (≈ 5 API-Aufrufe)",
+                                     "Onshape: code loaded – send it with ▶ Build (≈ 5 API calls)"), "busy")
+            self._status(where + t(" – mit ▶ Berechnen an Onshape senden", " – send it to Onshape with ▶ Build"), 8000)
             return
         if not self._accept_code(key, code, source):
-            self._status(where + " – noch nicht ausgeführt: bitte durchsehen und ▶ Ausführen", 8000)
+            self._status(where + t(" – noch nicht ausgeführt: bitte durchsehen und ▶ Ausführen",
+                                   " – not run yet: please look through it, then ▶ Run"), 8000)
             return
         self.render_now(source)
         self._status(where, 5000)
@@ -692,7 +739,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self.editor.set_markers([], st.findings)
             self._show_check_bar()
             self.error_bar.hide()
-            self.viewer.set_banner("Neuer Python-Code – erst durchsehen, dann ▶ Ausführen (F5)", "busy")
+            self.viewer.set_banner(t("Neuer Python-Code – erst durchsehen, dann ▶ Ausführen (F5)",
+                                     "New Python code – look through it first, then ▶ Run (F5)"), "busy")
         return False
 
     def _show_check_bar(self):
@@ -701,17 +749,23 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self.check_bar.hide()
             return
         if st.findings:
-            items = "<br>".join(f"Zeile {ln}: {html.escape(msg)}" for ln, msg in st.findings[:5])
-            more = f"<br>… und {len(st.findings) - 5} weitere" if len(st.findings) > 5 else ""
+            items = "<br>".join(t(f"Zeile {ln}: {html.escape(msg)}",
+                                  f"Line {ln}: {html.escape(msg)}") for ln, msg in st.findings[:5])
+            more = t(f"<br>… und {len(st.findings) - 5} weitere",
+                     f"<br>… and {len(st.findings) - 5} more") if len(st.findings) > 5 else ""
             self.check_label.setText(
-                "<b>⚠ Vorsicht: Dieser Code enthält Befehle, die eine Konstruktion nicht braucht.</b> "
-                "Nur ausführen, wenn klar ist, was sie tun – sonst die KI um Code ohne diese Befehle bitten.<br>"
+                t("<b>⚠ Vorsicht: Dieser Code enthält Befehle, die eine Konstruktion nicht braucht.</b> "
+                  "Nur ausführen, wenn klar ist, was sie tun – sonst die KI um Code ohne diese Befehle bitten.<br>",
+                  "<b>⚠ Careful: this code contains commands that a design does not need.</b> Only run it if you "
+                  "know what they do – otherwise ask the AI for code without these commands.<br>")
                 + items + more)
             theme.style(self.check_bar, "background:$err_bg; border-bottom:1px solid $err_line;")
         else:
             self.check_label.setText(
-                "<b>Neuer Python-Code – noch nicht ausgeführt.</b> Python-Code kann auf deine Dateien zugreifen, "
-                "deshalb führt NIT-CAD ihn erst aus, wenn du ihn kurz durchgesehen hast: <b>▶ Ausführen</b> (F5).")
+                t("<b>Neuer Python-Code – noch nicht ausgeführt.</b> Python-Code kann auf deine Dateien zugreifen, "
+                  "deshalb führt NIT-CAD ihn erst aus, wenn du ihn kurz durchgesehen hast: <b>▶ Ausführen</b> (F5).",
+                  "<b>New Python code – not run yet.</b> Python code can access your files, so NIT-CAD only runs "
+                  "it once you have had a quick look through it: <b>▶ Run</b> (F5)."))
             theme.style(self.check_bar, "background:$warn_bg; border-bottom:1px solid $warn_line;")
         self.check_bar.show()
 
@@ -741,13 +795,15 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         key = self.mode_key
         if key == "onshape":
             if not self.onshape.configured:
-                self.viewer.set_banner("Onshape: zuerst den API-Schlüssel unter ⚙ Optionen eintragen.", "err")
-                if QMessageBox.question(self, APP, "Für Onshape wird ein API-Schlüssel gebraucht.\n\n"
-                                        "Jetzt die Einstellungen öffnen?") == QMessageBox.StandardButton.Yes:
+                self.viewer.set_banner(t("Onshape: zuerst den API-Schlüssel unter ⚙ Optionen eintragen.",
+                                         "Onshape: enter the API key under ⚙ Options first."), "err")
+                if QMessageBox.question(self, APP, t("Für Onshape wird ein API-Schlüssel gebraucht.\n\n"
+                                          "Jetzt die Einstellungen öffnen?",
+                                                     "Onshape needs an API key.\n\nOpen the settings now?")) == QMessageBox.StandardButton.Yes:
                     self.open_settings()
                 return
             self.st.dirty_params = False
-            self.act_render.setText("▶ Berechnen")
+            self.act_render.setText(t("▶ Berechnen", "▶ Build"))
             self.onshape.render(code, key, source)
             return
         st = self.st
@@ -755,16 +811,18 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             if source != "Editor":
                 return      # Schieberegler, Live, Sitzung: erst nach Freigabe
             if st.findings and QMessageBox.warning(
-                    self, APP, "Dieser Code enthält auffällige Befehle:\n\n" +
-                    "\n".join(f"Zeile {ln}: {msg}" for ln, msg in st.findings[:8]) +
-                    "\n\nTrotzdem ausführen?", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    self, APP, t("Dieser Code enthält auffällige Befehle:\n\n",
+                                 "This code contains suspicious commands:\n\n") +
+                    "\n".join(t(f"Zeile {ln}: {msg}", f"Line {ln}: {msg}") for ln, msg in st.findings[:8]) +
+                    t("\n\nTrotzdem ausführen?",
+                      "\n\nRun it anyway?"), QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
                 return
             st.unconfirmed, st.findings = False, []
             self._show_check_bar()
             self.editor.set_markers([], [])
         if not self._tools_ready:
-            self._status("Suche noch nach den CAD-Programmen …", 3000)
+            self._status(t("Suche noch nach den CAD-Programmen …", "Still looking for the CAD programs …"), 3000)
             return
         self.renderer.include_dir = str(self.st.file.parent) if self.st.file else ""
         self.renderer.render(code, key, source)
@@ -773,18 +831,20 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         if self.mode_key == "onshape":
             if self.onshape.busy:
                 self.onshape.cancel()
-                self.act_render.setText("▶ Berechnen")
-                self.viewer.set_banner("Onshape-Ergebnis wird verworfen.", "")
+                self.act_render.setText(t("▶ Berechnen", "▶ Build"))
+                self.viewer.set_banner(t("Onshape-Ergebnis wird verworfen.",
+                                         "The Onshape result will be discarded."), "")
         else:
             self.renderer.cancel()
 
     def _on_render_started(self, tool: str):
-        self.act_render.setText("⏳ Berechne …")
-        self.viewer.set_banner(f"Berechne mit {tool} …  (Esc = abbrechen)", "busy")
-        self._status(f"Berechne mit {tool} …", 0)
+        self.act_render.setText(t("⏳ Berechne …", "⏳ Building …"))
+        self.viewer.set_banner(t(f"Berechne mit {tool} …  (Esc = abbrechen)",
+                                 f"Building with {tool} …  (Esc = cancel)"), "busy")
+        self._status(t(f"Berechne mit {tool} …", f"Building with {tool} …"), 0)
 
     def _on_render_finished(self, res: RenderResult):
-        self.act_render.setText("▶ Berechnen")
+        self.act_render.setText(t("▶ Berechnen", "▶ Build"))
         st = self.states.get(res.lang) or self.st
         st.last_result = res
         if res.ok:
@@ -806,40 +866,45 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self._renders[url] = res
             self.viewer.set_banner("", "")
             self._save_session()
-            warn = f"  ·  {len(res.warnings)} Warnung(en)" if res.warnings else ""
+            warn = t(f"  ·  {len(res.warnings)} Warnung(en)",
+                     f"  ·  {len(res.warnings)} warning(s)") if res.warnings else ""
             self._status(f"{res.summary()}{warn}", 6000)
         elif res.cancelled:
             self.viewer.set_banner("", "")
-            self._status("Berechnung abgebrochen.", 4000)
+            self._status(t("Berechnung abgebrochen.", "Build cancelled."), 4000)
         else:
-            self.viewer.set_banner("Fehler – angezeigt wird das letzte gültige Modell" if st.last_ok else
-                                   "Fehler – siehe unten", "err")
+            self.viewer.set_banner(t("Fehler – angezeigt wird das letzte gültige Modell",
+                                     "Error – showing the last valid model") if st.last_ok else
+                                   t("Fehler – siehe unten", "Error – see below"), "err")
             self.error_label.setText("⚠ " + res.summary())
             self.error_bar.show()
-            self._status("Fehler beim Berechnen", 6000)
+            self._status(t("Fehler beim Berechnen", "Error while building"), 6000)
 
     def _show_log(self, res: RenderResult | None):
         if res is None:
             self.log.setPlainText("")
-            self.tabs.setTabText(3, "Meldungen")
+            self.tabs.setTabText(3, t("Meldungen", "Messages"))
             return
         log = res.log.strip()
         if res.echos:
-            log += "\n\n--- Ausgaben ---\n" + "\n".join(res.echos)
+            log += t("\n\n--- Ausgaben ---\n", "\n\n--- Output ---\n") + "\n".join(res.echos)
         if res.errors and not log:
             log = "\n".join(m for _, m in res.errors)
         self.log.setPlainText(log or res.summary())
-        self.tabs.setTabText(3, "Meldungen ⚠" if (res.errors or res.warnings) else "Meldungen")
+        self.tabs.setTabText(3, t("Meldungen ⚠",
+                                  "Messages ⚠") if (res.errors or res.warnings) else t("Meldungen", "Messages"))
 
     def _on_model_loaded(self, msg: dict):
         self.st.stats = msg
         res = self._renders.pop(msg.get("url"), None)
         size = msg.get("size") or []
         if size:
-            dims = " × ".join(f"{v:.1f}".replace(".", ",") for v in size)
+            dims = " × ".join(dezimal(f"{v:.1f}") for v in size)
             took = f"  ·  {res.seconds:.1f} s" if res else ""
-            self._status(f"{dims} mm  ·  Volumen {msg.get('volume', 0) / 1000:.2f} cm³  ·  "
-                         f"{msg.get('triangles', 0)} Dreiecke{took}".replace(".", ","), 10000)
+            self._status(t(f"{dims} mm  ·  Volumen {msg.get('volume', 0) / 1000:.2f} cm³  ·  "
+                           f"{msg.get('triangles', 0)} Dreiecke{took}",
+                           f"{dims} mm  ·  Volume {msg.get('volume', 0) / 1000:.2f} cm³  ·  "
+                           f"{msg.get('triangles', 0)} triangles{took}").replace(".", t(",", ".")), 10000)
         if res is None:
             return
         version, _new = self.history.add(res.code, res.lang, res.source, size, msg.get("volume", 0.0))
@@ -862,7 +927,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
     def _after_text_change(self):
         self.params.update_from_code(self.editor.toPlainText(), self.mode_key)
         n = len(self.params.params)
-        self.tabs.setTabText(1, f"Parameter ({n})" if n else "Parameter")
+        self.tabs.setTabText(1, t(f"Parameter ({n})", f"Parameters ({n})") if n else t("Parameter", "Parameters"))
 
     def _on_param_changed(self, p, new_text: str):
         current = parse_params(self.editor.toPlainText(), self.mode_key)
@@ -882,8 +947,9 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self._param_timer.start()
         else:
             self.st.dirty_params = True
-            self.act_render.setText("▶ Berechnen  ●")
-            self.viewer.set_banner("Parameter geändert – mit ▶ Berechnen an Onshape senden (≈ 5 API-Aufrufe)", "busy")
+            self.act_render.setText(t("▶ Berechnen  ●", "▶ Build  ●"))
+            self.viewer.set_banner(t("Parameter geändert – mit ▶ Berechnen an Onshape senden (≈ 5 API-Aufrufe)",
+                                     "Parameter changed – send it to Onshape with ▶ Build (≈ 5 API calls)"), "busy")
 
     # ------------------------------------------------------------------ Verlauf
     def _refresh_history(self):
@@ -896,7 +962,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
                 item.setIcon(QIcon(QPixmap(str(tp))))
             item.setData(Qt.ItemDataRole.UserRole, v.nr)
             self.history_list.addItem(item)
-        self.tabs.setTabText(2, f"Verlauf ({len(versions)})" if versions else "Verlauf")
+        self.tabs.setTabText(2, t(f"Verlauf ({len(versions)})",
+                                  f"History ({len(versions)})") if versions else t("Verlauf", "History"))
 
     def _version_of(self, item):
         nr = item.data(Qt.ItemDataRole.UserRole)
@@ -915,7 +982,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         if self.mode.live:
             self.render_now(f"Verlauf v{v.nr}")
         else:
-            self.viewer.set_banner(f"Version v{v.nr} geladen – mit ▶ Berechnen an Onshape senden", "busy")
+            self.viewer.set_banner(t(f"Version v{v.nr} geladen – mit ▶ Berechnen an Onshape senden",
+                                     f"Version v{v.nr} loaded – send it to Onshape with ▶ Build"), "busy")
 
     def _history_menu(self, pos):
         item = self.history_list.itemAt(pos)
@@ -923,8 +991,9 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             return
         v = self._version_of(item)
         m = QMenu(self)
-        m.addAction("Wiederherstellen", lambda: self._restore_version(item))
-        m.addAction("Als Datei speichern …", lambda: self._save_text_as(self.history.code_of(v), v.lang))
+        m.addAction(t("Wiederherstellen", "Restore"), lambda: self._restore_version(item))
+        m.addAction(t("Als Datei speichern …",
+                      "Save as file …"), lambda: self._save_text_as(self.history.code_of(v), v.lang))
         m.exec(self.history_list.mapToGlobal(pos))
 
     # ------------------------------------------------------------------ Fehlerstelle im Code
@@ -961,18 +1030,31 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.cfg["theme"] = dlg.theme.currentData()
         self.cfg["web_dark"] = dlg.web_dark.isChecked()
         self.cfg["updates"] = dlg.updates.currentData()
+        self.cfg["language"] = dlg.sprache.currentData()
         theme.T.set_mode(self.cfg["theme"], self.cfg["web_dark"])
         self.renderer.solidcraft_allow_files = self.cfg["solidcraft_allow_files"]
         if "_config_error" in self.cfg:
-            QMessageBox.warning(self, APP, "config.json ist fehlerhaft und wird nicht überschrieben.")
+            QMessageBox.warning(self, APP, t("config.json ist fehlerhaft und wird nicht überschrieben.",
+                                             "config.json is damaged and will not be overwritten."))
         else:
             save_config(self.cfg)
         if self.cfg["chat_url"] != old_url:
             self.chat.set_home(self.cfg["chat_url"])
         self._tools_ready = False
-        self.tool_label.setText("Suche CAD-Programme …")
+        self.tool_label.setText(t("Suche CAD-Programme …", "Looking for CAD programs …"))
         self._update_mode_tabs()
         self._detect_tools()
+        if bestimme(self.cfg["language"]) != kuerzel() and "_config_error" not in self.cfg:
+            self._offer_restart()
+
+    def _offer_restart(self):
+        """Neue Sprache gewählt: Alle Texte stehen beim Start fest, also neu starten (Text in beiden Sprachen)."""
+        if QMessageBox.question(self, APP, "Die neue Sprache gilt nach einem Neustart. Dein Code bleibt erhalten. "
+                                "NIT-CAD jetzt neu starten?\n\n"
+                                "The new language takes effect after a restart. Your code is kept. "
+                                "Restart NIT-CAD now?") == QMessageBox.StandardButton.Yes:
+            self.neustart = True          # main() startet neu, wenn dieses Fenster ganz geschlossen ist
+            self.close()
 
     def _on_theme(self, dark: bool):
         """Hell/Dunkel umgeschaltet: alles nachfärben, was nicht über theme.style läuft."""
@@ -1073,6 +1155,7 @@ def main():
         except (AttributeError, OSError):
             pass
     app = QApplication(sys.argv)
+    zahlenformat()
     app.setStyle("Fusion")
     theme.init(app, cfg.get("theme", "auto"), bool(cfg.get("web_dark", True)))
     if ICON.exists():
@@ -1088,9 +1171,12 @@ def main():
     moved = umzug.migrate(APP, cfg)
     win = MainWindow(cfg)
     if moved:
-        win._status("Übernommen von „CAD-Werkbank“: " + ", ".join(moved), 10000)
+        win._status(t("Übernommen von „CAD-Werkbank“: ", "Taken over from “CAD-Werkbank”: ") + ", ".join(moved), 10000)
     win.show()
-    sys.exit(app.exec())
+    code = app.exec()
+    if win.neustart:
+        updater.restart()
+    sys.exit(code)
 
 
 if __name__ == "__main__":

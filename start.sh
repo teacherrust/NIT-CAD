@@ -14,6 +14,16 @@ set -u
 cd "$(dirname "$0")" || exit 1
 HIER="$(pwd)"
 
+# Meldungen auf Deutsch oder Englisch: NITCAD_LANG, sonst die Sprache des Systems (wie NIT-CAD selbst)
+SPRACHE="${NITCAD_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}"
+[ -z "$SPRACHE" ] && [ "$(uname -s)" = "Darwin" ] && SPRACHE="$(defaults read -g AppleLocale 2>/dev/null)"
+txt() {                                                     # txt "deutsch" "english"
+    case "$SPRACHE" in
+        de*) printf '%s\n' "$1" ;;
+        *)   printf '%s\n' "$2" ;;
+    esac
+}
+
 # eigener Ordner je Betriebssystem, damit ein gemeinsamer Ordner (USB-Stick, Netzlaufwerk)
 # nicht mit der Windows-Umgebung (.venv) kollidiert
 VENV=".venv-$(uname -s | tr '[:upper:]' '[:lower:]')"
@@ -65,7 +75,7 @@ fehler() {
     for zeile in "$@"; do echo "$zeile"; done
     if [ "${NITCAD_IM_TERMINAL:-}" = "1" ]; then
         echo
-        read -r -p "Zum Schließen Enter drücken ..." _
+        read -r -p "$(txt "Zum Schließen Enter drücken ..." "Press Enter to close ...")" _
     fi
     exit 1
 }
@@ -79,7 +89,8 @@ menue_eintragen() {
 [Desktop Entry]
 Type=Application
 Name=NIT-CAD
-Comment=Konstruieren mit KI – sofort in 3D
+Comment=Design with AI – instantly in 3D
+Comment[de]=Konstruieren mit KI – sofort in 3D
 Exec=bash "$HIER/start.sh"
 Path=$HIER
 Icon=$HIER/app/icons/nitcad_256.png
@@ -89,8 +100,10 @@ StartupWMClass=NIT-CAD
 EOF
     chmod +x "$ziel/nit-cad.desktop" 2>/dev/null
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$ziel" >/dev/null 2>&1
-    echo "NIT-CAD steht jetzt im App-Menü (Suche: NIT-CAD)."
-    echo "Wird der Ordner verschoben, einfach noch einmal  bash start.sh menue  ausführen."
+    txt "NIT-CAD steht jetzt im App-Menü (Suche: NIT-CAD)." \
+        "NIT-CAD is now in the app menu (search for: NIT-CAD)."
+    txt "Wird der Ordner verschoben, einfach noch einmal  bash start.sh menue  ausführen." \
+        "If you move the folder, simply run  bash start.sh menue  again."
 }
 
 PY=""
@@ -118,11 +131,12 @@ fi
 
 if [ -z "$PY" ]; then
     if [ "$(uname -s)" = "Darwin" ]; then
-        fehler "Python 3.10 oder neuer wurde nicht gefunden." \
-               "Bitte von https://www.python.org/downloads/ installieren (oder: brew install python@3.13)."
+        fehler "$(txt "Python 3.10 oder neuer wurde nicht gefunden." "Python 3.10 or newer was not found.")" \
+               "$(txt "Bitte von https://www.python.org/downloads/ installieren (oder: brew install python@3.13)." \
+                      "Please install it from https://www.python.org/downloads/ (or: brew install python@3.13).")"
     else
-        fehler "Python 3.10 oder neuer wurde nicht gefunden." \
-               "Bitte installieren:  sudo apt install python3 python3-venv"
+        fehler "$(txt "Python 3.10 oder neuer wurde nicht gefunden." "Python 3.10 or newer was not found.")" \
+               "$(txt "Bitte installieren:" "Please install it:")  sudo apt install python3 python3-venv"
     fi
 fi
 
@@ -131,22 +145,30 @@ fi
 if xcb_cursor_fehlt; then
     if wayland_sitzung; then
         [ -z "${QT_QPA_PLATFORM:-}" ] && export QT_QPA_PLATFORM="wayland;xcb"
-        echo "Hinweis: Die Bibliothek libxcb-cursor0 fehlt. NIT-CAD startet deshalb direkt unter Wayland."
-        echo "         Falls das Fenster nicht erscheint:  sudo apt install libxcb-cursor0"
+        txt "Hinweis: Die Bibliothek libxcb-cursor0 fehlt. NIT-CAD startet deshalb direkt unter Wayland." \
+            "Note: The library libxcb-cursor0 is missing. NIT-CAD therefore starts directly on Wayland."
+        txt "         Falls das Fenster nicht erscheint:  sudo apt install libxcb-cursor0" \
+            "      If the window does not appear:  sudo apt install libxcb-cursor0"
     else
-        fehler "Es fehlt die Bibliothek libxcb-cursor0 – ohne sie kann das Fenster nicht starten." \
-               "Bitte einmal im Terminal eingeben (danach NIT-CAD neu starten):" \
+        fehler "$(txt "Es fehlt die Bibliothek libxcb-cursor0 – ohne sie kann das Fenster nicht starten." \
+                      "The library libxcb-cursor0 is missing – the window cannot start without it.")" \
+               "$(txt "Bitte einmal im Terminal eingeben (danach NIT-CAD neu starten):" \
+                      "Please enter this once in a terminal (then start NIT-CAD again):")" \
                "    sudo apt install libxcb-cursor0" \
-               "Ohne Administratorrechte: die Schul-IT darum bitten."
+               "$(txt "Ohne Administratorrechte: die Schul-IT darum bitten." \
+                      "Without administrator rights: ask your school's IT staff to do it.")"
     fi
 fi
 
 if [ ! -x "$VENV/bin/python" ]; then
-    echo "Ersteinrichtung – bitte warten, das dauert ein paar Minuten ..."
+    txt "Ersteinrichtung – bitte warten, das dauert ein paar Minuten ..." \
+        "First-time setup – please wait, this takes a few minutes ..."
     if ! "$PY" -m venv "$VENV"; then
         rm -rf "$VENV"
-        fehler "Die Python-Umgebung konnte nicht angelegt werden." \
-               "Unter Debian/Ubuntu fehlt oft das Paket python3-venv:" \
+        fehler "$(txt "Die Python-Umgebung konnte nicht angelegt werden." \
+                      "The Python environment could not be created.")" \
+               "$(txt "Unter Debian/Ubuntu fehlt oft das Paket python3-venv:" \
+                      "On Debian/Ubuntu the package python3-venv is often missing:")" \
                "    sudo apt install python3-venv"
     fi
 fi
@@ -157,13 +179,14 @@ PAKETE="${NITCAD_PAKETE:-}"
 [ -z "$PAKETE" ] && [ -d "pakete" ] && PAKETE="$HIER/pakete"
 [ -z "$PAKETE" ] && [ -f "$VENV/.pakete" ] && PAKETE="$(cat "$VENV/.pakete")"
 if [ -n "$PAKETE" ] && [ ! -d "$PAKETE" ]; then
-    fehler "Den Paket-Ordner gibt es nicht:" "    $PAKETE"
+    fehler "$(txt "Den Paket-Ordner gibt es nicht:" "The package folder does not exist:")" "    $PAKETE"
 fi
 
 # Pakete beim ersten Start und nach jeder Änderung von requirements.txt installieren
 if ! cmp -s requirements.txt "$VENV/.requirements.txt" 2>/dev/null; then
     if [ -n "$PAKETE" ]; then
-        echo "Installiere die Pakete aus dem Ordner (ohne Internet):"
+        txt "Installiere die Pakete aus dem Ordner (ohne Internet):" \
+            "Installing the packages from the folder (without internet):"
         echo "    $PAKETE"
         # in Teilen gelieferte Pakete zusammensetzen (in den Umgebungsordner, der Paket-Ordner bleibt unverändert)
         TEILE="$VENV/.pakete-teile"
@@ -172,9 +195,10 @@ if ! cmp -s requirements.txt "$VENV/.requirements.txt" 2>/dev/null; then
         for erster in "$PAKETE"/*.teil00; do
             [ -e "$erster" ] || continue
             name="$(basename "${erster%.teil00}")"
-            echo "  setze zusammen: $name"
+            txt "  setze zusammen: $name" "  joining: $name"
             if ! cat "${erster%.teil00}".teil[0-9][0-9] > "$TEILE/$name"; then
-                fehler "Die Teile von $name ließen sich nicht zusammensetzen (Speicherplatz?)."
+                fehler "$(txt "Die Teile von $name ließen sich nicht zusammensetzen (Speicherplatz?)." \
+                              "The parts of $name could not be joined (disk space?).")"
             fi
         done
         if "$VENV/bin/python" -m pip install --no-index --find-links "$PAKETE" --find-links "$TEILE" \
@@ -183,23 +207,30 @@ if ! cmp -s requirements.txt "$VENV/.requirements.txt" 2>/dev/null; then
             printf '%s' "$PAKETE" > "$VENV/.pakete"
             rm -rf "$TEILE"
         else
-            fehler "Die Pakete konnten nicht aus dem Ordner installiert werden." \
-                   "Im Ordner fehlt ein Paket oder es passt nicht zu dieser Python-Version ($("$PY" -V 2>&1))." \
-                   "Welches, steht oben in der Meldung von pip (\"No matching distribution found for …\")."
+            VERSION="$("$PY" -V 2>&1)"
+            fehler "$(txt "Die Pakete konnten nicht aus dem Ordner installiert werden." \
+                          "The packages could not be installed from the folder.")" \
+                   "$(txt "Im Ordner fehlt ein Paket oder es passt nicht zu dieser Python-Version ($VERSION)." \
+                          "A package is missing in the folder or does not fit this Python version ($VERSION).")" \
+                   "$(txt "Welches, steht oben in der Meldung von pip (\"No matching distribution found for …\")." \
+                          "The message from pip above says which one (\"No matching distribution found for …\").")"
         fi
     else
-        echo "Lade die Pakete aus dem Internet ..."
+        txt "Lade die Pakete aus dem Internet ..." "Downloading the packages from the internet ..."
         "$VENV/bin/python" -m pip install --upgrade pip >/dev/null 2>&1
         if "$VENV/bin/python" -m pip install -r requirements.txt; then
             cp requirements.txt "$VENV/.requirements.txt"
         else
-            fehler "Die Pakete konnten nicht aus dem Internet geladen werden." \
-                   "Ist der Rechner online? Manche Schulnetze sperren den pip-Server (files.pythonhosted.org)." \
-                   "Dann die Pakete als .whl-Dateien in den Ordner \"pakete\" neben start.sh legen" \
-                   "und start.sh noch einmal starten."
+            fehler "$(txt "Die Pakete konnten nicht aus dem Internet geladen werden." \
+                          "The packages could not be downloaded from the internet.")" \
+                   "$(txt "Ist der Rechner online? Manche Schulnetze sperren den pip-Server (files.pythonhosted.org)." \
+                          "Is the computer online? Some school networks block the pip server (files.pythonhosted.org).")" \
+                   "$(txt "Dann die Pakete als .whl-Dateien in den Ordner \"pakete\" neben start.sh legen" \
+                          "Then put the packages as .whl files into the folder \"pakete\" next to start.sh")" \
+                   "$(txt "und start.sh noch einmal starten." "and run start.sh again.")"
         fi
     fi
-    echo "Einrichtung fertig."
+    txt "Einrichtung fertig." "Setup finished."
 fi
 
 if [ "${1:-}" = "debug" ]; then
@@ -209,7 +240,7 @@ fi
 # Die Ausgaben gehen in eine Datei. Beendet sich NIT-CAD gleich wieder, bleibt das Terminal mit der Meldung offen.
 if [ "${NITCAD_IM_TERMINAL:-}" = "1" ]; then
     LOG="$VENV/letzter-start.log"
-    echo "NIT-CAD startet. Dieses Fenster schließt sich gleich."
+    txt "NIT-CAD startet. Dieses Fenster schließt sich gleich." "NIT-CAD is starting. This window will close shortly."
     setsid nohup "$VENV/bin/python" app/main.py "$@" >"$LOG" 2>&1 </dev/null &
     PID=$!
     sleep 4
@@ -218,9 +249,10 @@ if [ "${NITCAD_IM_TERMINAL:-}" = "1" ]; then
     CODE=$?
     [ "$CODE" = "0" ] && exit 0
     echo
-    echo "Die letzten Meldungen:"
+    txt "Die letzten Meldungen:" "The last messages:"
     tail -n 25 "$LOG"
-    fehler "NIT-CAD hat sich beim Start gleich wieder beendet (Fehlercode $CODE)." \
-           "Alle Meldungen stehen in:  $HIER/$LOG"
+    fehler "$(txt "NIT-CAD hat sich beim Start gleich wieder beendet (Fehlercode $CODE)." \
+                  "NIT-CAD closed again right after starting (error code $CODE).")" \
+           "$(txt "Alle Meldungen stehen in:" "All messages are in:")  $HIER/$LOG"
 fi
 exec "$VENV/bin/python" app/main.py "$@"

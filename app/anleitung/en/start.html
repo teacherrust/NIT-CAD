@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – How it works</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../../icons/nitcad_64.png" alt="NIT-CAD logo">
+  <h1>NIT-CAD <small>Designing with AI – instantly in 3D</small></h1>
+</div>
+
+<p>In the chat, you describe a part to the AI, for example a key ring. The AI writes the code for it.
+NIT-CAD takes the code, builds it with a real CAD program and shows you the 3D body straight away.
+After that you change dimensions with sliders, print the part or use <a href="fem.html">FEM</a> to check
+whether it will hold.</p>
+
+<figure>
+  <img src="img/ueberblick.png" alt="The NIT-CAD window with numbered areas">
+  <figcaption>The NIT-CAD window. The table below explains the numbers.</figcaption>
+</figure>
+
+<table>
+  <tr><th>No.</th><th>Area</th><th>What is it for?</th></tr>
+  <tr><td>1</td><td><b>Bar on the far left</b></td><td>Chooses what you see on the right: 💬 AI chat, 🌐 Browser,
+    📖 Guide. A second click on the same button hides the right-hand side. At the bottom: 🎓 Teachers, ❓ Help, ⚙ Options.</td></tr>
+  <tr><td>2</td><td><b>File and tabs</b></td><td>📁 File on the far left (new, open, save, STL/STEP, 3D printing,
+    laser cutter, technical drawing, submission package). Next to it, one tab for each CAD program: FreeCAD,
+    SolidCraft, PythonSCAD, OpenSCAD, Onshape. Each tab remembers its own code.</td></tr>
+  <tr><td>3</td><td><b>Buttons of the tab</b></td><td>Directly below the active tab: ▶ Build, <b>Live</b>
+    (rebuild while you type), 💬 To chat, ☁️ Onshape and 🧩 open in the CAD program.</td></tr>
+  <tr><td>4</td><td><b>3D view</b></td><td>Left mouse button: rotate · right mouse button: move · mouse wheel: zoom.
+    Top right: views and <b>📏 Measure</b>. At the bottom left you see the dimensions of the body, at the bottom right the
+    <b>🖨</b> button for the 3D printer.</td></tr>
+  <tr><td>5</td><td><b>Code · Parameters · History · Messages · FEM</b></td><td>The code, the sliders, all
+    earlier versions, error messages and the strength calculation. Above the code: ↶ Undo, ↷ Redo,
+    📋 Paste, <b>Auto-paste</b>, 📄 Copy and 💬 Explain this.</td></tr>
+  <tr><td>6</td><td><b>Right-hand side</b></td><td>The AI chat (AIS.chat, an AI chat for German schools), a browser or
+    this guide.</td></tr>
+</table>
+
+<h2 id="ablauf">How it works, step by step</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Choose a tab</h3>
+  <p>Which program is the right one? The cards below will help you. <b>FreeCAD</b> and <b>OpenSCAD</b> are good
+  for getting started.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Prepare the AI</h3>
+  <p>The AI needs to know which language to write its code in. There are two ways to tell it:</p>
+  <ul>
+    <li>Your teacher has set up a <b>dialogue partner</b> for your program. Then you simply open its link.</li>
+    <li>Or you click on <b>💬 To chat → Start prompt for …</b>. NIT-CAD then puts a ready-made prompt into the
+      input box of the chat. You have to send it yourself.</li>
+  </ul>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Describe the part</h3>
+  <p>Describe the part as precisely as you can: dimensions in mm, holes, rounded edges, lettering. You can also be
+  a bit vague, then the AI will ask you questions.</p>
+  <div class="prompt">I would like to design a shopping trolley token as a key ring. The token is the same size as a
+  €1 coin (diameter 23.25 mm, 2.33 mm thick). On top it has a recess, 0.5 mm deep, with a 2.5 mm rim. At the side
+  there is a handle with a loop (10 mm) and a 5 mm hole for the key ring, 20 mm away from the centre.
+  My initials go into the recess, 0.5 mm deep. Please make all dimensions parameters.</div>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>Take over the code</h3>
+  <p>The button <span class="knopf gruen">▶ Send to CAD</span> appears below every code block in the chat.
+  One click, and the code is in the right tab on the left. If <b>Auto-paste</b> (above the code) is switched on,
+  it is enough to copy the code. Otherwise <b>📋 Paste</b> fetches the code you have copied. If the new code was
+  worse, <b>↶ Undo</b> brings back the old one.</p>
+  <figure><img src="img/chat_knopf.png" alt="Code block in the chat with the button Send to CAD"></figure>
+  <div class="box achtung"><b>FreeCAD and PythonSCAD</b> run real Python. That is why NIT-CAD only builds code from the
+  chat or browser after you have looked through it and clicked on <b>▶ Run</b> in the yellow bar.
+  You can read more about this below under <a href="#sicherheit">Security</a>.</div>
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div>
+  <h3>Look at it, change dimensions, improve it</h3>
+  <p>In the <b>Parameters</b> tab you find sliders for all dimensions. For bigger changes, ask in the chat, for
+  example: <i>“Make the handle 2 mm wider and round all the edges.”</i> If you get an error message, click on
+  <b>Send error to chat</b>. The AI then receives the message and corrects its code.</p>
+  <p><b>Measuring:</b> Click on <b>📏 Measure</b> at the top right of the 3D view and then on two points of the
+  body. NIT-CAD shows the distance and its parts in X, Y and Z. Corners snap, so you can measure exactly from edge
+  to edge.</p>
+  <p><b>Understand, don’t just copy:</b> Select one or more lines in the code and click on
+  <b>💬 Explain this</b> above the code (or right-click on the line). The AI then explains exactly these lines to you,
+  without writing new code.</p>
+  <p><b>Is the chat stuck?</b> If the chat only shows “Es ist leider ein Fehler aufgetreten” (sorry, an error has
+  occurred), reloading does not help. Click on <b>🧹</b> (reset chat) at the top of the chat and log in again, for
+  example with your class code. Then you have a new chat. Your code on the left is kept.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">6</div><div>
+  <h3>Print, laser-cut, pass on</h3>
+  <p><b>🖨 To Cura</b> (or another slicer) at the bottom right of the 3D view opens the model directly in the slicer
+  of your 3D printer. <b>📁 File → ✂ For the laser cutter</b> saves the outline as a drawing for the
+  laser cutter. You can read more under <a href="#fertigen">3D printers and laser cutters</a>.</p>
+  <p><b>📁 File → Export STL</b> saves the model as a file. <b>STEP</b> is meant for other CAD programs and
+  Onshape. With <b>🧩 Open in FreeCAD</b> or <b>Open in SolidCraft</b> you can continue working on the part by hand.
+  Every version you build is saved in the <b>History</b> automatically.</p>
+  <p><b>📁 File → 📐 Technical drawing</b> draws the part in three views with dimensions as a PDF
+  (<a href="#zeichnung">more</a>).</p>
+  <p><b>📁 File → 📦 Create submission package</b> packs the code, the model, a picture, a learning log as a PDF and,
+  if you like, the whole history into a ZIP file with your name. You hand in this file, for example in Moodle.</p>
+</div></div>
+
+<h2 id="reiter">Which tab for what?</h2>
+<div class="raster">
+  <a class="karte" href="freecad.html"><b>FreeCAD</b><span>Python script with real faces. Rounded edges, STEP for Onshape,
+    FEM. The best choice for technical parts.</span></a>
+  <a class="karte" href="solidcraft.html"><b>SolidCraft</b><span>A list of commands like in a design tree:
+    sketch, extrusion, hole. With STEP and FEM.</span></a>
+  <a class="karte" href="python.html"><b>PythonSCAD</b><span>OpenSCAD bodies with Python: loops, functions,
+    lists. Good for computer science lessons.</span></a>
+  <a class="karte" href="scad.html"><b>OpenSCAD</b><span>The simplest language: add and subtract bodies. Ideal for
+    getting started and for 3D printing.</span></a>
+  <a class="karte" href="onshape.html"><b>Onshape</b><span>FeatureScript in the cloud. The teacher has to enter an
+    API key.</span></a>
+  <a class="karte" href="fem.html"><b>FEM (upper secondary school)</b><span>Will my part hold? Calculate stress and
+    deformation – in FreeCAD and SolidCraft.</span></a>
+  <a class="karte" href="aufgaben.html"><b>Projects</b><span>Nine parts in three levels, with check dimensions, hints
+    and sample solutions to load.</span></a>
+</div>
+
+<h2 id="fertigen">3D printers and laser cutters</h2>
+<h3>3D printer: to the slicer with one click</h3>
+<p>A 3D printer needs a program that cuts the model into thin layers: the <b>slicer</b>. Once a model has been
+built, the button <b>🖨 To …</b> appears at the bottom right of the 3D view, for example <b>🖨 To Cura</b>. One
+click saves the model as an STL file in the folder <code>3D-Print</code> and opens it in the slicer. There you choose
+the printer, the material and the supports and start printing.</p>
+<p>NIT-CAD finds these slicers by itself: <b>PrusaSlicer, UltiMaker Cura, Bambu Studio, OrcaSlicer, Creality Print,
+FlashPrint</b> (Flashforge), Orca-Flashforge, Creality Slicer, Anycubic Slicer, ElegooSlicer, QIDI Studio, Snapmaker
+Orca, Snapmaker Luban, SuperSlicer, ideaMaker, Simplify3D, MatterControl, and also CHITUBOX and Lychee for
+resin printers. If several are installed, use the <b>arrow ▾</b> on the button to choose one. NIT-CAD
+remembers your choice. If your slicer is missing, take <b>Choose another program …</b> or <b>Default program for
+STL files</b>.</p>
+<div class="box tipp">The dimensions stay the same: 1 mm in the model is 1 mm in the slicer. If the part is in an
+awkward position in the slicer, turn it onto its largest flat side there.</div>
+
+<h3>Laser cutter: outline as SVG or DXF</h3>
+<p>A laser cutter cuts flat sheets of plywood, cardboard or acrylic. It does not need a body, but a
+drawing with the cutting lines. <b>📁 File → ✂ For the laser cutter (SVG, DXF)</b> (also in the arrow menu of the 🖨
+button) makes such a drawing:</p>
+<ul>
+  <li><b>Outline:</b> <i>Cut at one height</i> slices through the model, as if with a knife. <i>Shadow</i>
+    takes the full outline, just like the shadow that the part casts when light shines on it from above. This is the
+    right choice for parts with slopes or chamfers.</li>
+  <li><b>Direction of view:</b> usually <i>from above</i>. For a part that was designed standing upright, <i>from the
+    front</i> or <i>from the side</i>.</li>
+  <li><b>Cut at:</b> best in the middle of the plate (this is the default setting). You move the position with the
+    slider, and the preview shows the outline straight away.</li>
+  <li><b>Engraving (blue):</b> A second cut just below the top finds lettering and recesses. They go into the file
+    as blue lines, and the laser only engraves them. NIT-CAD suggests the height itself.</li>
+  <li><b>Format:</b> <b>SVG</b> for most laser programs (LightBurn, Inkscape, xTool, Trotec Ruby),
+    <b>DXF</b> for CAD and older laser programs (RDWorks, LaserCAD).</li>
+</ul>
+<p>Cutting lines are red, engraving lines are blue. Both are as thin as a hair, and all dimensions are in millimetres.
+In the file, the engraving comes first, then the holes, and the outer contour last. This way the laser cuts the inside
+first, and the part only drops out at the end. You set power, speed and material in the program of the laser cutter:</p>
+<table>
+  <tr><th>Program</th><th>File</th><th>What to watch out for</th></tr>
+  <tr><td><b>LightBurn</b></td><td>SVG or DXF</td><td>Every colour becomes a layer. Red: mode <i>Line</i> for
+    cutting. Blue: <i>Fill</i> engraves the area, <i>Line</i> only the outline, both with low power.
+    Move blue to the top of the layer list, then engraving comes first. Inside before outside is the default
+    setting.</td></tr>
+  <tr><td><b>xTool Creative Space</b></td><td>SVG</td><td>If the program asks about the size: keep the original
+    size. Every line colour is a separate layer; the program works from top to bottom.</td></tr>
+  <tr><td><b>Trotec Ruby</b></td><td>SVG</td><td>The material settings say which colour is cut and which is
+    engraved. Usually red = cut, blue = engrave. Check this once with your teacher.</td></tr>
+  <tr><td><b>RDWorks, LaserCAD</b></td><td>DXF</td><td>Every colour becomes a layer. In the layer list, move blue
+    above red and set low power for blue.</td></tr>
+</table>
+<div class="box achtung">The laser cuts a flat outline. Slopes and rounded edges are lost, and lettering and
+recesses only remain as engraving. So for laser cutting, design a flat part that is as thick as your sheet,
+for example 3 mm.</div>
+
+<h2 id="zeichnung">Technical drawing</h2>
+<p><b>📁 File → 📐 Technical drawing (PDF)</b> draws the model you have built the way you learn it in
+technology lessons: three views on an A4 sheet (first-angle projection according to DIN ISO 5456-2).</p>
+<ul>
+  <li>At the top left the <b>front view</b>, below it the <b>top view</b>, and to the right of the front view the
+    <b>view from the left</b>.</li>
+  <li><b>Dimensions:</b> the overall dimensions (width, height, depth), the position of the holes measured from the
+    left or bottom edge, steps (for example wall thickness or foot height) and the diameters of the holes (equal ones
+    are combined, for example “6× Ø10”). Equal distances are shown as one dimension (“7× 15 (=105)”), and blind holes
+    are given with their depth (“Ø10, 40 deep”). Centre lines are drawn too.</li>
+  <li>Hidden edges are dashed. If the drawing gets too crowded, you can switch them off.</li>
+  <li>At the bottom right the <b>title block</b> with title, name, class, date and scale. NIT-CAD chooses the scale
+    itself (for example 1:1, 2:1 or 1:2), but you can also set it.</li>
+</ul>
+<p>If FreeCAD is installed, it calculates the exact edges in the FreeCAD and SolidCraft tabs. In the other
+tabs, NIT-CAD draws the edges from the triangle mesh and recognises circles by itself.</p>
+<div class="box achtung">NIT-CAD does not add dimensions for chamfers, rounded edges and sloping edges (angles). So
+check: is everything on the sheet that someone needs to make the part? Add missing dimensions by hand.</div>
+<div class="box tipp">Print the PDF at <b>actual size</b> (100 %), not with “fit to page”. Only then
+is the scale correct, and you can measure on the paper.</div>
+
+<h2 id="sicherheit">Security</h2>
+<p>The AI writes programs, and programs can do more than build bodies. So these are the rules in NIT-CAD:</p>
+<ul>
+  <li><b>FreeCAD and PythonSCAD:</b> Code from the chat or browser waits in a <b>yellow bar</b> until you
+    click on <b>▶ Run</b>. If NIT-CAD finds suspicious commands (deleting files, starting programs,
+    internet), the bar turns <b>red</b> and names the lines. In that case, it is better to ask someone.</li>
+  <li><b>SolidCraft:</b> Commands for saving and exporting are blocked. NIT-CAD does that itself.</li>
+  <li><b>Teachers</b> can relax both rules under <b>⚙ Options → Security</b>, for example for a
+    computer science course.</li>
+</ul>
+<figure><img src="img/sicherheit_rot.png" alt="Red check bar with suspicious lines"><figcaption>Suspicious code:
+  NIT-CAD does not build it and shows the lines.</figcaption></figure>
+
+<h2 id="lehrkraefte">For teachers</h2>
+<ul>
+  <li><b>🎓 Teachers</b> (bottom left) contains templates for AIS.chat dialogue partners, one for each program.
+    With one click you copy each text and then paste it into the matching form field in AIS.chat. When a template is
+    improved (the CHANGELOG on GitHub, in German, tells you), you only need to copy the field <b>Instruktionen</b>
+    (instructions) again into your existing dialogue partner.</li>
+  <li>If a CAD program is missing, NIT-CAD can download a portable version into the folder
+    <code>tools</code> under <b>❓ Help → CAD programs</b>. Once it is filled, you can copy the folder to all school
+    computers.</li>
+  <li><b>Language:</b> NIT-CAD is available in German and English. You change it under
+    <b>⚙ Options → Sprache / Language</b>. NIT-CAD then restarts.</li>
+  <li>Under <b>⚙ Options</b> you set the chat address, the program paths, the Onshape key and the
+    security. The buttons <b>AIS.chat</b> and <b>fobizz</b> (login for students) enter the chat address with
+    one click. Under <b>Appearance</b> you choose light, dark or automatic like the operating system.</li>
+  <li><b>Submission packages</b> contain a page <code>overview.html</code> and a <b>learning log as a PDF</b>
+    for printing: name, task, picture, code and all versions from the history with the lines that were changed. This
+    shows how the design came about. If you wish, the technical drawing is included as a PDF.</li>
+  <li>The <a href="aufgaben.html">project collection</a> has nine projects in three levels with sample solutions.</li>
+  <li><b>The school’s 3D printer:</b> School IT can set the default slicer for the 🖨 button in
+    <code>config.json</code>, for example <code>"slicer": "flashprint"</code> (see “Installation and setup” on
+    GitHub).</li>
+  <li><b>Updates:</b> NIT-CAD tells you about new versions (⚙ Options → Updates). For school computers there is an
+    installer for Windows that can also be rolled out silently (see “Installation and setup” on GitHub).</li>
+</ul>
+
+<p class="klein">The “shopping trolley token” example is based on the teaching unit
+<i>CAD 1 – Einfache Körper erstellen</i> by Frank Trittler and Kolja Meyer (<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a>, in German).</p>
+<p class="klein">NIT-CAD 1.4 · © 2026 Volker Rust · MIT licence ·
+<a href="https://github.com/teacherrust/NIT-CAD">github.com/teacherrust/NIT-CAD</a></p>
+</main>
+</body>
+</html>

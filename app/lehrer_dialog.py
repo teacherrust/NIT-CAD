@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QLabel, QPlain
 
 import lehrer_vorlagen as L
 import theme
+from sprache import t
 
 
 class VorlageDialog(QDialog):
@@ -18,7 +19,8 @@ class VorlageDialog(QDialog):
         self.copy_fn = copy_fn
         self.open_fn = open_fn          # öffnet eine Adresse im Standard-Browser
         self.save_dir = save_dir
-        self.setWindowTitle(f"AIS.chat-Dialogpartner – {vorlage['titel']}")
+        self.setWindowTitle(t(f"AIS.chat-Dialogpartner – {vorlage['titel']}",
+                              f"AIS.chat dialogue partner – {vorlage['titel']}"))
         self.setWindowFlag(Qt.WindowType.Tool, True)     # bleibt über dem Hauptfenster
         self.resize(760, 860)
 
@@ -46,12 +48,13 @@ class VorlageDialog(QDialog):
         outer.addWidget(scroll, 1)
 
         bottom = QHBoxLayout()
-        b_all = QPushButton("Alles kopieren")
-        b_all.setToolTip("Alle Felder mit Überschriften in die Zwischenablage (zum Ablegen/Weitergeben)")
+        b_all = QPushButton(t("Alles kopieren", "Copy everything"))
+        b_all.setToolTip(t("Alle Felder mit Überschriften in die Zwischenablage (zum Ablegen/Weitergeben)",
+                           "Copy all fields with headings to the clipboard (for keeping or passing on)"))
         b_all.clicked.connect(lambda: self._copy(L.as_text(vorlage), b_all))
-        b_save = QPushButton("Als Textdatei speichern …")
+        b_save = QPushButton(t("Als Textdatei speichern …", "Save as text file …"))
         b_save.clicked.connect(self._save)
-        b_close = QPushButton("Schließen")
+        b_close = QPushButton(t("Schließen", "Close"))
         b_close.clicked.connect(self.close)
         bottom.addWidget(b_all)
         bottom.addWidget(b_save)
@@ -67,16 +70,19 @@ class VorlageDialog(QDialog):
         v = QVBoxLayout(box)
         v.setContentsMargins(8, 6, 8, 6)
         head = QHBoxLayout()
-        lab = QLabel(f"<b>Fertiger Dialogpartner in AIS.chat:</b><br><span style='color:{theme.c("ok_text")}'>{url}</span>")
+        lab = QLabel(t(f"<b>Fertiger Dialogpartner in AIS.chat:</b><br><span style='color:{theme.c("ok_text")}'>{url}</span>",
+                       "<b>Ready-made dialogue partner in AIS.chat (answers in German):</b><br><span "
+                       f"style='color:{theme.c("ok_text")}'>{url}</span>"))
         lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         lab.setWordWrap(True)
         head.addWidget(lab, 1)
         if self.open_fn:
-            b_open = QPushButton("In AIS.chat öffnen")
-            b_open.setToolTip("Öffnet den Dialogpartner im Standard-Browser")
+            b_open = QPushButton(t("In AIS.chat öffnen", "Open in AIS.chat"))
+            b_open.setToolTip(t("Öffnet den Dialogpartner im Standard-Browser",
+                                "Opens the dialogue partner in your default browser"))
             b_open.clicked.connect(lambda: self.open_fn(url))
             head.addWidget(b_open)
-        b_copy = QPushButton("Link kopieren")
+        b_copy = QPushButton(t("Link kopieren", "Copy link"))
         b_copy.clicked.connect(lambda: self._copy(url, b_copy))
         head.addWidget(b_copy)
         v.addLayout(head)
@@ -94,10 +100,12 @@ class VorlageDialog(QDialog):
         lab = QLabel(f"<b>{label}</b>")
         lab.setWordWrap(True)
         limit = L.GRENZEN.get(label)
-        count = QLabel(f"{len(text)} / {limit} Zeichen" if limit else f"{len(text)} Zeichen")
+        count = QLabel(t(f"{len(text)} / {limit} Zeichen",
+                         f"{len(text)} / {limit} characters") if limit else t(f"{len(text)} Zeichen",
+                                                                        f"{len(text)} characters"))
         over = bool(limit) and len(text) > limit
         theme.style(count, f"color:{'$red' if over else '$dim'}; font-size:11px;")
-        btn = QPushButton("Kopieren")
+        btn = QPushButton(t("Kopieren", "Copy"))
         btn.setFixedWidth(110)
         btn.clicked.connect(lambda: self._copy(text, btn))
         head.addWidget(lab, 1)
@@ -115,14 +123,15 @@ class VorlageDialog(QDialog):
     def _copy(self, text: str, btn: QPushButton):
         self.copy_fn(text)
         old = btn.text()
-        btn.setText("✓ kopiert")
+        btn.setText(t("✓ kopiert", "✓ copied"))
         btn.setEnabled(False)
         QTimer.singleShot(1200, lambda: (btn.setText(old), btn.setEnabled(True)))
 
     def _save(self):
         name = self.vorlage["titel"].split("–")[0].strip().replace(" ", "_")
-        path, _ = QFileDialog.getSaveFileName(self, "Vorlage speichern",
-                                              str(self.save_dir / f"AIS-Dialogpartner_{name}.txt"),
-                                              "Textdatei (*.txt)")
+        path, _ = QFileDialog.getSaveFileName(self, t("Vorlage speichern", "Save template"),
+                                              str(self.save_dir / t(f"AIS-Dialogpartner_{name}.txt",
+                                                                    f"AIS_dialogue_partner_{name}.txt")),
+                                              t("Textdatei (*.txt)", "Text file (*.txt)"))
         if path:
             Path(path).write_text(L.as_text(self.vorlage), encoding="utf-8")

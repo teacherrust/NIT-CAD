@@ -1,6 +1,6 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
 [PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · [Aufgaben](aufgaben.md) ·
-[Sicherheit](sicherheit.md) · Lehrkräfte
+[Sicherheit](sicherheit.md) · Lehrkräfte · [English](en/lehrkraefte.md)
 
 # Für Lehrkräfte
 
@@ -51,6 +51,11 @@ Diese Dialogpartner sind schon in AIS.chat eingerichtet:
 eine davon kennt, vermischt sie nicht, braucht eine kürzere Anweisung und schreibt deutlich zuverlässigeren
 Code. Die Klasse bekommt nur den Link zu dem Werkzeug, mit dem sie gerade arbeitet. NIT-CAD erkennt die Sprache
 am Code und wechselt den Reiter selbst.
+
+**Bilingualer Unterricht:** Stellen Sie NIT-CAD unter **⚙ Optionen → Sprache / Language** auf *English* um. Dann sind auch
+die Beispiele, die Aufgaben, die Start-Anweisungen und die fünf Vorlagen englisch, und die KI antwortet auf Englisch. Die
+fertigen Dialogpartner in der Tabelle oben antworten auf Deutsch. Für englische legen Sie mit der englischen Vorlage einen
+eigenen Dialogpartner an:
 
 **So richten Sie einen Dialogpartner ein:**
 

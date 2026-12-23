@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 import laser
 import theme
 import zeichnung
+from sprache import t
 
 
 class Blattvorschau(QWidget):
@@ -54,7 +55,7 @@ class ZeichnungDialog(QDialog):
         """step + freecad (Befehl für freecadcmd): genaue Kanten aus FreeCAD rechnen – im Hintergrund, mit
         warten=True sofort (Selbsttest). Bis dahin und wenn es nicht klappt: Kanten aus dem Dreiecksnetz."""
         super().__init__(parent)
-        self.setWindowTitle("Technische Zeichnung (PDF)")
+        self.setWindowTitle(t("Technische Zeichnung (PDF)", "Technical drawing (PDF)"))
         self.ordner = ordner
         self.dateiname = titel
         self.gespeichert: Path | None = None
@@ -64,39 +65,44 @@ class ZeichnungDialog(QDialog):
         self.z.klasse = s.value("abgabe/klasse", "", type=str)
 
         lay = QVBoxLayout(self)
-        intro = QLabel("Drei Ansichten nach DIN, wie im Technikunterricht: <b>Vorderansicht</b>, darunter die "
-                       "<b>Draufsicht</b>, rechts daneben die <b>Seitenansicht von links</b> (Projektionsmethode 1). "
-                       "Mit Gesamtmaßen und Durchmessern; Lagemaße von Bohrungen ergänzt du von Hand. "
-                       "Verdeckte Kanten sind gestrichelt, Mittellinien strichpunktiert.")
+        intro = QLabel(t("Drei Ansichten nach DIN, wie im Technikunterricht: <b>Vorderansicht</b>, darunter die "
+                         "<b>Draufsicht</b>, rechts daneben die <b>Seitenansicht von links</b> (Projektionsmethode 1). "
+                         "Mit Gesamtmaßen, Durchmessern und der Lage der Bohrungen. "
+                         "Verdeckte Kanten sind gestrichelt, Mittellinien strichpunktiert.",
+                         "Three views as in a technology lesson (German/European standard): <b>front view</b>, "
+                         "below it the <b>top view</b>, to the right the <b>view from the left</b> (first-angle "
+                         "projection). With overall dimensions, diameters and the positions of the holes. "
+                         "Hidden edges are dashed, centre lines are dash-dotted."))
         intro.setWordWrap(True)
         lay.addWidget(intro)
 
         form = QFormLayout()
         self.titel = QLineEdit(titel)
         self.name = QLineEdit(self.z.name)
-        self.name.setPlaceholderText("Vor- und Nachname")
+        self.name.setPlaceholderText(t("Vor- und Nachname", "First name and surname"))
         self.klasse = QLineEdit(self.z.klasse)
-        self.klasse.setPlaceholderText("z. B. 9b")
+        self.klasse.setPlaceholderText(t("z. B. 9b", "e.g. 9b"))
         self.klasse.setMaximumWidth(120)
         zeile = QHBoxLayout()
         zeile.addWidget(self.name, 1)
-        zeile.addWidget(QLabel("Klasse:"))
+        zeile.addWidget(QLabel(t("Klasse:", "Class:")))
         zeile.addWidget(self.klasse)
-        form.addRow("Benennung:", self.titel)
-        form.addRow("Gezeichnet:", zeile)
+        form.addRow(t("Benennung:", "Title:"), self.titel)
+        form.addRow(t("Gezeichnet:", "Drawn by:"), zeile)
         zeile2 = QHBoxLayout()
         self.massstab = QComboBox()
-        self.massstab.addItem("Automatisch", 0.0)
+        self.massstab.addItem(t("Automatisch", "Automatic"), 0.0)
         for m in zeichnung.MASSSTAEBE:
             self.massstab.addItem(zeichnung.massstab_text(m), m)
-        self.massstab.setToolTip("Automatisch: der größte genormte Maßstab, bei dem alles aufs Blatt passt")
-        self.cb_verdeckt = QCheckBox("verdeckte Kanten (gestrichelt)")
+        self.massstab.setToolTip(t("Automatisch: der größte genormte Maßstab, bei dem alles aufs Blatt passt",
+                                   "Automatic: the largest standard scale at which everything fits on the sheet"))
+        self.cb_verdeckt = QCheckBox(t("verdeckte Kanten (gestrichelt)", "hidden edges (dashed)"))
         self.cb_verdeckt.setChecked(s.value("zeichnung/verdeckte", True, type=bool))
         zeile2.addWidget(self.massstab)
         zeile2.addSpacing(16)
         zeile2.addWidget(self.cb_verdeckt)
         zeile2.addStretch(1)
-        form.addRow("Maßstab:", zeile2)
+        form.addRow(t("Maßstab:", "Scale:"), zeile2)
         lay.addLayout(form)
 
         self.vorschau = Blattvorschau()
@@ -113,8 +119,8 @@ class ZeichnungDialog(QDialog):
         lay.addWidget(self.warnung)
 
         bb = QDialogButtonBox()
-        bb.addButton("Als PDF speichern …", QDialogButtonBox.ButtonRole.AcceptRole)
-        bb.addButton("Schließen", QDialogButtonBox.ButtonRole.RejectRole)
+        bb.addButton(t("Als PDF speichern …", "Save as PDF …"), QDialogButtonBox.ButtonRole.AcceptRole)
+        bb.addButton(t("Schließen", "Close"), QDialogButtonBox.ButtonRole.RejectRole)
         bb.accepted.connect(self.speichern_dialog)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -168,25 +174,34 @@ class ZeichnungDialog(QDialog):
         z.verdeckte = self.cb_verdeckt.isChecked()
         self.blatt = zeichnung.anordnen(z, self.massstab.currentData() or None)
         self.vorschau.zeige(z, self.blatt)
-        b, t, h = z.masse
-        quelle = ("genaue Kanten aus FreeCAD" if z.quelle == "freecad" else
-                  "Kanten aus dem Dreiecksnetz – genaue Kanten aus FreeCAD werden gerechnet …" if self._rechnet else
-                  "Kanten aus dem Dreiecksnetz")
+        b, tiefe, h = z.masse
+        quelle = (t("genaue Kanten aus FreeCAD", "exact edges from FreeCAD") if z.quelle == "freecad" else
+                  t("Kanten aus dem Dreiecksnetz – genaue Kanten aus FreeCAD werden gerechnet …",
+                    "edges from the triangle mesh – calculating exact edges with FreeCAD …") if self._rechnet else
+                  t("Kanten aus dem Dreiecksnetz", "edges from the triangle mesh"))
         kreise = sum(len(a.kreise) for a in z.ansichten.values())
         lage = self.blatt.lage
         masse = (sum(len(teile) for reihen in lage.texte.values() for teile in reihen)
                  + sum(1 for sch in lage.schilder.values() for sc in sch if sc.spitze is not None)) if lage else 0
-        self.info.setText(f"Teil: {zeichnung.zahl(b)} × {zeichnung.zahl(t)} × {zeichnung.zahl(h)} mm (B × T × H) · "
-                          f"Maßstab {zeichnung.massstab_text(self.blatt.s)} · "
-                          f"{kreise} Kreis{'e' if kreise != 1 else ''} · {masse} Maß{'e' if masse != 1 else ''} · "
-                          f"{quelle}")
+        self.info.setText(t(f"Teil: {zeichnung.zahl(b)} × {zeichnung.zahl(tiefe)} × {zeichnung.zahl(h)} mm (B × T × H) · "
+                            f"Maßstab {zeichnung.massstab_text(self.blatt.s)} · "
+                            f"{kreise} Kreis{'e' if kreise != 1 else ''} · {masse} Maß{'e' if masse != 1 else ''} · "
+                            f"{quelle}",
+                            f"Part: {zeichnung.zahl(b)} × {zeichnung.zahl(tiefe)} × {zeichnung.zahl(h)} mm (W × D "
+                            f"× H) · scale {zeichnung.massstab_text(self.blatt.s)} · {kreise} "
+                            f"circle{'s' if kreise != 1 else ''} · {masse} dimension{'s' if masse != 1 else ''} · "
+                            f"{quelle}"))
         hinweise = []
         if not self.blatt.passt:
-            hinweise.append(f"Im Maßstab {zeichnung.massstab_text(self.blatt.s)} passen die Ansichten nicht aufs "
-                            "Blatt. Einen kleineren Maßstab wählen oder „Automatisch“.")
+            hinweise.append(t(f"Im Maßstab {zeichnung.massstab_text(self.blatt.s)} passen die Ansichten nicht aufs "
+                              "Blatt. Einen kleineren Maßstab wählen oder „Automatisch“.",
+                              f"At a scale of {zeichnung.massstab_text(self.blatt.s)} the views do not fit on the "
+                              "sheet. Choose a smaller scale or “Automatic”."))
         if getattr(self, "_fehler", None) is not None:
-            hinweise.append("FreeCAD konnte die genauen Kanten nicht rechnen, deshalb stammen sie aus dem "
-                            "Dreiecksnetz (Rundungen sind dann leicht eckig).")
+            hinweise.append(t("FreeCAD konnte die genauen Kanten nicht rechnen, deshalb stammen sie aus dem "
+                              "Dreiecksnetz (Rundungen sind dann leicht eckig).",
+                              "FreeCAD could not calculate the exact edges, so they come from the triangle mesh "
+                              "(curves then look slightly angular)."))
         self.warnung.setText("⚠ " + "<br>⚠ ".join(html.escape(h) for h in hinweise))
         self.warnung.setVisible(bool(hinweise))
 
@@ -204,24 +219,30 @@ class ZeichnungDialog(QDialog):
         if self.klasse.text().strip():
             s.setValue("abgabe/klasse", self.klasse.text().strip())
         self.ordner.mkdir(parents=True, exist_ok=True)
-        pfad, _ = QFileDialog.getSaveFileName(self, "Technische Zeichnung speichern",
-                                              str(self.ordner / f"{self.dateiname}_Zeichnung.pdf"),
-                                              "PDF-Datei (*.pdf)")
+        pfad, _ = QFileDialog.getSaveFileName(self, t("Technische Zeichnung speichern", "Save technical drawing"),
+                                              str(self.ordner / t(f"{self.dateiname}_Zeichnung.pdf",
+                                                                  f"{self.dateiname}_drawing.pdf")),
+                                              t("PDF-Datei (*.pdf)", "PDF file (*.pdf)"))
         if not pfad:
             return
         try:
             self.gespeichert = self.speichern(Path(pfad))
         except (OSError, zeichnung.ZeichnungFehler) as exc:
-            QMessageBox.warning(self, "Technische Zeichnung", f"Die PDF-Datei konnte nicht gespeichert werden:\n\n{exc}")
+            QMessageBox.warning(self, t("Technische Zeichnung",
+                                        "Technical drawing"), t(f"Die PDF-Datei konnte nicht gespeichert werden:\n\n{exc}",
+                                                                f"The PDF file could not be saved:\n\n{exc}"))
             return
         box = QMessageBox(self)
-        box.setWindowTitle("Technische Zeichnung")
+        box.setWindowTitle(t("Technische Zeichnung", "Technical drawing"))
         box.setIcon(QMessageBox.Icon.Information)
-        box.setText(f"<b>Gespeichert.</b><br><br>{html.escape(str(self.gespeichert))}<br><br>Zum Ausdrucken in "
-                    "Originalgröße beim Drucken „Tatsächliche Größe“ (100 %) wählen, nicht „An Seite anpassen“ – "
-                    "sonst stimmt der Maßstab nicht.")
-        b_open = box.addButton("PDF öffnen", QMessageBox.ButtonRole.ActionRole)
-        b_folder = box.addButton("Ordner öffnen", QMessageBox.ButtonRole.ActionRole)
+        box.setText(t(f"<b>Gespeichert.</b><br><br>{html.escape(str(self.gespeichert))}<br><br>Zum Ausdrucken in "
+                      "Originalgröße beim Drucken „Tatsächliche Größe“ (100 %) wählen, nicht „An Seite anpassen“ – "
+                      "sonst stimmt der Maßstab nicht.",
+                      f"<b>Saved.</b><br><br>{html.escape(str(self.gespeichert))}<br><br>To print at original "
+                      "size, choose “Actual size” (100 %) when printing, not “Fit to page” – otherwise the scale "
+                      "is wrong."))
+        b_open = box.addButton(t("PDF öffnen", "Open PDF"), QMessageBox.ButtonRole.ActionRole)
+        b_folder = box.addButton(t("Ordner öffnen", "Open folder"), QMessageBox.ButtonRole.ActionRole)
         box.addButton(QMessageBox.StandardButton.Ok)
         box.exec()
         if box.clickedButton() is b_open:

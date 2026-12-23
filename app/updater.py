@@ -34,6 +34,7 @@ from PySide6.QtCore import QObject, Signal
 
 from config import FROZEN, IS_WIN, ROOT
 from version import REPO, VERSION
+from sprache import t
 
 SLUG = REPO.removeprefix("https://github.com/").strip("/")
 UA = {"User-Agent": f"NIT-CAD/{VERSION} (Update-Suche)"}
@@ -127,7 +128,8 @@ def find_update(local: str = VERSION, kind: str | None = None, timeout: float = 
     kind = kind or install_kind()
     tag = latest_tag(timeout)
     if not tag:
-        raise UpdateError("GitHub ist nicht erreichbar (Internetverbindung?).")
+        raise UpdateError(t("GitHub ist nicht erreichbar (Internetverbindung?).",
+                            "GitHub cannot be reached (internet connection?)."))
     if not is_newer(tag, local):
         return None
     upd = Update(tag, kind)
@@ -160,7 +162,7 @@ def download(upd: Update, dest_dir: Path, progress=lambda pct, text: None, cance
     target = dest_dir / name
     part = dest_dir / (name + ".part")
     h = hashlib.sha256()
-    progress(0, f"Lade NIT-CAD {upd.version} …")
+    progress(0, t(f"Lade NIT-CAD {upd.version} …", f"Downloading NIT-CAD {upd.version} …"))
     try:
         with requests.get(upd.url, stream=True, timeout=60, headers=UA) as r:
             r.raise_for_status()
@@ -169,25 +171,28 @@ def download(upd: Update, dest_dir: Path, progress=lambda pct, text: None, cance
             with part.open("wb") as fh:
                 for chunk in r.iter_content(1 << 20):
                     if cancelled():
-                        raise UpdateError("Abgebrochen.")
+                        raise UpdateError(t("Abgebrochen.", "Cancelled."))
                     fh.write(chunk)
                     h.update(chunk)
                     done += len(chunk)
                     if total:
                         progress(int(done * 100 / total),
-                                 f"Lade NIT-CAD {upd.version}: {done / 2**20:.0f} von {total / 2**20:.0f} MB")
+                                 t(f"Lade NIT-CAD {upd.version}: {done / 2**20:.0f} von {total / 2**20:.0f} MB",
+                                   f"Downloading NIT-CAD {upd.version}: {done / 2**20:.0f} of {total / 2**20:.0f} "
+                                   "MB"))
         if upd.sha_url:
             expected = _expected_sha(upd.sha_url, name)
             if not expected or expected != h.hexdigest():
-                raise UpdateError("Die Prüfsumme stimmt nicht – die Datei ist beschädigt. Bitte später erneut versuchen.")
+                raise UpdateError(t("Die Prüfsumme stimmt nicht – die Datei ist beschädigt. Bitte später erneut versuchen.",
+                                    "The checksum does not match – the file is damaged. Please try again later."))
     except requests.RequestException as exc:
         part.unlink(missing_ok=True)
-        raise UpdateError(f"Laden fehlgeschlagen: {exc}") from exc
+        raise UpdateError(t(f"Laden fehlgeschlagen: {exc}", f"Download failed: {exc}")) from exc
     except BaseException:
         part.unlink(missing_ok=True)
         raise
     part.replace(target)
-    progress(100, f"NIT-CAD {upd.version} ist geladen.")
+    progress(100, t(f"NIT-CAD {upd.version} ist geladen.", f"NIT-CAD {upd.version} has been downloaded."))
     return target
 
 
@@ -204,14 +209,16 @@ def apply_source(zip_path: Path, root: Path = ROOT, backup_dir: Path | None = No
                 for m in z.infolist():
                     p = Path(m.filename)
                     if m.filename.startswith(("/", "\\")) or p.is_absolute() or ".." in p.parts:
-                        raise UpdateError(f"Unsicherer Pfad im Archiv: {m.filename}")
+                        raise UpdateError(t(f"Unsicherer Pfad im Archiv: {m.filename}",
+                                            f"Unsafe path in the archive: {m.filename}"))
                 z.extractall(tmp)
         except zipfile.BadZipFile as exc:
-            raise UpdateError("Die geladene Datei ist kein gültiges ZIP-Archiv.") from exc
+            raise UpdateError(t("Die geladene Datei ist kein gültiges ZIP-Archiv.",
+                                "The downloaded file is not a valid ZIP archive.")) from exc
         tops = [d for d in tmp.iterdir() if d.is_dir()]
         src = tops[0] if len(tops) == 1 and not (tmp / "app").exists() else tmp
         if not all((src / r).is_file() for r in REQUIRED):
-            raise UpdateError("Das Archiv enthält kein NIT-CAD.")
+            raise UpdateError(t("Das Archiv enthält kein NIT-CAD.", "The archive does not contain NIT-CAD."))
         if backup_dir:
             shutil.rmtree(backup_dir, ignore_errors=True)
             shutil.copytree(root / "app", backup_dir / "app", ignore=shutil.ignore_patterns("__pycache__"))

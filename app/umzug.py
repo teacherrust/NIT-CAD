@@ -10,6 +10,7 @@ import shutil
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, QStandardPaths
+from sprache import t
 
 ALT = "CAD-Werkbank"
 
@@ -29,14 +30,14 @@ def migrate(new_name: str, cfg: dict) -> list[str]:
         for k in old_s.allKeys():
             new_s.setValue(k, old_s.value(k))
         new_s.sync()
-        done.append("Einstellungen")
+        done.append(t("Einstellungen", "Settings"))
     # 2. Datenordner (ohne Zwischenspeicher)
     new = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
     old = _old_data_dir(new, new_name)
     if old.is_dir() and not new.exists():
         try:
             shutil.copytree(old, new, ignore=shutil.ignore_patterns("browser-cache", "render", "upload"))
-            done.append("Daten")
+            done.append(t("Daten", "Data"))
         except OSError:
             pass
     # 3. Arbeitsordner in „Dokumente“ (nur wenn kein eigener eingestellt ist)
@@ -45,7 +46,7 @@ def migrate(new_name: str, cfg: dict) -> list[str]:
         if (docs / ALT).is_dir() and not (docs / new_name).exists():
             try:
                 (docs / ALT).rename(docs / new_name)
-                done.append("Arbeitsordner")
+                done.append(t("Arbeitsordner", "Working folder"))
             except OSError:
                 pass
     return done

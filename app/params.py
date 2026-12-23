@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout
                                QLabel, QLineEdit, QScrollArea, QSlider, QVBoxLayout, QWidget)
 
 import theme
+from sprache import t
 
 NUM = r"-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 VEC = rf"\[\s*{NUM}(?:\s*,\s*{NUM}){{0,3}}\s*\]"
@@ -235,11 +236,15 @@ class ParamPanel(QScrollArea):
         self._show_empty()
 
     def _show_empty(self):
-        example = ('{"command": "parameters.add", "params": {"name": "breite",\n'
-                   '   "expression": "40 mm", "comment": "[10:1:200] Breite"}}' if self.lang == "solidcraft"
-                   else "breite = 40; // [10:1:200]")
-        w = QLabel("Keine Parameter erkannt.\n\nTipp: Die KI soll Maße als Variablen an den Anfang "
-                   f"schreiben, z. B.\n    {example}\n(Start-Anweisung im Menü „An Chat“).")
+        example = (t('{"command": "parameters.add", "params": {"name": "breite",\n'
+                     '   "expression": "40 mm", "comment": "[10:1:200] Breite"}}',
+                     '{"command": "parameters.add", "params": {"name": "width",\n   "expression": "40 mm", '
+                     '"comment": "[10:1:200] Width"}}') if self.lang == "solidcraft"
+                   else t("breite = 40; // [10:1:200]", "width = 40; // [10:1:200]"))
+        w = QLabel(t("Keine Parameter erkannt.\n\nTipp: Die KI soll Maße als Variablen an den Anfang "
+                     f"schreiben, z. B.\n    {example}\n(Start-Anweisung im Menü „An Chat“).",
+                     "No parameters found.\n\nTip: ask the AI to put the dimensions at the top as variables, "
+                     f"e.g.\n    {example}\n(start prompt in the “To chat” menu)."))
         w.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         w.setWordWrap(True)
         w.setContentsMargins(12, 12, 12, 12)

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – SolidCraft</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../../icons/nitcad_64.png" alt="NIT-CAD logo">
+  <h1>SolidCraft tab <small>Example: shopping trolley token as a key ring</small></h1>
+</div>
+
+<div class="box ziel"><b>What this is about:</b> SolidCraft is a parametric CAD program that you can also control with
+commands. The AI writes a <b>list of commands</b>: create parameters, cylinder, box, sketch, text,
+extrusion. This is how people work in the “big” CAD programs too, only there they use the mouse. Every command is one
+step in the design tree. The result has real faces. That is why <b>STEP</b> export and <a href="fem.html">FEM</a>
+work.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/solidcraft">▶ Load and build the example</a>
+<a class="knopf hell" href="nitcad:start/solidcraft">💬 Start prompt to chat</a>
+<a class="knopf hell" href="nitcad:lehrer/solidcraft">🎓 Dialogue partner template</a></p>
+
+<figure>
+  <img src="img/solidcraft_modell.png" alt="SolidCraft tab with the trolley token">
+  <figcaption>The same token, this time made with SolidCraft commands. The initials are a sketch text that is cut out
+  0.5 mm deep.</figcaption>
+</figure>
+
+<h2>What a SolidCraft script looks like</h2>
+<p>Every line is a command with its settings. Numbers can be formulas with parameters, for example
+<code>"thickness - recess"</code>. If a parameter changes, everything adjusts to it.</p>
+<pre><code>{"command": "parameters.add",  "params": {"name": "thickness", "expression": "2.33 mm", "comment": "[1.5:0.01:4] Thickness"}}
+{"command": "solid.cylinder",  "params": {"diameter": "diameter", "height": "thickness", "body_name": "Token"}}
+{"command": "solid.cylinder",  "params": {"diameter": "hole", "height": "thickness + 2 mm", "base": ["distance", 0, -1],
+                                          "operation": "cut"}}
+{"command": "sketch.create",   "params": {"plane": "XY", "offset": "thickness - 2 * recess"}}
+{"command": "sketch.text",     "params": {"text": "CAD", "at": [0, 0], "height": "letters", "align": "center"}}
+{"command": "sketch.finish",   "params": {}}
+{"command": "solid.extrude",   "params": {"distance": "recess + 0.01 mm", "operation": "cut"}}</code></pre>
+<p><code>"operation": "join"</code> adds a body, <code>"cut"</code> cuts it out.</p>
+
+<h2>Step by step</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Choose the tab and prepare the AI</h3>
+  <p>Click the <b>SolidCraft</b> tab. Then use <b>💬 To chat → Start prompt for SolidCraft</b>, or your teacher’s
+  dialogue partner. The prompt contains the most important SolidCraft commands. This way the AI does not make up
+  its own.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Describe the part</h3>
+  <div class="prompt">Design a shopping trolley token (diameter 23.25 mm, thickness 2.33 mm) with a recess 0.5 mm deep
+  and a 2.5 mm rim. On the side there is a handle, 8 mm wide, with a loop (10 mm) and a 5 mm hole for the key ring,
+  20 mm from the centre. Put the initials “CAD” into the recess, 5 mm high and 0.5 mm deep. Give all dimensions as
+  parameters.</div>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Send it to CAD and look at it</h3>
+  <p>Click <span class="knopf gruen">▶ Send to CAD</span> in the chat. NIT-CAD builds SolidCraft scripts straight away,
+  because they only contain design commands and no program code. The <b>Parameters</b> tab shows the sliders
+  from the <code>parameters.add</code> commands.</p>
+  <figure><img src="img/solidcraft_regler.png" alt="Parameter sliders in the SolidCraft tab"></figure>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>Find mistakes</h3>
+  <p>If something is wrong with a command, NIT-CAD tells you the <b>number of the step</b> and highlights the line of
+  this command in the code. <b>Send error to chat</b> passes the message on to
+  the AI. A JSON error, such as a missing comma, is reported with its line number before the build starts.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">5</div><div>
+  <h3>Share it</h3>
+  <ul>
+    <li><b>🖨 To …</b> (bottom right in the 3D view): opens the part directly in the slicer for the 3D printer.</li>
+    <li><b>📁 File</b>: STL and 3MF for 3D printing, STEP for other CAD programs, SVG and DXF for the
+      laser cutter.</li>
+    <li><b>🧩 Open in SolidCraft</b>: opens the design in the SolidCraft program. There you can see the
+      design tree and continue working with the mouse.</li>
+    <li><b>FEM</b> (tab at the bottom): <a href="fem.html">calculate the strength</a>.</li>
+  </ul>
+</div></div>
+
+<h2>Good to know</h2>
+<ul>
+  <li>Commands for saving, exporting, opening files and for plugins are blocked. NIT-CAD takes care of that. If someone
+    needs them, for example a computer science course, the teacher can allow them under
+    <b>⚙ Options → Security</b>.</li>
+  <li>The built-in font (Liberation Sans) is only available in regular, not in bold.</li>
+  <li>SolidCraft itself cannot calculate FEM. NIT-CAD does this with FreeCAD, using the STEP file of the model.</li>
+</ul>
+
+<details>
+  <summary>The example code (SolidCraft)</summary>
+<!--BEISPIEL:chip_solidcraft.json-->
+<pre><code>{"commands": [
+  {"command": "parameters.add", "params": {"name": "diameter", "expression": "23.25 mm", "comment": "[20:0.05:30] Diameter of the token in mm (€1 coin: 23.25)"}},
+  {"command": "parameters.add", "params": {"name": "thickness", "expression": "2.33 mm", "comment": "[1.5:0.01:4] Thickness in mm (€1 coin: 2.33)"}},
+  {"command": "parameters.add", "params": {"name": "rim", "expression": "2.5 mm", "comment": "[1:0.5:5] Width of the rim around the recess in mm"}},
+  {"command": "parameters.add", "params": {"name": "recess", "expression": "0.5 mm", "comment": "[0.2:0.1:1] Depth of the recess in mm"}},
+  {"command": "parameters.add", "params": {"name": "distance", "expression": "20 mm", "comment": "[15:1:40] Distance from token centre to loop centre in mm"}},
+  {"command": "parameters.add", "params": {"name": "loop", "expression": "10 mm", "comment": "[6:0.5:16] Outer diameter of the loop in mm"}},
+  {"command": "parameters.add", "params": {"name": "hole", "expression": "5 mm", "comment": "[2:0.5:8] Hole for the key ring in mm"}},
+  {"command": "parameters.add", "params": {"name": "handle", "expression": "8 mm", "comment": "[4:0.5:12] Width of the handle in mm"}},
+  {"command": "parameters.add", "params": {"name": "letters", "expression": "5 mm", "comment": "[3:0.5:8] Height of the letters in mm"}},
+  {"command": "solid.cylinder", "params": {"diameter": "diameter", "height": "thickness", "base": [0, 0, 0], "body_name": "Token"}},
+  {"command": "solid.box", "params": {"length": "distance - diameter / 2 + rim", "width": "handle", "height": "thickness", "corner": ["diameter / 2 - rim", "-handle / 2", 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "loop", "height": "thickness", "base": ["distance", 0, 0], "operation": "join"}},
+  {"command": "solid.cylinder", "params": {"diameter": "diameter - 2 * rim", "height": "1 mm", "base": [0, 0, "thickness - recess"], "operation": "cut"}},
+  {"command": "solid.cylinder", "params": {"diameter": "hole", "height": "thickness + 2 mm", "base": ["distance", 0, -1], "operation": "cut"}},
+  {"command": "sketch.create", "params": {"plane": "XY", "offset": "thickness - 2 * recess"}},
+  {"command": "sketch.text", "params": {"text": "CAD", "at": [0, 0], "height": "letters", "align": "center", "vertical_align": "middle"}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"distance": "recess + 0.01 mm", "operation": "cut"}}
+]}</code></pre>
+<!--/BEISPIEL-->
+</details>
+
+<p class="klein">Idea: teaching unit <i>CAD 1 – Einfache Körper erstellen</i> (F. Trittler, K. Meyer),
+<a href="https://cad1-os.nwt-online.de">cad1-os.nwt-online.de</a> (in German).</p>
+</main>
+</body>
+</html>

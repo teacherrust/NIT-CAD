@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from sprache import t
 
 
 @dataclass(frozen=True)
@@ -18,16 +19,23 @@ class Mode:
 
 
 MODES = [
-    Mode("freecad", "FreeCAD", ".py", "python", "python", "python", "FreeCAD-Skript (*.py *.FCMacro)",
-         "FreeCAD installieren (freecad.org) oder über ❓ Hilfe als portable Version laden"),
-    Mode("solidcraft", "SolidCraft", ".json", "json", "json", "solidcraft", "SolidCraft-Skript (*.json)",
-         "SolidCraft installieren (solidcraft.io) oder über ❓ Hilfe als portable Version laden"),
+    Mode("freecad", "FreeCAD", ".py", "python", "python", "python",
+         t("FreeCAD-Skript (*.py *.FCMacro)", "FreeCAD script (*.py *.FCMacro)"),
+         t("FreeCAD installieren (freecad.org) oder über ❓ Hilfe als portable Version laden",
+           "install FreeCAD (freecad.org) or download it as a portable version under ❓ Help")),
+    Mode("solidcraft", "SolidCraft", ".json", "json", "json", "solidcraft",
+         t("SolidCraft-Skript (*.json)", "SolidCraft script (*.json)"),
+         t("SolidCraft installieren (solidcraft.io) oder über ❓ Hilfe als portable Version laden",
+           "install SolidCraft (solidcraft.io) or download it as a portable version under ❓ Help")),
     Mode("python", "PythonSCAD", ".py", "python", "python", "python", "PythonSCAD (*.py)",
-         "PythonSCAD installieren (pythonscad.org) oder über ❓ Hilfe als portable Version laden"),
+         t("PythonSCAD installieren (pythonscad.org) oder über ❓ Hilfe als portable Version laden",
+           "install PythonSCAD (pythonscad.org) or download it as a portable version under ❓ Help")),
     Mode("scad", "OpenSCAD", ".scad", "openscad", "scad", "scad", "OpenSCAD (*.scad)",
-         "OpenSCAD oder PythonSCAD installieren (openscad.org / pythonscad.org)"),
+         t("OpenSCAD oder PythonSCAD installieren (openscad.org / pythonscad.org)",
+           "install OpenSCAD or PythonSCAD (openscad.org / pythonscad.org)")),
     Mode("onshape", "Onshape", ".fs", "featurescript", "fs", "fs", "FeatureScript (*.fs)",
-         "Onshape-API-Schlüssel unter ⚙ Optionen eintragen", live=False),
+         t("Onshape-API-Schlüssel unter ⚙ Optionen eintragen",
+           "enter the Onshape API key under ⚙ Options"), live=False),
 ]
 BY_KEY = {m.key: m for m in MODES}
 

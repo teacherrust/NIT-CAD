@@ -19,6 +19,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from sprache import t
 
 IS_WIN = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
@@ -265,7 +266,7 @@ def eigener(pfad: str) -> Slicer | None:
     b = _bekannt_fuer(p.stem)
     name = b.name if b else p.stem
     art = "app" if IS_MAC and p.suffix.lower() == ".app" else "exe"
-    return Slicer(EIGENES, name, pfad, art, "", "selbst gewählt")
+    return Slicer(EIGENES, name, pfad, art, "", t("selbst gewählt", "chosen by you"))
 
 
 def standard(gefunden: list[Slicer], wahl: str, eigener_pfad: str = "") -> Slicer | None:

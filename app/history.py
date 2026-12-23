@@ -6,6 +6,8 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from sprache import KURZ_ZEIT, herkunft, kuerzel
+
 
 @dataclass
 class Version:
@@ -20,9 +22,9 @@ class Version:
 
     @property
     def label(self) -> str:
-        t = time.strftime("%d.%m. %H:%M", time.localtime(self.time))
+        zeit = time.strftime(KURZ_ZEIT[kuerzel()], time.localtime(self.time))
         dims = " × ".join(f"{v:.0f}" for v in self.size) + " mm" if self.size else ""
-        return f"v{self.nr}  ·  {t}  ·  {self.source}\n{MODE_NAMES.get(self.lang, self.lang)}   {dims}"
+        return f"v{self.nr}  ·  {zeit}  ·  {herkunft(self.source)}\n{MODE_NAMES.get(self.lang, self.lang)}   {dims}"
 
 
 MODE_NAMES = {"scad": "OpenSCAD", "python": "PythonSCAD", "freecad": "FreeCAD", "onshape": "Onshape",

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – Projects</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../../icons/nitcad_64.png" alt="NIT-CAD logo">
+  <h1>Projects <small>Nine parts in three levels · with check dimensions, hints and sample solution</small></h1>
+</div>
+
+<div class="box ziel"><b>What this is about:</b> You design real everyday objects, from a name plate to a shelf bracket.
+Each project gives you the dimensions, a learning goal and values to check your work. Only open the hints when you are
+stuck. A button loads the <b>sample solution</b> straight into the right tab.</div>
+
+<table>
+  <tr><th>Level</th><th>Project</th><th>Tab</th><th>What you learn</th></tr>
+  <tr><td rowspan="3"><span class="stufe s1">Level 1</span><br><span class="klein">Getting started</span></td>
+    <td><a href="#a1">1 · Name plate</a></td><td>OpenSCAD</td><td>Subtracting solids, lettering, parameters</td></tr>
+  <tr><td><a href="#a2">2 · Coaster</a></td><td>OpenSCAD</td><td>Cylinder, hollow, how round a circle is</td></tr>
+  <tr><td><a href="#a3">3 · Pen holder</a></td><td>FreeCAD</td><td>Boxes and cylinders in Python, calculating positions</td></tr>
+  <tr><td rowspan="3"><span class="stufe s2">Level 2</span><br><span class="klein">Intermediate</span></td>
+    <td><a href="#a4">4 · Phone stand</a></td><td>OpenSCAD</td><td>Rotating, joining, a condition with <code>if</code></td></tr>
+  <tr><td><a href="#a5">5 · Drill bit stand</a></td><td>OpenSCAD</td><td><code>for</code> loop, text made from numbers</td></tr>
+  <tr><td><a href="#a6">6 · Bracket with chamfer</a></td><td>FreeCAD</td><td>Selecting edges, chamfer, holes in two directions</td></tr>
+  <tr><td rowspan="3"><span class="stufe s3">Level 3</span><br><span class="klein">Upper secondary</span></td>
+    <td><a href="#a7">7 · Shelf bracket</a></td><td>FreeCAD</td><td>Fillet, rib, comparing with FEM</td></tr>
+  <tr><td><a href="#a8">8 · Box with lid</a></td><td>PythonSCAD</td><td>Functions, a fit with clearance</td></tr>
+  <tr><td><a href="#a9">9 · Honeycomb coaster</a></td><td>PythonSCAD</td><td>nested loops, a condition, geometry</td></tr>
+</table>
+
+<h2 id="so">How to work on the projects</h2>
+<ol>
+  <li><b>Make a sketch.</b> Draw the part on paper and write the dimensions next to it. Where is the origin?</li>
+  <li><b>Design.</b> Write the code yourself or describe the part to the AI in the chat. Every project has an idea for
+    the chat. If you do not understand a line, select it and click <b>💬 Explain this</b>.</li>
+  <li><b>Check.</b> The size and the volume are shown at the bottom left of the 3D view. With <b>📏 Measure</b> (at the
+    top of the 3D view) you click two points and read the distance, for example from hole to hole.</li>
+  <li><b>Compare.</b> Only when your part is finished: <b>▶ Load sample solution</b>. It replaces the code in the
+    tab. <b>↶ Undo</b> above the code brings your own code back, and the <b>History</b> tab lists every version.</li>
+</ol>
+<div class="box tipp"><b>Small steps:</b> Design the part bit by bit and build it after every step. First only the
+plate, then the first hole, then the second. That way you find mistakes straight away.</div>
+
+<h2 id="stufe1">Level 1 · Getting started</h2>
+
+<section class="aufgabe" id="a1">
+<h3>🟢 Project 1 · Name plate <span class="stufe s1">Level 1</span> <span class="klein">OpenSCAD</span></h3>
+<p><b>Learning goal:</b> Subtract solids with <code>difference()</code>, lettering with <code>text()</code>, dimensions as parameters.</p>
+<p><b>Task:</b> A plate for the door of your room or for your locker.</p>
+<ul>
+  <li>plate 80 × 25 × 3 mm</li>
+  <li>two holes Ø 4 mm for screws, the hole centres 6 mm from the left and right edge, in the middle of the width</li>
+  <li>your name in the middle, 10 mm high, raised by 1 mm (it stands out on top)</li>
+</ul>
+<p><b>Check:</b> Size 80 × 25 × 4 mm. With 📏 Measure from the left edge of one hole to the left edge of the
+other: 68 mm.</p>
+<details><summary>Hint 1: The framework</summary>
+<pre><code>difference() {
+    cube([length, width, thickness]);     // from this …
+    translate([margin, width / 2, -1])    // … this is subtracted
+        cylinder(d = hole, h = thickness + 2);
+}</code></pre>
+<p>The cylinder sticks out by 1 mm at the bottom and at the top. That way no paper-thin skin is left in the hole.</p></details>
+<details><summary>Hint 2: The lettering</summary>
+<pre><code>translate([length / 2, width / 2, thickness])
+    linear_extrude(height = 1)
+        text("Kim", size = 10, halign = "center", valign = "center");</code></pre>
+<p><code>text()</code> is flat. Only <code>linear_extrude</code> turns it into a solid.</p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">I would like to design a name plate in OpenSCAD: plate 80 × 25 × 3 mm, two holes Ø 4 mm, the hole
+centres 6 mm from the edge, my name 10 mm high and raised by 1 mm in the middle. Please make all dimensions parameters
+and explain briefly what each line does.</div>
+<p><b>Going further:</b> <b>✂ For the laser cutter</b> with engraving: The plate is cut (red), the name is engraved
+(blue). Change the name: Does it still fit on the plate?</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/namensschild">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<section class="aufgabe" id="a2">
+<h3>🟢 Project 2 · Coaster <span class="stufe s1">Level 1</span> <span class="klein">OpenSCAD</span></h3>
+<p><b>Learning goal:</b> Cylinders, making a hollow by subtracting, the variable <code>$fn</code> (how round a circle becomes).</p>
+<p><b>Task:</b> A round coaster for glasses. A rim stops the drops.</p>
+<ul>
+  <li>disc Ø 90 mm, 5 mm thick</li>
+  <li>a hollow on top, 2 mm deep, with a rim 5 mm wide (so the hollow has Ø 80 mm)</li>
+</ul>
+<p><b>Check:</b> Size 90 × 90 × 5 mm, volume about 21.7 cm³.</p>
+<details><summary>Hint 1: Where does the hollow start?</summary>
+<p>The hollow is a flat cylinder that is subtracted from above. It starts at <code>thickness - depth</code> and
+sticks out at the top: <code>translate([0, 0, thickness - depth]) cylinder(d = diameter - 2 * rim, h = depth + 1);</code></p></details>
+<details><summary>Hint 2: Corners instead of a circle?</summary>
+<p>OpenSCAD builds circles from polygons. <code>$fn = 128;</code> at the beginning makes 128 corners. Try <code>$fn = 6</code>:
+Then the coaster becomes a hexagon.</p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">I need a coaster in OpenSCAD: Ø 90 mm, 5 mm thick, with a hollow 2 mm deep on top and a 5 mm
+rim. What does $fn mean, and which value should I use?</div>
+<p><b>Going further:</b> <b>📁 File → 📐 Technical drawing</b>: In the front view the hollow is drawn with dashed lines,
+because you cannot see it from the front. How many cm³ of material do you save with the hollow?</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/untersetzer">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<section class="aufgabe" id="a3">
+<h3>🟢 Project 3 · Pen holder <span class="stufe s1">Level 1</span> <span class="klein">FreeCAD</span></h3>
+<p><b>Learning goal:</b> Build solids in Python (<code>Part.makeBox</code>, <code>Part.makeCylinder</code>), calculate
+positions from dimensions.</p>
+<p><b>Task:</b> A block for six pens on your desk.</p>
+<ul>
+  <li>block 60 × 40 × 50 mm (length × width × height)</li>
+  <li>six holes Ø 10 mm from above, 40 mm deep, in two rows of three</li>
+  <li>distance between the holes 18 mm, in both directions; the group is in the middle of the top face</li>
+</ul>
+<p><b>Check:</b> Size 60 × 40 × 50 mm, volume about 101.2 cm³. With 📏 Measure from the edge of one hole to the same edge
+of the next hole: 18 mm.</p>
+<details><summary>Hint 1: Radius, not diameter</summary>
+<p><code>Part.makeCylinder(radius, height, position)</code> needs the <b>radius</b>, that is <code>hole / 2</code>. The
+position is the centre of the base: <code>App.Vector(x, y, z)</code>.</p></details>
+<details><summary>Hint 2: Where are the hole centres?</summary>
+<p>The centre of the top face is at x = 30, y = 20. The three holes of a row are at x = 30 − 18, 30 and
+30 + 18. The two rows are 9 mm in front of and behind the centre: y = 20 − 9 and 20 + 9. The hole starts at
+z = 50 − 40 = 10.</p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">Write me a FreeCAD Python script (Part workbench) for a pen holder: block
+60 × 40 × 50 mm, six holes Ø 10 mm and 40 mm deep from above, 2 rows of 3, distance 18 mm, centred. Please calculate the
+positions from the parameters, not with fixed numbers.</div>
+<p><b>Going further:</b> The <b>📐 Technical drawing</b> says “6× Ø10”. The dashed lines in the front view show how deep
+the holes are. Add a third row: What is the largest <code>spacing</code> you can use so that a wall of 2 mm is still
+left at the front and at the back?</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/stiftehalter">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<h2 id="stufe2">Level 2 · Intermediate</h2>
+
+<section class="aufgabe" id="a4">
+<h3>🟡 Project 4 · Phone stand <span class="stufe s2">Level 2</span> <span class="klein">OpenSCAD</span></h3>
+<p><b>Learning goal:</b> Rotate solids (<code>rotate</code>) and join them (<code>union</code>), a condition with
+<code>if</code>.</p>
+<p><b>Task:</b> A stand that holds your phone at an angle. The charging cable goes through at the bottom.</p>
+<ul>
+  <li>base plate 80 mm deep, 70 mm wide, 5 mm thick</li>
+  <li>a lip at the front, 15 mm high, so that the phone does not slip off</li>
+  <li>a backrest 22 mm behind the front edge: 90 mm long, 5 mm thick, at an angle of 65° to the table</li>
+  <li>a cable slot in the middle, 12 mm wide, through the lip and the base up to the backrest. With <code>cable = 0</code>
+    there is no slot.</li>
+</ul>
+<p><b>Check:</b> Size 80 × 70 × 86.6 mm, volume about 60.7 cm³.</p>
+<details><summary>Hint 1: Tilting the backrest</summary>
+<p>First build the backrest upright: <code>cube([thickness, width, backrest])</code>. Then
+<code>rotate([0, 90 - angle, 0])</code> tilts it backwards. It rotates around the origin, so the
+<code>translate</code> only comes after that (in the code: the line above).</p></details>
+<details><summary>Hint 2: A slot only if you want one</summary>
+<pre><code>difference() {
+    union() { … base, lip, backrest … }
+    if (cable &gt; 0)
+        translate([-1, (width - cable) / 2, -1]) cube([gap + 1, cable, lip + 2]);
+}</code></pre></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">I would like to build a phone stand in OpenSCAD. First, only explain to me how to tilt a plate by
+65° and why the order of translate and rotate matters. I will build the rest myself.</div>
+<p><b>Going further:</b> Use 📏 Measure to check the opening between lip and backrest: Does your phone fit with its case?
+Test angles from 55° to 75° with the slider. What is the best way to place the part in the slicer (🖨)?</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/handystaender">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<section class="aufgabe" id="a5">
+<h3>🟡 Project 5 · Drill bit stand <span class="stufe s2">Level 2</span> <span class="klein">OpenSCAD</span></h3>
+<p><b>Learning goal:</b> A <code>for</code> loop builds many similar parts. Calculating with the loop variable, text
+made from numbers with <code>str()</code>.</p>
+<p><b>Task:</b> A block for eight drill bits from 3 to 10 mm. The diameter is written in front of each hole.</p>
+<ul>
+  <li>eight holes: Ø 3, 4, 5 … 10 mm, each one 0.3 mm bigger (clearance), 15 mm deep</li>
+  <li>distance between the hole centres 15 mm, the first and the last hole centre 10 mm from the end face</li>
+  <li>block 25 mm wide and 20 mm high; the length follows from the number of holes</li>
+  <li>the number (3, 4, …) in front of each hole, 4 mm high and engraved 0.6 mm deep</li>
+</ul>
+<p><b>Check:</b> Size 125 × 25 × 20 mm, volume about 57.6 cm³. Set <code>count</code> to 5: The block becomes
+80 mm long.</p>
+<details><summary>Hint 1: The loop</summary>
+<pre><code>for (i = [0 : count - 1]) {
+    d = smallest + i * step;        // 3, 4, 5, …
+    x = margin + i * spacing;       // 10, 25, 40, …
+    translate([x, …, height - depth]) cylinder(d = d + clearance, h = depth + 1);
+}</code></pre></details>
+<details><summary>Hint 2: The length of the block</summary>
+<p>There are <code>count - 1</code> distances between the first and the last hole centre. Then add the margin at both
+ends: <code>length = (count - 1) * spacing + 2 * margin;</code></p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">I am building a drill bit stand in OpenSCAD with a for loop. How do I write the number d
+as text in front of each hole, and how do I engrave it 0.6 mm deep into the top face?</div>
+<p><b>Going further:</b> First print a test piece with only three holes (<code>count = 3</code>). Do the drill bits fit?
+Then adjust <code>clearance</code>. The <b>📐 Technical drawing</b> lists every diameter separately and combines the
+equal distances into one dimension: “7× 15 (=105)”.</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/bohrerstaender">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<section class="aufgabe" id="a6">
+<h3>🟡 Project 6 · Bracket with chamfer and holes <span class="stufe s2">Level 2</span> <span class="klein">FreeCAD</span></h3>
+<p><b>Learning goal:</b> Join solids (<code>fuse</code>), find one particular edge and chamfer it, holes in
+two directions.</p>
+<p><b>Task:</b> A bracket of the kind that mechanical engineers often draw.</p>
+<ul>
+  <li>base plate 60 × 40 × 8 mm; at the right-hand end an upright leg, 12 mm thick, overall height 30 mm</li>
+  <li>a 3 mm chamfer on the inner top edge of the leg</li>
+  <li>a vertical hole Ø 8 mm in the middle of the free part of the plate</li>
+  <li>two fixing holes Ø 5 mm, each 8 mm from the left edge and from the front or back edge</li>
+  <li>a horizontal cross hole Ø 6 mm through the leg, in the middle of the width and halfway up between the
+    plate and the top edge</li>
+</ul>
+<p><b>Check:</b> Size 60 × 40 × 30 mm, volume about 28.5 cm³.</p>
+<details><summary>Hint 1: Finding the right edge</summary>
+<p>A solid has many edges (<code>result.Edges</code>). The one you need is right at the top (z = 30) and on the inside
+(x = 60 − 12 = 48). Every edge knows its <code>BoundBox</code>: If <code>ZMin</code> and <code>ZMax</code> are
+30 and <code>XMin</code> and <code>XMax</code> are 48, it is the right one. Then:
+<code>result = result.makeChamfer(chamfer, [edge])</code>.</p></details>
+<details><summary>Hint 2: Drilling horizontally</summary>
+<p>The fourth value of <code>Part.makeCylinder</code> is the direction: <code>App.Vector(1, 0, 0)</code> drills in
+the x direction instead of upwards.</p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">In a FreeCAD Python script, how do I find the inner top edge of my bracket so that I can chamfer
+only this one edge with makeChamfer? Explain it using my code.</div>
+<p><b>Going further:</b> Here the <b>📐 Technical drawing</b> is calculated with FreeCAD: The chamfer, the step and all
+the holes appear in three views, with hidden edges dashed. Compare it with a drawing that you have made by
+hand.</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/winkel">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<h2 id="stufe3">Level 3 · Upper secondary</h2>
+
+<section class="aufgabe" id="a7">
+<h3>🔴 Project 7 · Shelf bracket <span class="stufe s3">Level 3</span> <span class="klein">FreeCAD + FEM</span></h3>
+<p><b>Learning goal:</b> A fillet (<code>makeFillet</code>) and a rib made from a triangular face. Use FEM to show what
+each of them achieves.</p>
+<p><b>Task:</b> An L-shaped bracket carries a shelf. One leg goes on the wall, one under the shelf.</p>
+<ul>
+  <li>both legs 80 mm long, 30 mm wide, 5 mm thick</li>
+  <li>a fillet with a radius of 4 mm in the inside corner</li>
+  <li>a triangular rib in the middle, 4 mm thick, that reaches 50 mm along both legs.
+    With <code>rib = 0</code> there is no rib.</li>
+  <li>two screw holes Ø 5 mm in each leg at 3/4 of the leg length, to the left and right of the rib</li>
+</ul>
+<p><b>Check:</b> Size 80 × 30 × 80 mm, volume about 27 cm³.</p>
+<details><summary>Hint 1: The rib</summary>
+<p>Draw the triangle with four points (the last one is the same as the first), turn it into a face and extrude it
+across the width:</p>
+<pre><code>corners = [V(thickness, y0, thickness), V(rib_length, y0, thickness), V(thickness, y0, rib_length), V(thickness, y0, thickness)]
+triangle = Part.Face(Part.makePolygon(corners))
+result = result.fuse(triangle.extrude(V(0, rib_thickness, 0)))</code></pre></details>
+<details><summary>Hint 2: How to calculate with FEM</summary>
+<p>Open the <b>FEM</b> tab at the bottom. With <b>📌 Choose fixed faces</b>, click the back of the vertical
+leg (it is against the wall). With <b>➜ Choose load faces</b>, click the top of the horizontal leg (this is where
+the shelf lies). Force 100 N downwards (about 10 kg of books), material PLA. You can find more in the
+<a href="fem.html">FEM guide</a>.</p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">I have a shelf bracket in FreeCAD. Why does the stress become so high in a sharp inside corner
+(notch effect), and why does a fillet help? Explain it at sixth-form level.</div>
+<p><b>Going further (research task):</b> Calculate four cases and write the largest stress and the largest
+displacement in a table: with and without the rib, with a fillet of 4 mm and with <code>fillet = 0</code>. What helps
+more? How much material does the rib cost (volume)?</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/regalwinkel">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<section class="aufgabe" id="a8">
+<h3>🔴 Project 8 · Box with lid <span class="stufe s3">Level 3</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Learning goal:</b> Write your own functions with parameters and use them several times. Fits: How much
+clearance does a lid need?</p>
+<p><b>Task:</b> A box with a slip-on lid. Both parts lie side by side, just as they are printed.</p>
+<ul>
+  <li>inside size of the box 60 × 40 × 25 mm, walls and floor 2 mm</li>
+  <li>write a function <code>shell(l, w, h, t)</code> for a shell that is open at the top, with the inside size l × w × h
+    and the wall thickness t</li>
+  <li>the box is a shell; the lid is a shell too, 8 mm high, inside as big as the outside of the box plus
+    0.3 mm clearance on each side</li>
+  <li>the lid lies 10 mm next to the box; the script shows the dimensions with <code>print</code></li>
+</ul>
+<p><b>Check:</b> Size 142.6 × 48.6 × 27 mm, volume about 26.3 cm³. The <b>Messages</b> tab says:
+“Box outside: 64.0 × 44.0 mm, lid inside: 64.6 × 44.6 mm”.</p>
+<details><summary>Hint 1: The shell</summary>
+<pre><code>def shell(l, w, h, t):
+    outside = cube([l + 2 * t, w + 2 * t, h + t])
+    inside = cube([l, w, h + 1]).translate([t, t, t])
+    return outside - inside</code></pre></details>
+<details><summary>Hint 2: The inside size of the lid</summary>
+<p>On the outside, the box is <code>l + 2 * t</code> long. The inside of the lid has to be bigger by 2 × clearance:
+<code>shell(l + 2 * t + 2 * clearance, w + 2 * t + 2 * clearance, rim_h, t)</code>. The lid is not turned over; in the
+slicer it lies with the open side facing up.</p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">I am programming a box with a lid in PythonSCAD. How much clearance does a slip-on lid need in
+3D printing so that it neither jams nor wobbles? Explain what a fit is.</div>
+<p><b>Going further:</b> Print two lids with 0.2 and 0.4 mm clearance. Which one fits better? Add a parameter
+<code>divider</code> to the function that puts a dividing wall into the box.</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/box">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<section class="aufgabe" id="a9">
+<h3>🔴 Project 9 · Coaster with a honeycomb pattern <span class="stufe s3">Level 3</span> <span class="klein">PythonSCAD</span></h3>
+<p><b>Learning goal:</b> Two nested loops, a condition, the geometry of the hexagon (√3).</p>
+<p><b>Task:</b> A round coaster with hexagonal holes, like a honeycomb.</p>
+<ul>
+  <li>disc Ø 100 mm, 4 mm thick; 6 mm of solid material at the edge</li>
+  <li>cells 10 mm across flats (from side to side), with 2 mm of material between them</li>
+  <li>rows at a distance of (10 + 2) · √3 / 2 mm, every second row shifted by half a cell</li>
+  <li>only cells that fit completely into the circle; the script shows how many there are</li>
+</ul>
+<p><b>Check:</b> Size 100 × 100 × 4 mm, volume about 18.6 cm³. The <b>Messages</b> tab says “37 cells”.</p>
+<details><summary>Hint 1: A hexagonal hole</summary>
+<p>A cylinder with only 6 corners is a hexagon: <code>cylinder(r=r_corner, h=thickness + 2, fn=6)</code>. The radius
+goes to the corner: <code>r_corner = cell / math.sqrt(3)</code>. With <code>.rotate([0, 0, 30])</code> one point faces
+up, and there are vertical sides on the left and right. So the cells of a row lie side by side, and the
+next row is shifted and fits into the gaps.</p></details>
+<details><summary>Hint 2: Does the cell fit into the circle?</summary>
+<p>The centre of a cell may be at most <code>limit = diameter / 2 - rim - r_corner</code> away from the middle.
+<code>math.hypot(x, y)</code> calculates the distance (Pythagoras’ theorem).</p></details>
+<p><b>Idea for the chat:</b></p>
+<div class="prompt">I am placing hexagons in shifted rows in PythonSCAD. Why is the distance between the rows
+(cell + bridge) · √3 / 2? Show me with a sketch made of text.</div>
+<p><b>Going further:</b> A solid disc would have π · 50² · 4 mm³ ≈ 31.4 cm³. What percentage of the material do the
+cells save? Laser-cut the coaster (✂ For the laser cutter, from above): The file contains all 37 cells first, then the
+outer circle.</p>
+<p><a class="knopf gruen" href="nitcad:beispiel/waben">▶ Load sample solution</a>
+<span class="klein">Try it yourself first!</span></p>
+</section>
+
+<h2 id="lehrkraefte">For teachers</h2>
+<ul>
+  <li>The sample solutions are in the folder <code>app/beispiele/en</code> (<code>aufgabe1_…</code> to
+    <code>aufgabe9_…</code>). All dimensions are parameters and appear as sliders.</li>
+  <li>Every project can be solved in a different tab, for example the pen holder in OpenSCAD or the
+    name plate in SolidCraft. This is a good way to compare the programs.</li>
+  <li>Handing in: <b>📁 File → 📦 Create submission package</b> with the title of the project. The
+    <b>learning log (PDF)</b> shows how the design came about, and can also include the technical drawing.</li>
+  <li>An idea for marking: Are the check dimensions right? Are all dimensions parameters? Can the student
+    explain three lines of their own code?</li>
+</ul>
+
+<p class="klein">NIT-CAD · © 2026 Volker Rust · MIT licence ·
+<a href="https://github.com/teacherrust/NIT-CAD">github.com/teacherrust/NIT-CAD</a></p>
+</main>
+</body>
+</html>

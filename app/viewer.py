@@ -19,6 +19,7 @@ from PySide6.QtWebEngineCore import QWebEnginePage
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 import theme
+from sprache import kuerzel
 
 VIEWER_DIR = Path(__file__).resolve().parent / "viewer"
 
@@ -94,7 +95,7 @@ class Viewer(QWebEngineView):
         self.setPage(page)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
         page.setBackgroundColor(QColor(theme.c("viewer_bg")))
-        self.load(QUrl(self.server.url("/index.html" + ("?theme=dark" if theme.is_dark() else ""))))
+        self.load(QUrl(self.server.url(f"/index.html?lang={kuerzel()}" + ("&theme=dark" if theme.is_dark() else ""))))
 
     # -- Knopf unten rechts (ein Qt-Knopf über der Webseite, z. B. „🖨 An den Slicer“)
     def set_corner(self, w) -> None:

@@ -1,7 +1,7 @@
 """Rechter Bereich: Browser mit dem KI-Chat.
 
 - eigenes, dauerhaftes Browser-Profil (Anmeldung bleibt erhalten)
-- an jeden Codeblock im Chat wird ein Knopf „▶ In CAD übernehmen“ angehängt
+- an jeden Codeblock im Chat wird ein Knopf „▶ In CAD übernehmen“ (englisch „▶ Send to CAD“) angehängt
 - Texte (Fehlermeldungen, Bilder) können direkt in das Chat-Eingabefeld eingefügt werden
 - eingefügter Code landet immer in einem Codeblock mit Sprachangabe (sonst stürzt die Anzeige von AIS.chat ab)
 - 🧹 setzt den Chat zurück (Anmeldung und Speicher der Chat-Seite löschen); zeigt ein Chat nur noch den Absturz,
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox
                                QVBoxLayout, QWidget)
 
 import theme
+from sprache import englisch, t
 
 # erkennt CAD-Code (für den Knopf „▶ In CAD übernehmen“ und den Einfüge-Schutz)
 CAD_JS = (r'/\b(cube|cylinder|sphere|polyhedron|linear_extrude|rotate_extrude|difference|union|intersection|'
@@ -35,7 +36,8 @@ BUTTON_JS = r"""
   if (window.__nitcad) return;
   window.__nitcad = true;
   const TOKEN = "__TOKEN__";
-  const LABEL = "▶ In CAD übernehmen";
+  const txt = (de, en) => __EN__ ? en : de;
+  const LABEL = txt("▶ In CAD übernehmen", "▶ Send to CAD");
   const style = document.createElement('style');
   style.textContent = `
     .cadwb-btn { position:absolute; top:6px; right:6px; z-index:2147483000; cursor:pointer;
@@ -64,12 +66,13 @@ BUTTON_JS = r"""
     b.type = 'button';
     b.className = 'cadwb-btn';
     b.textContent = LABEL;
-    b.title = 'Code in NIT-CAD (links) übernehmen und berechnen';
+    b.title = txt('Code in NIT-CAD (links) übernehmen und berechnen',
+                  'Take the code into NIT-CAD (on the left) and build it');
     b.addEventListener('click', ev => {
       ev.preventDefault();
       ev.stopPropagation();
       console.log(TOKEN + JSON.stringify(codeOf(pre)));
-      b.textContent = '✓ übernommen';
+      b.textContent = txt('✓ übernommen', '✓ sent');
       b.classList.add('done');
       setTimeout(() => { b.textContent = LABEL; b.classList.remove('done'); }, 1800);
     });
@@ -95,6 +98,7 @@ GUARD_JS = r"""
   if (window.__nitcadGuard) return;
   window.__nitcadGuard = true;
   const TOKEN = "__TOKEN__";
+  const txt = (de, en) => __EN__ ? en : de;
   const CAD = __CAD__;
   const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
@@ -144,8 +148,9 @@ GUARD_JS = r"""
     const lang = language(text);
     let lead;
     if (!before.trim()) {
-      lead = (lang === 'text' ? 'Hier kommt der aktuelle Code oder die Fehlermeldung:'
-                              : 'Hier kommt mein aktueller Code:') + '\n\n';
+      lead = (lang === 'text' ? txt('Hier kommt der aktuelle Code oder die Fehlermeldung:',
+                                    'Here is the current code or the error message:')
+                              : txt('Hier kommt mein aktueller Code:', 'Here is my current code:')) + '\n\n';
     } else {
       lead = before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
     }
@@ -258,9 +263,12 @@ CLEAR_STORAGE_JS = r"""
 true;
 """
 
-RESET_QUESTION = ("Der Chat vergisst deine Anmeldung und alles, was er auf diesem Rechner gespeichert hat. "
-                  "Danach meldest du dich neu an, zum Beispiel mit dem Code deiner Klasse, und beginnst einen "
-                  "neuen Chat.\n\nDein Code links bleibt erhalten.\n\nChat jetzt zurücksetzen?")
+RESET_QUESTION = (t("Der Chat vergisst deine Anmeldung und alles, was er auf diesem Rechner gespeichert hat. "
+                    "Danach meldest du dich neu an, zum Beispiel mit dem Code deiner Klasse, und beginnst einen "
+                    "neuen Chat.\n\nDein Code links bleibt erhalten.\n\nChat jetzt zurücksetzen?",
+                    "The chat will forget your login and everything it has saved on this computer. After that you "
+                    "log in again, for example with your class code, and start a new chat.\n\nYour code on the "
+                    "left is kept.\n\nReset the chat now?"))
 
 
 def site_of(host: str) -> str:
@@ -273,12 +281,15 @@ def site_of(host: str) -> str:
 
 
 NO_URL_HTML = """<!DOCTYPE html><html><body style="font-family:Segoe UI,sans-serif;color:$label;background:$web_bg;
-padding:40px;line-height:1.6"><h2>KI-Chat</h2>
+padding:40px;line-height:1.6">""" + t("""<h2>KI-Chat</h2>
 <p>Es ist noch keine Adresse für den KI-Chat eingetragen.</p>
 <p>Links unten auf <b>⚙ Optionen</b> klicken und die Adresse (URL) des Chats eintragen – die Knöpfe
 <b>AIS.chat</b> und <b>fobizz</b> tun das mit einem Klick –, oder in der Datei <code>config.json</code> den
-Eintrag <code>"chat_url"</code> setzen.</p>
-</body></html>"""
+Eintrag <code>"chat_url"</code> setzen.</p>""", """<h2>AI chat</h2>
+<p>No address has been entered for the AI chat yet.</p>
+<p>Click <b>⚙ Options</b> at the bottom left and enter the address (URL) of the chat – the buttons
+<b>AIS.chat</b> and <b>fobizz</b> do this with one click – or set the entry <code>"chat_url"</code> in the file
+<code>config.json</code>.</p>""") + "\n</body></html>"
 
 
 def page_scripts(token: str) -> list[QWebEngineScript]:
@@ -287,7 +298,8 @@ def page_scripts(token: str) -> list[QWebEngineScript]:
     for name, src in (("cadwerkbank-buttons", BUTTON_JS), ("nitcad-chat-schutz", GUARD_JS)):
         s = QWebEngineScript()
         s.setName(name)
-        s.setSourceCode(src.replace("__TOKEN__", token).replace("__CAD__", CAD_JS))
+        s.setSourceCode(src.replace("__TOKEN__", token).replace("__CAD__", CAD_JS)
+                        .replace("__EN__", "true" if englisch() else "false"))
         s.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentReady)
         s.setWorldId(QWebEngineScript.ScriptWorldId.ApplicationWorld)
         s.setRunsOnSubFrames(True)
@@ -333,12 +345,13 @@ class ChatPage(QWebEnginePage):
 
     def _on_permission(self, permission):
         from PySide6.QtWebEngineCore import QWebEnginePermission as P
-        t = permission.permissionType()
-        if t == P.PermissionType.ClipboardReadWrite:
+        art = permission.permissionType()
+        if art == P.PermissionType.ClipboardReadWrite:
             permission.grant()
-        elif t in (P.PermissionType.MediaAudioCapture,):
-            ans = QMessageBox.question(None, "Mikrofon",
-                                       f"Darf {permission.origin().host()} das Mikrofon verwenden?")
+        elif art in (P.PermissionType.MediaAudioCapture,):
+            ans = QMessageBox.question(None, t("Mikrofon", "Microphone"),
+                                       t(f"Darf {permission.origin().host()} das Mikrofon verwenden?",
+                                         f"May {permission.origin().host()} use the microphone?"))
             permission.grant() if ans == QMessageBox.StandardButton.Yes else permission.deny()
         else:
             permission.deny()
@@ -349,7 +362,7 @@ class PopupWindow(QDialog):
 
     def __init__(self, profile, token, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Anmeldung")
+        self.setWindowTitle(t("Anmeldung", "Log in"))
         self.resize(560, 720)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -420,17 +433,20 @@ class ChatPanel(QWidget):
             b.clicked.connect(slot)
             bar.addWidget(b)
             return b
-        tb("◀", "Zurück", self.view.back)
-        tb("▶", "Vorwärts", self.view.forward)
-        tb("⟳", "Neu laden", self.view.reload)
-        tb("⌂", "Startseite des Chats", self.go_home)
-        tb("🧹", "Chat zurücksetzen und neu anmelden: löscht die Anmeldung und alles, was die Chat-Seite auf diesem "
-                 "Rechner gespeichert hat.\nMit einem Klassen-Code bist du danach ein neuer Schüler mit einem neuen "
-                 "Chat. Hilft, wenn ein Chat nur noch einen Fehler zeigt.", self.ask_reset)
-        self.title = QLabel("KI-Chat")
+        tb("◀", t("Zurück", "Back"), self.view.back)
+        tb("▶", t("Vorwärts", "Forward"), self.view.forward)
+        tb("⟳", t("Neu laden", "Reload"), self.view.reload)
+        tb("⌂", t("Startseite des Chats", "Start page of the chat"), self.go_home)
+        tb("🧹", t("Chat zurücksetzen und neu anmelden: löscht die Anmeldung und alles, was die Chat-Seite auf diesem "
+                   "Rechner gespeichert hat.\nMit einem Klassen-Code bist du danach ein neuer Schüler mit einem neuen "
+                   "Chat. Hilft, wenn ein Chat nur noch einen Fehler zeigt.",
+                  "Reset the chat and log in again: deletes the login and everything the chat page has saved on "
+                  "this computer.\nWith a class code you are then a new pupil with a new chat. Helps if a chat "
+                  "only shows an error."), self.ask_reset)
+        self.title = QLabel(t("KI-Chat", "AI chat"))
         theme.style(self.title, "color:$muted; padding-left:6px;")
         bar.addWidget(self.title, 1)
-        self.view.titleChanged.connect(lambda t: self.title.setText(t[:80]))
+        self.view.titleChanged.connect(lambda titel: self.title.setText(titel[:80]))
 
         # Hinweis, wenn der Chat nur noch seine Absturz-Meldung zeigt (Neuladen hilft dann nicht)
         self.broken_bar = QFrame()
@@ -439,12 +455,15 @@ class ChatPanel(QWidget):
                                      "QLabel { color:$warn_text; }")
         hb = QHBoxLayout(self.broken_bar)
         hb.setContentsMargins(8, 6, 8, 6)
-        msg = QLabel("⚠ Dieser Chat ist defekt, Neuladen hilft nicht. Setze ihn zurück und melde dich neu an. "
-                     "Dein Code links bleibt erhalten.")
+        msg = QLabel(t("⚠ Dieser Chat ist defekt, Neuladen hilft nicht. Setze ihn zurück und melde dich neu an. "
+                       "Dein Code links bleibt erhalten.",
+                       "⚠ This chat is broken, reloading does not help. Reset it and log in again. Your code on "
+                       "the left is kept."))
         msg.setWordWrap(True)
         hb.addWidget(msg, 1)
-        neu = QPushButton("🧹 Zurücksetzen und neu anmelden")
-        neu.setToolTip("Anmeldung und gespeicherte Daten der Chat-Seite löschen, dann neu anmelden")
+        neu = QPushButton(t("🧹 Zurücksetzen und neu anmelden", "🧹 Reset and log in again"))
+        neu.setToolTip(t("Anmeldung und gespeicherte Daten der Chat-Seite löschen, dann neu anmelden",
+                         "Delete the login and saved data of the chat page, then log in again"))
         neu.clicked.connect(self.ask_reset)
         hb.addWidget(neu)
         self.broken_bar.hide()
@@ -469,7 +488,7 @@ class ChatPanel(QWidget):
         return "https://" + self.home_url
 
     def ask_reset(self):
-        ans = QMessageBox.question(self, "Chat zurücksetzen", RESET_QUESTION)
+        ans = QMessageBox.question(self, t("Chat zurücksetzen", "Reset chat"), RESET_QUESTION)
         if ans == QMessageBox.StandardButton.Yes:
             self.reset_session()
 

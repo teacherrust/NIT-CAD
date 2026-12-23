@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIT-CAD – FEM for upper secondary school</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<div class="kopf">
+  <img src="../../icons/nitcad_64.png" alt="NIT-CAD logo">
+  <h1>FEM – will my part hold? <small>Finite element method for upper secondary school · FreeCAD and SolidCraft tabs</small></h1>
+</div>
+
+<div class="box ziel"><b>What this is about:</b> Before a part is printed or manufactured, you want to know: Where is
+it stressed most? How much does it bend? Will it hold? The <b>finite element method (FEM)</b> calculates this for
+any shape. Engineers use it every day, for everything from bicycle frames to bridges. NIT-CAD uses <b>FreeCAD</b> for the
+calculation: <b>Gmsh</b> divides the part into a mesh, <b>CalculiX</b> solves the equations.</div>
+
+<p><a class="knopf gruen" href="nitcad:beispiel/freecad">▶ Load trolley token</a>
+<a class="knopf gruen" href="nitcad:beispiel/balken">▶ Load cantilever beam (to check by hand)</a>
+<a class="knopf hell" href="nitcad:fem/">Open the FEM tab</a></p>
+
+<p class="klein">FEM is available in the <b>FreeCAD</b> and <b>SolidCraft</b> tabs. Only they produce real faces
+(STEP) that you can put forces on. OpenSCAD and PythonSCAD only produce triangle meshes.</p>
+
+<h2 id="idee">1 · The idea</h2>
+<p>For a straight beam there are ready-made formulas. For a trolley token with a loop, a recess and letters there are
+none. This is why FEM divides the part into many thousands of small tetrahedra, the <b>finite elements</b>. For each
+element it is easy to calculate how it deforms when forces act on its corners (the <b>nodes</b>). It is like a
+grid of springs. All the elements together give one large system of linear equations:</p>
+<p class="formel">K · u = F</p>
+<p><b>K</b> is the stiffness matrix (how stiff the grid of springs is), <b>F</b> are the forces at the nodes and
+<b>u</b> are the displacements of all the nodes, which we want to find. With 10,000 nodes, that makes 30,000 unknowns. A
+computer solves this in seconds. The displacements give the strains ε, and with <b>Hooke’s law</b> we get the
+stresses:</p>
+<p class="formel">σ = E · ε</p>
+
+<h2 id="ablauf">2 · How to calculate in NIT-CAD</h2>
+
+<div class="schritt"><div class="nr">1</div><div>
+  <h3>Build the model, open the FEM tab</h3>
+  <p>First the part has to be built completely in the FreeCAD or SolidCraft tab. Then click the <b>FEM</b> tab at the
+  bottom. The 3D view now shows the individual faces of the part.</p>
+</div></div>
+
+<div class="schritt"><div class="nr">2</div><div>
+  <h3>Choose fixed faces and force (boundary conditions)</h3>
+  <p><b>📌 Choose fixed faces</b>, then click the faces in the 3D view that are held in place. They turn <b>blue</b>.
+  For the trolley token this is the inner face of the hole, because the key ring hangs there.<br>
+  <b>➜ Choose load faces</b>, then click the faces on which the force acts. They turn <b>red</b>, with an
+  arrow. A second click removes a face again.</p>
+  <figure><img src="img/fem_flaechen.png" alt="Fixed face in blue, load face in red with an arrow"><figcaption>The hole is
+    fixed (blue), the force acts on the edge of the token (red): Somebody pulls on the token, and the key ring holds
+    it back.</figcaption></figure>
+</div></div>
+
+<div class="schritt"><div class="nr">3</div><div>
+  <h3>Force, material, mesh</h3>
+  <ul>
+    <li><b>Force</b> in newtons. As a guide: 10 N ≈ the weight of 1 kg. The force is spread over all the
+      red faces. <b>Direction</b>: along an axis or “press at right angles onto the face” (pressure).</li>
+    <li><b>Material</b>: sets the stiffness (Young’s modulus) and the strength R, see the <a href="#werkstoffe">table</a>.</li>
+    <li><b>Mesh</b>: coarse is fast, fine is more precise. To begin with, “medium” is enough.</li>
+  </ul>
+</div></div>
+
+<div class="schritt"><div class="nr">4</div><div>
+  <h3>▶ Calculate FEM and read the result</h3>
+  <p>After a few seconds the part is coloured: <b>blue</b> means hardly any stress, <b>red</b> means high stress.
+  A ball marks the highest stress. Below you see the largest stress, the largest displacement, the
+  safety factor and a rating.</p>
+  <figure><img src="img/fem_ergebnis.png" alt="Coloured stress distribution in the token"><figcaption>Equivalent stress in the
+    token: The stress is highest where the token meets the handle.</figcaption></figure>
+  <ul>
+    <li><b>Displacement</b> shows how the part deforms. The deformation is tiny, so it is shown
+      <b>exaggerated</b> (slider). The number tells you how many times larger than in reality.</li>
+    <li><b>red = strength reached</b>: The colour scale ends at the strength R of the material. So red areas would
+      fail.</li>
+    <li><b>💬 Result to chat</b>: The AI gets the numbers and can explain them or suggest
+      improvements.</li>
+    <li><b>🧩 Open FEM in FreeCAD</b>: View the whole analysis in FreeCAD (FEM workbench) and
+      continue working on it there.</li>
+  </ul>
+  <figure><img src="img/fem_verschiebung.png" alt="Deformation shown exaggerated"><figcaption>Displacement, greatly
+    exaggerated: The token bends to the left at the handle.</figcaption></figure>
+</div></div>
+
+<h2 id="vergleichsspannung">3 · Equivalent stress and safety factor</h2>
+<p>At every point of a part, tension, compression and shear act at the same time, in different directions. To be able to
+compare this with a <b>tensile test</b>, we combine everything into one number, the
+<b>equivalent stress (von Mises)</b>:</p>
+<p class="formel">σ<sub>v</sub> = √( ½ · [ (σ<sub>1</sub> − σ<sub>2</sub>)² + (σ<sub>2</sub> − σ<sub>3</sub>)² +
+  (σ<sub>3</sub> − σ<sub>1</sub>)² ] )</p>
+<p>σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub> are the principal stresses. In pure tension, σ<sub>v</sub> is simply the
+tensile stress. The <b>safety factor</b> compares the strength with the largest stress:</p>
+<p class="formel">S = R / σ<sub>v,max</sub></p>
+<p>At S = 1 the strength is just reached. Because materials vary, loads are uncertain and the model is
+simplified, we ask for more. NIT-CAD uses <b>S ≥ 1.5</b> for metals and <b>S ≥ 2</b> for 3D printing and wood.</p>
+
+<h2 id="werkstoffe">4 · Materials (approximate values for lessons)</h2>
+<table>
+  <tr><th>Material</th><th>Young’s modulus E in N/mm²</th><th>Poisson’s ratio ν</th><th>Density in kg/m³</th><th>Strength R in N/mm²</th></tr>
+  <tr><td>PLA (3D print)</td><td>3,500</td><td>0.36</td><td>1,240</td><td>50 (tensile strength)</td></tr>
+  <tr><td>PETG (3D print)</td><td>2,100</td><td>0.38</td><td>1,270</td><td>45 (tensile strength)</td></tr>
+  <tr><td>ABS (3D print)</td><td>2,200</td><td>0.35</td><td>1,040</td><td>40 (tensile strength)</td></tr>
+  <tr><td>Structural steel S235</td><td>210,000</td><td>0.30</td><td>7,850</td><td>235 (yield strength)</td></tr>
+  <tr><td>Aluminium EN AW-6060</td><td>70,000</td><td>0.33</td><td>2,700</td><td>150 (yield strength)</td></tr>
+  <tr><td>Brass CuZn39Pb3</td><td>97,000</td><td>0.35</td><td>8,470</td><td>250 (yield strength)</td></tr>
+  <tr><td>Wood, spruce (along the grain)</td><td>11,000</td><td>0.30</td><td>470</td><td>40</td></tr>
+</table>
+<p class="klein">Data sheets vary a lot. Printed parts are clearly weaker across the layers than
+the material itself.</p>
+
+<h2 id="grenzen">5 · Limits – what FEM cannot do here</h2>
+<ul>
+  <li><b>Linear elastic:</b> The calculation assumes that the material follows Hooke’s law without any limit,
+    with small deformations. It does not tell you what happens <i>after</i> the strength is exceeded (yielding, tearing,
+    breaking). It only tells you <i>that</i> it happens.</li>
+  <li><b>Singularities:</b> At sharp inside corners and right at the fixed faces, the calculated stress grows as the
+    mesh gets finer. In theory it becomes infinite there. NIT-CAD tells you when the peak is far above
+    the rest. The remedy: round the corners, on the real part too (<a href="#aufgaben">exercise 5</a>).</li>
+  <li><b>Mesh:</b> A mesh that is too coarse makes the part too stiff. Compare coarse, medium and fine. If the result
+    hardly changes, the mesh is fine enough (<b>convergence</b>).</li>
+  <li><b>3D prints and wood</b> are <b>anisotropic</b>: Their strength depends on the direction. The calculation
+    assumes that the material is the same in all directions.</li>
+  <li><b>Boundary conditions</b> are assumptions. Is the face really completely rigid? Does the force really act evenly?
+    Even small changes here often change the result more than a finer mesh does.</li>
+</ul>
+
+<h2 id="balken">6 · Checking: Does FEM calculate correctly?</h2>
+<p>You can calculate a beam that is fixed at one end by hand. Load the <a href="nitcad:beispiel/balken">cantilever beam</a>
+(100 × 10 × 10 mm). Fix the left end face (x = 0). Put 100 N downwards on the right end face,
+material structural steel.</p>
+<p class="formel">σ<sub>max</sub> = F · l / W<sub>b</sub> &nbsp; with &nbsp; W<sub>b</sub> = b · h² / 6</p>
+<p class="formel">f = F · l³ / (3 · E · I) &nbsp; with &nbsp; I = b · h³ / 12</p>
+<p>By hand: W<sub>b</sub> = 10 · 10² / 6 ≈ 166.7 mm³ → σ<sub>max</sub> = 100 N · 100 mm / 166.7 mm³ =
+<b>60 N/mm²</b>. I = 10 · 10³ / 12 ≈ 833.3 mm⁴ → f = 100 · 100³ / (3 · 210,000 · 833.3) mm = <b>0.190 mm</b>.</p>
+<table>
+  <tr><th>Mesh</th><th>σ<sub>v,max</sub> FEM</th><th>Displacement FEM</th><th>Calculation time</th></tr>
+  <tr><td>coarse</td><td>58.6 N/mm²</td><td>0.1896 mm</td><td>≈ 2 s</td></tr>
+  <tr><td>medium</td><td>59.6 N/mm²</td><td>0.1908 mm</td><td>≈ 2 s</td></tr>
+  <tr><td>fine</td><td>60.6 N/mm²</td><td>0.1910 mm</td><td>≈ 3 s</td></tr>
+  <tr><td><i>by hand</i></td><td><i>60.0 N/mm²</i></td><td><i>0.1905 mm</i></td><td></td></tr>
+</table>
+<figure><img src="img/fem_balken.png" alt="Cantilever beam with stress distribution"><figcaption>The cantilever beam: tension at
+  the top, compression at the bottom, almost no stress in the middle (neutral axis).</figcaption></figure>
+<p class="klein">Why is “fine” slightly above 60 N/mm²? Right at the fixed end, the beam is held rigidly. It cannot
+contract sideways there, and this causes a small stress peak. The simple beam formula does not know about
+this.</p>
+
+<h2 id="aufgaben">7 · Exercises</h2>
+<ol>
+  <li><b>Linear?</b> Double the force. What happens to the stress and the displacement? Explain why with K · u = F.</li>
+  <li><b>Material:</b> Calculate the token with PLA and with aluminium. Compare the stress, the displacement and the
+    safety factor. Why does the stress hardly change, but the displacement a lot?</li>
+  <li><b>Thickness:</b> For the beam: Use the formula to estimate how σ<sub>max</sub> changes when the height h goes up
+    from 10 to 15 mm. Check with the slider and FEM.</li>
+  <li><b>Mesh study:</b> Calculate the token with coarse, medium and fine. Plot σ<sub>v,max</sub> against the number of
+    nodes. Does the result converge?</li>
+  <li><b>Notch effect:</b> For the FreeCAD token, set the fillet to 0 and to 1 mm. How does the stress change where
+    the token meets the handle? What does this mean for the design?</li>
+  <li><b>Optimising:</b> Make the token as light as possible (the mass is shown in the result), but with
+    S ≥ 2 at a pull of 50 N. Let the AI make suggestions (💬 Result to chat).</li>
+</ol>
+
+<div class="box tipp"><b>For teachers:</b> The calculation runs entirely on the school computer, without a cloud. You only
+need FreeCAD (tested with version 1.1), because it includes Gmsh and CalculiX. A mesh with around 10,000
+nodes takes 5–10 seconds on a normal laptop.</div>
+</main>
+</body>
+</html>

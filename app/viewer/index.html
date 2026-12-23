@@ -50,8 +50,10 @@
   html[data-theme="dark"] .axes b.x { color: #f87171 } html[data-theme="dark"] .axes b.y { color: #4ade80 }
   html[data-theme="dark"] .axes b.z { color: #60a5fa }
 </style>
-<script>   // Farbschema schon vor dem ersten Bild setzen (kein helles Aufblitzen)
-  if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+<script>   // Farbschema und Sprache schon vor dem ersten Bild setzen (kein helles Aufblitzen)
+  const query = new URLSearchParams(location.search);
+  if (query.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+  if (query.get('lang') === 'en') document.documentElement.lang = 'en';
 </script>
 <script type="importmap">
   { "imports": { "three": "./vendor/three.module.js" } }
@@ -59,23 +61,38 @@
 </head>
 <body>
 <div id="c"></div>
-<div id="msg">Noch kein Modell.<br>Code aus dem Chat übernehmen oder <b>F5</b> drücken.</div>
+<div id="msg" data-en="No model yet.<br>Take over code from the chat or press <b>F5</b>.">Noch kein Modell.<br>Code aus dem Chat
+  übernehmen oder <b>F5</b> drücken.</div>
 <div id="banner"></div>
 <div class="bar">
-  <button data-view="iso" title="Schräg von vorne">Iso</button>
-  <button data-view="front" title="Ansicht von vorne (−Y)">Vorne</button>
-  <button data-view="right" title="Ansicht von rechts (+X)">Rechts</button>
-  <button data-view="top" title="Ansicht von oben (+Z)">Oben</button>
-  <button data-view="fit" title="Modell einpassen">Einpassen</button>
-  <button id="bMeasure" title="Abstand messen: zwei Punkte anklicken (Ecken rasten ein)">📏 Messen</button>
-  <button id="bEdges" class="on" title="Kanten anzeigen">Kanten</button>
-  <button id="bGrid" class="on" title="Raster (10 mm) anzeigen">Raster</button>
+  <button data-view="iso" title="Schräg von vorne" data-en-title="At an angle from the front">Iso</button>
+  <button data-view="front" title="Ansicht von vorne (−Y)" data-en-title="View from the front (−Y)"
+    data-en="Front">Vorne</button>
+  <button data-view="right" title="Ansicht von rechts (+X)" data-en-title="View from the right (+X)"
+    data-en="Right">Rechts</button>
+  <button data-view="top" title="Ansicht von oben (+Z)" data-en-title="View from above (+Z)"
+    data-en="Top">Oben</button>
+  <button data-view="fit" title="Modell einpassen" data-en-title="Fit the model into the view"
+    data-en="Fit">Einpassen</button>
+  <button id="bMeasure" title="Abstand messen: zwei Punkte anklicken (Ecken rasten ein)" data-en-title="Measure a distance: click two points (corners snap)"
+    data-en="📏 Measure">📏 Messen</button>
+  <button id="bEdges" class="on" title="Kanten anzeigen" data-en-title="Show edges"
+    data-en="Edges">Kanten</button>
+  <button id="bGrid" class="on" title="Raster (10 mm) anzeigen" data-en-title="Show grid (10 mm)"
+    data-en="Grid">Raster</button>
 </div>
 <div id="info"></div>
 <div id="measure"></div>
 <div id="mtag"></div>
 <div id="legend"></div>
 <div class="axes"><b class="x">X</b> <b class="y">Y</b> <b class="z">Z</b></div>
+<script>   // englische Texte stehen in data-en und data-en-title
+  if (document.documentElement.lang === 'en') {
+    document.title = '3D view';
+    document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset.en; });
+    document.querySelectorAll('[data-en-title]').forEach(el => { el.title = el.dataset.enTitle; });
+  }
+</script>
 <script type="module" src="./viewer.js"></script>
 </body>
 </html>

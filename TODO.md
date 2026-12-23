@@ -75,8 +75,11 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 - Jede sichtbare Änderung kommt in `CHANGELOG.md` unter *Unveröffentlicht*.
 - Es gibt **zwei Anleitungen**, die von Hand gleich gehalten werden: in der App (`app/anleitung/*.html`) und
   auf GitHub (`docs/anleitung/*.md`). Bilder erzeugt `dev/anleitung_bilder.py` neu, Codebeispiele
-  `dev/anleitung_beispiele.py`.
-- Sprache in Oberfläche und Anleitung: Deutsch, kurz und für Schülerinnen und Schüler ab Klasse 7 verständlich.
+  `dev/anleitung_beispiele.py`, beide auch für die englischen Seiten (`anleitung_bilder.py --englisch`).
+- Sprache in Oberfläche und Anleitung: kurz und für Schülerinnen und Schüler ab Klasse 7 verständlich.
+- **Deutsch und Englisch:** Jeder sichtbare Text steht als `t("deutsch", "englisch")` im Code (`app/sprache.py`).
+  Lange Texte (Anleitung, Beispiele, Dialogpartner, docs) haben eine gleichnamige Datei im Unterordner `en/`; beide
+  Fassungen werden zusammen geändert. `tests/test_sprache.py` meldet, was fehlt.
 - **Nie** API-Schlüssel, Onshape-Dokument-IDs oder persönliche Daten committen. Das Repository ist öffentlich.
 - Onshape-Tests kosten API-Aufrufe (2.500 pro Jahr und Konto): nur mit eigenem Schlüssel und sparsam.
 

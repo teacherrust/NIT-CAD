@@ -15,6 +15,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal
 
 from config import ToolInfo
+from sprache import kuerzel, t
 
 FEM_MODES = ("freecad", "solidcraft")
 RUNNER = Path(__file__).with_name("fem_runner.py")
@@ -29,35 +30,43 @@ class Werkstoff:
     R: float        # Streckgrenze (Metalle) bzw. Zugfestigkeit (Kunststoffe, Holz) in N/mm²
     R_name: str
     hinweis: str = ""
+    sicher: float = 1.5     # empfohlene Sicherheit (3D-Druck und Holz streuen stärker: 2)
 
 
 # Richtwerte für den Unterricht (Datenblätter schwanken; 3D-Druck-Teile sind schwächer als das Material)
 WERKSTOFFE = [
-    Werkstoff("PLA (3D-Druck)", 3500, 0.36, 1240, 50, "Zugfestigkeit",
-              "gedruckte Teile sind quer zu den Schichten deutlich schwächer"),
-    Werkstoff("PETG (3D-Druck)", 2100, 0.38, 1270, 45, "Zugfestigkeit",
-              "gedruckte Teile sind quer zu den Schichten deutlich schwächer"),
-    Werkstoff("ABS (3D-Druck)", 2200, 0.35, 1040, 40, "Zugfestigkeit",
-              "gedruckte Teile sind quer zu den Schichten deutlich schwächer"),
-    Werkstoff("Baustahl S235", 210000, 0.30, 7850, 235, "Streckgrenze"),
-    Werkstoff("Aluminium EN AW-6060", 70000, 0.33, 2700, 150, "Streckgrenze"),
-    Werkstoff("Messing CuZn39Pb3", 97000, 0.35, 8470, 250, "Streckgrenze"),
-    Werkstoff("Holz, Fichte (längs zur Faser)", 11000, 0.30, 470, 40, "Festigkeit",
-              "stark vereinfacht: Holz verhält sich quer zur Faser ganz anders"),
+    Werkstoff(t("PLA (3D-Druck)", "PLA (3D print)"), 3500, 0.36, 1240, 50, t("Zugfestigkeit", "tensile strength"),
+              t("gedruckte Teile sind quer zu den Schichten deutlich schwächer",
+                "printed parts are clearly weaker across the layers"), 2.0),
+    Werkstoff(t("PETG (3D-Druck)", "PETG (3D print)"), 2100, 0.38, 1270, 45, t("Zugfestigkeit", "tensile strength"),
+              t("gedruckte Teile sind quer zu den Schichten deutlich schwächer",
+                "printed parts are clearly weaker across the layers"), 2.0),
+    Werkstoff(t("ABS (3D-Druck)", "ABS (3D print)"), 2200, 0.35, 1040, 40, t("Zugfestigkeit", "tensile strength"),
+              t("gedruckte Teile sind quer zu den Schichten deutlich schwächer",
+                "printed parts are clearly weaker across the layers"), 2.0),
+    Werkstoff(t("Baustahl S235",
+                "Structural steel S235"), 210000, 0.30, 7850, 235, t("Streckgrenze", "yield strength")),
+    Werkstoff("Aluminium EN AW-6060", 70000, 0.33, 2700, 150, t("Streckgrenze", "yield strength")),
+    Werkstoff(t("Messing CuZn39Pb3", "Brass CuZn39Pb3"), 97000, 0.35, 8470, 250, t("Streckgrenze", "yield strength")),
+    Werkstoff(t("Holz, Fichte (längs zur Faser)",
+                "Wood, spruce (along the grain)"), 11000, 0.30, 470, 40, t("Festigkeit", "strength"),
+              t("stark vereinfacht: Holz verhält sich quer zur Faser ganz anders",
+                "greatly simplified: wood behaves very differently across the grain"), 2.0),
 ]
 
 # Anzeige-Text, Richtung (None = senkrecht in die Fläche drücken)
 RICHTUNGEN = [
-    ("↓ nach unten (−Z)", [0, 0, -1]),
-    ("↑ nach oben (+Z)", [0, 0, 1]),
-    ("→ nach rechts (+X)", [1, 0, 0]),
-    ("← nach links (−X)", [-1, 0, 0]),
-    ("↗ nach hinten (+Y)", [0, 1, 0]),
-    ("↙ nach vorne (−Y)", [0, -1, 0]),
-    ("⊥ senkrecht auf die Fläche drücken", None),
+    (t("↓ nach unten (−Z)", "↓ downwards (−Z)"), [0, 0, -1]),
+    (t("↑ nach oben (+Z)", "↑ upwards (+Z)"), [0, 0, 1]),
+    (t("→ nach rechts (+X)", "→ to the right (+X)"), [1, 0, 0]),
+    (t("← nach links (−X)", "← to the left (−X)"), [-1, 0, 0]),
+    (t("↗ nach hinten (+Y)", "↗ to the back (+Y)"), [0, 1, 0]),
+    (t("↙ nach vorne (−Y)", "↙ to the front (−Y)"), [0, -1, 0]),
+    (t("⊥ senkrecht auf die Fläche drücken", "⊥ press at right angles onto the face"), None),
 ]
 
-NETZE = [("grob (schnell)", "grob"), ("mittel", "mittel"), ("fein (genauer, langsamer)", "fein")]
+NETZE = [(t("grob (schnell)", "coarse (fast)"), "grob"), (t("mittel", "medium"), "mittel"),
+         (t("fein (genauer, langsamer)", "fine (more precise, slower)"), "fein")]
 
 
 def kill_tree(proc: QProcess):
@@ -132,6 +141,7 @@ class FemRunner(QObject):
         for var in ("PYTHONHOME", "PYTHONPATH", "__PYVENV_LAUNCHER__", "VIRTUAL_ENV"):
             env.remove(var)
         env.insert("NITCAD_FEM_JOB", str(jf))
+        env.insert("NITCAD_LANG", kuerzel())
         proc = QProcess(self)
         proc.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         proc.setWorkingDirectory(str(self.work))
@@ -159,12 +169,15 @@ class FemRunner(QObject):
         proc.deleteLater()
         if not silent:
             self.finished.emit(self._job.get("mode", ""), False,
-                               "Abgebrochen nach " + f"{self.timeout_s} s." if timeout else "Abgebrochen.", None)
+                               t("Abgebrochen nach ",
+                                 "Cancelled after ") + f"{self.timeout_s} s." if timeout else t("Abgebrochen.",
+                                                                                              "Cancelled."), None)
 
     def _failed(self, err):
         if err == QProcess.ProcessError.FailedToStart and self._proc is not None:
             self.cancel(silent=True)
-            self.finished.emit(self._job.get("mode", ""), False, "FreeCAD konnte nicht gestartet werden.", None)
+            self.finished.emit(self._job.get("mode", ""), False,
+                               t("FreeCAD konnte nicht gestartet werden.", "FreeCAD could not be started."), None)
 
     def _done(self):
         proc, self._proc = self._proc, None
@@ -178,10 +191,11 @@ class FemRunner(QObject):
         if not out.exists():
             if not errors:
                 tail = [ln for ln in log.splitlines() if ln.strip()][-4:]
-                errors = [" / ".join(tail) or "Kein Ergebnis."]
+                errors = [" / ".join(tail) or t("Kein Ergebnis.", "No result.")]
             msg = errors[0]
             if "ccx" in msg.lower() and "not found" in msg.lower() or "binary" in msg.lower():
-                msg += " – In dieser FreeCAD-Installation fehlt CalculiX (ccx)."
+                msg += t(" – In dieser FreeCAD-Installation fehlt CalculiX (ccx).",
+                         " – CalculiX (ccx) is missing in this FreeCAD installation.")
             self.finished.emit(mode, False, msg, None)
             return
         if mode == "faces":
@@ -190,7 +204,7 @@ class FemRunner(QObject):
         try:
             data = json.loads(out.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            self.finished.emit(mode, False, f"Ergebnis nicht lesbar: {exc}", None)
+            self.finished.emit(mode, False, t(f"Ergebnis nicht lesbar: {exc}", f"Result not readable: {exc}"), None)
             return
         data["path"] = str(out)
         data["seconds_total"] = time.perf_counter() - self._job["t0"]

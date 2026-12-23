@@ -11,6 +11,11 @@ import sys
 import traceback
 
 
+def txt(deutsch, englisch):
+    """Text in der Sprache von NIT-CAD (wie sprache.t, hier ohne NIT-CAD im Suchpfad)."""
+    return englisch if os.environ.get("NITCAD_LANG") == "en" else deutsch
+
+
 def finish(code):
     sys.stdout.flush()
     sys.stderr.flush()
@@ -29,7 +34,7 @@ def main():
         import Part
         import MeshPart
     except Exception as exc:  # FreeCAD unvollständig installiert
-        print(f"ERROR: FreeCAD-Module fehlen: {exc}")
+        print(txt(f"ERROR: FreeCAD-Module fehlen: {exc}", f"ERROR: FreeCAD modules are missing: {exc}"))
         finish(2)
 
     doc = App.newDocument("Modell")
@@ -49,7 +54,8 @@ def main():
     doc.recompute()
     for o in doc.Objects:
         if "Invalid" in getattr(o, "State", []):
-            print(f"WARNING: Objekt {o.Label} konnte nicht berechnet werden")
+            print(txt(f"WARNING: Objekt {o.Label} konnte nicht berechnet werden",
+                      f"WARNING: object {o.Label} could not be calculated"))
 
     # Endergebnisse: Objekte mit Volumenkörpern, von denen kein anderes Objekt abhängt
     def solid(o):
@@ -63,22 +69,26 @@ def main():
         objs = bodies + [o for o in objs if not any(o in b.Group for b in bodies) and o not in bodies]
     shapes = [o.Shape for o in objs]
     if not shapes:
-        for name in ("ergebnis", "result", "teil", "shape"):
+        for name in ("ergebnis", "result", "teil", "part", "shape"):
             v = ns.get(name)
             if isinstance(v, Part.Shape) and not v.isNull() and v.Solids:
                 shapes = [v]
                 Part.show(v)
                 break
     if not shapes:
-        print("ERROR: Kein Körper erzeugt. Am Ende Part.show(ergebnis) aufrufen.")
+        print(txt("ERROR: Kein Körper erzeugt. Am Ende Part.show(ergebnis) aufrufen.",
+                  "ERROR: No body was created. Call Part.show(result) at the end."))
         finish(1)
 
     shape = shapes[0] if len(shapes) == 1 else Part.makeCompound(shapes)
     if not shape.isValid():
-        print("WARNING: Die Form ist geometrisch nicht sauber (isValid = False)")
+        print(txt("WARNING: Die Form ist geometrisch nicht sauber (isValid = False)",
+                  "WARNING: The shape is not geometrically clean (isValid = False)"))
     bb = shape.BoundBox
-    print(f"INFO: {len(shapes)} Körper, Volumen {shape.Volume:.1f} mm³, "
-          f"Maße {bb.XLength:.1f} × {bb.YLength:.1f} × {bb.ZLength:.1f} mm")
+    print(txt(f"INFO: {len(shapes)} Körper, Volumen {shape.Volume:.1f} mm³, "
+              f"Maße {bb.XLength:.1f} × {bb.YLength:.1f} × {bb.ZLength:.1f} mm",
+              f"INFO: {len(shapes)} {'body' if len(shapes) == 1 else 'bodies'}, volume {shape.Volume:.1f} mm³, "
+              f"dimensions {bb.XLength:.1f} × {bb.YLength:.1f} × {bb.ZLength:.1f} mm"))
 
     mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.05, AngularDeflection=0.2, Relative=False)
     mesh.write(os.environ["CADWB_STL"])
@@ -87,13 +97,14 @@ def main():
         try:
             shape.exportStep(step)
         except Exception as exc:
-            print(f"WARNING: STEP-Export fehlgeschlagen: {exc}")
+            print(txt(f"WARNING: STEP-Export fehlgeschlagen: {exc}", f"WARNING: STEP export failed: {exc}"))
     fcstd = os.environ.get("CADWB_FCSTD")
     if fcstd:
         try:
             doc.saveAs(fcstd)
         except Exception as exc:
-            print(f"WARNING: FCStd speichern fehlgeschlagen: {exc}")
+            print(txt(f"WARNING: FCStd speichern fehlgeschlagen: {exc}",
+                      f"WARNING: saving the FCStd file failed: {exc}"))
     finish(0)
 
 

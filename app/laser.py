@@ -20,6 +20,7 @@ import math
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
+from sprache import t
 
 Punkt3 = tuple[float, float, float]
 Dreieck = tuple[Punkt3, Punkt3, Punkt3]
@@ -27,14 +28,18 @@ Punkt = tuple[float, float]
 
 # Blickrichtung → (Achse nach rechts, Achse nach oben, Schnittachse); 0 = x, 1 = y, 2 = z
 ACHSEN = {"oben": (0, 1, 2), "vorn": (0, 2, 1), "seite": (1, 2, 0)}
-ACHSEN_TEXT = {"oben": "von oben (waagerecht geschnitten)", "vorn": "von vorn (senkrecht, längs geschnitten)",
-               "seite": "von der Seite (senkrecht, quer geschnitten)"}
+ACHSEN_TEXT = {"oben": t("von oben (waagerecht geschnitten)",
+                         "from above (cut horizontally)"), "vorn": t("von vorn (senkrecht, längs geschnitten)",
+                                                                      "from the front (cut vertically, lengthways)"),
+               "seite": t("von der Seite (senkrecht, quer geschnitten)", "from the side (cut vertically, crossways)")}
 ACHSEN_NAME = {"oben": "z", "vorn": "y", "seite": "x"}
 RAND_MM = 1.0           # Rand um die Zeichnung in der SVG-Datei
 LINIE_MM = 0.01         # Haarlinie: viele Laser schneiden nur Linien, die so dünn sind
 FARBE = "#ff0000"       # rot = schneiden (Trotec, Epilog, LightBurn-Voreinstellung)
 FARBE_GRAVUR = "#0000ff"  # blau = gravieren
-ARTEN = {"schnitt": "Schnitt an einer Stelle", "schatten": "Schatten: ganzer Umriss (für Teile mit Schrägen)"}
+ARTEN = {"schnitt": t("Schnitt an einer Stelle",
+                      "Cut at one height"), "schatten": t("Schatten: ganzer Umriss (für Teile mit Schrägen)",
+                                                             "Shadow: full outline (for parts with slopes)")}
 
 
 class LaserFehler(Exception):
@@ -53,7 +58,7 @@ def lade_stl(pfad: Path | str) -> list[Dreieck]:
                     struct.iter_unpack("<12fH", data[84:84 + 50 * n])]
     text = data.decode("ascii", errors="replace")
     if "vertex" not in text:
-        raise LaserFehler("Die Datei ist keine lesbare STL-Datei.")
+        raise LaserFehler(t("Die Datei ist keine lesbare STL-Datei.", "The file is not a readable STL file."))
     pts: list[Punkt3] = []
     for line in text.splitlines():
         parts = line.split()
@@ -61,14 +66,15 @@ def lade_stl(pfad: Path | str) -> list[Dreieck]:
             try:
                 pts.append((float(parts[1]), float(parts[2]), float(parts[3])))
             except ValueError as exc:
-                raise LaserFehler(f"Fehler in der STL-Datei: {line.strip()}") from exc
+                raise LaserFehler(t(f"Fehler in der STL-Datei: {line.strip()}",
+                                    f"Error in the STL file: {line.strip()}")) from exc
     return [(pts[i], pts[i + 1], pts[i + 2]) for i in range(0, len(pts) - 2, 3)]
 
 
 def grenzen(dreiecke: list[Dreieck]) -> tuple[Punkt3, Punkt3]:
     """(kleinste, größte) Koordinaten aller Ecken."""
     if not dreiecke:
-        raise LaserFehler("Das Modell ist leer.")
+        raise LaserFehler(t("Das Modell ist leer.", "The model is empty."))
     lo = [math.inf] * 3
     hi = [-math.inf] * 3
     for tri in dreiecke:
@@ -147,8 +153,10 @@ class Umriss:
     def beschreibung(self) -> str:
         """Kurz, für Titel und Info: „Schnitt bei z = 1,5 mm“ oder „Schatten von oben“."""
         if self.art == "schatten":
-            return f"Schatten {ACHSEN_TEXT[self.achse].split(' (')[0]}"
-        return f"Schnitt bei {ACHSEN_NAME[self.achse]} = {_zahl(self.hoehe)} mm"
+            return t(f"Schatten {ACHSEN_TEXT[self.achse].split(' (')[0]}",
+                     f"Shadow {ACHSEN_TEXT[self.achse].split(' (')[0]}")
+        return t(f"Schnitt bei {ACHSEN_NAME[self.achse]} = {_zahl(self.hoehe)} mm",
+                 f"Cut at {ACHSEN_NAME[self.achse]} = {_zahl(self.hoehe)} mm")
 
 
 def schnitt(dreiecke: list[Dreieck], hoehe: float, achse: str = "oben") -> Umriss:
@@ -359,7 +367,8 @@ def _zahl(v: float) -> str:
 def svg(u: Umriss, titel: str = "NIT-CAD") -> str:
     """SVG in Millimetern; die linke untere Ecke liegt bei (RAND_MM, RAND_MM)."""
     if u.leer:
-        raise LaserFehler("An dieser Stelle schneidet die Ebene das Modell nicht.")
+        raise LaserFehler(t("An dieser Stelle schneidet die Ebene das Modell nicht.",
+                            "The plane does not cut the model here."))
     x0, y0, x1, y1 = u.grenzen
     b, h = x1 - x0 + 2 * RAND_MM, y1 - y0 + 2 * RAND_MM
 
@@ -382,24 +391,28 @@ def svg(u: Umriss, titel: str = "NIT-CAD") -> str:
                 f'{inhalt}\n  </g>\n')
 
     titel = titel.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    gravur = gruppe("gravieren", "Gravieren (blau)", FARBE_GRAVUR, wege(u.gravur, True)) if u.gravur else ""
+    gravur = gruppe("gravieren", t("Gravieren (blau)",
+                                   "Engrave (blue)"), FARBE_GRAVUR, wege(u.gravur, True)) if u.gravur else ""
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
         f'width="{_zahl(b)}mm" height="{_zahl(h)}mm" '
         f'viewBox="0 0 {_zahl(b)} {_zahl(h)}">\n'
         f'  <title>{titel} – {u.beschreibung()}</title>\n'
-        f'  <desc>NIT-CAD Laser-Export. Maße in mm, rote Haarlinien = schneiden'
-        + (', blaue = gravieren (zuerst)' if u.gravur else '') +
-        '. Löcher stehen vor der Außenkontur.</desc>\n'
-        + gravur + gruppe("schneiden", "Schneiden (rot)", FARBE, wege(u.konturen, False)) + "</svg>\n")
+        '  <desc>'
+        + t('NIT-CAD Laser-Export. Maße in mm, rote Haarlinien = schneiden',
+            'NIT-CAD laser export. Dimensions in mm, red hairlines = cut')
+        + (t(', blaue = gravieren (zuerst)', ', blue = engrave (first)') if u.gravur else '')
+        + t('. Löcher stehen vor der Außenkontur.', '. Holes come before the outer contour.') + '</desc>\n'
+        + gravur + gruppe("schneiden", t("Schneiden (rot)", "Cut (red)"), FARBE, wege(u.konturen, False)) + "</svg>\n")
 
 
 def dxf(u: Umriss) -> str:
     """DXF im ältesten, überall lesbaren Format (R12): je Kontur eine Polylinie auf der Ebene SCHNEIDEN (rot),
     die Gravur auf GRAVIEREN (blau) davor. Maße in mm, linke untere Ecke bei (0, 0)."""
     if u.leer:
-        raise LaserFehler("An dieser Stelle schneidet die Ebene das Modell nicht.")
+        raise LaserFehler(t("An dieser Stelle schneidet die Ebene das Modell nicht.",
+                            "The plane does not cut the model here."))
     x0, y0, x1, y1 = u.grenzen
     z: list[str] = []
 
@@ -413,7 +426,8 @@ def dxf(u: Umriss) -> str:
     g(9, "$EXTMAX"), g(10, x1 - x0), g(20, y1 - y0), g(30, 0.0)
     g(0, "ENDSEC")
     g(0, "SECTION"), g(2, "TABLES")
-    ebenen = ([("GRAVIEREN", "5", u.gravur)] if u.gravur else []) + [("SCHNEIDEN", "1", u.konturen)]
+    ebenen = ([(t("GRAVIEREN",
+                  "ENGRAVE"), "5", u.gravur)] if u.gravur else []) + [(t("SCHNEIDEN", "CUT"), "1", u.konturen)]
     g(0, "TABLE"), g(2, "LAYER"), g(70, str(len(ebenen)))
     for name, farbe, _k in ebenen:                     # 1 = rot, 5 = blau
         g(0, "LAYER"), g(2, name), g(70, "0"), g(62, farbe), g(6, "CONTINUOUS")
@@ -439,7 +453,8 @@ def speichere(pfad: Path | str, u: Umriss, titel: str = "NIT-CAD") -> Path:
     elif endung == ".dxf":
         text = dxf(u)
     else:
-        raise LaserFehler(f"Unbekanntes Format: {endung or '(keine Endung)'} – möglich sind .svg und .dxf")
+        raise LaserFehler(t(f"Unbekanntes Format: {endung or '(keine Endung)'} – möglich sind .svg und .dxf",
+                            f"Unknown format: {endung or '(no extension)'} – .svg and .dxf are possible"))
     pfad.parent.mkdir(parents=True, exist_ok=True)
     tmp = pfad.with_name(pfad.name + ".part")
     tmp.write_text(text, encoding="utf-8", newline="\n" if endung == ".svg" else "\r\n")

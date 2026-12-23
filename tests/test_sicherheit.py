@@ -20,10 +20,18 @@ def test_beispiele_sind_unauffaellig(datei):
     "__import__('os')",
     "import requests",
     "urlopen('http://example.com')",
+    "from socket import socket",
+    "s = socket.create_connection(('example.com', 80))",
+    "s.connect(('example.com', 80))",
 ])
 def test_auffaellige_befehle(zeile):
     funde = scan_python("import Part\n" + zeile + "\n")
     assert funde and funde[0][0] == 2
+
+
+@pytest.mark.parametrize("zeile", ["def socket(d, h):", "teil = socket(12, 20)", "result = connect(arm, base)"])
+def test_englische_cad_woerter_sind_erlaubt(zeile):
+    assert scan_python("import Part\n" + zeile + "\n") == []
 
 
 def test_kommentare_zaehlen_nicht():

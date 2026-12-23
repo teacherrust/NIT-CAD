@@ -1,6 +1,6 @@
 **Anleitung:** [Übersicht](README.md) · [Einrichtung](einrichtung.md) · [FreeCAD](freecad.md) · [SolidCraft](solidcraft.md) ·
 [PythonSCAD](pythonscad.md) · [OpenSCAD](openscad.md) · [Onshape](onshape.md) · [FEM](fem.md) · Aufgaben ·
-[Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md)
+[Sicherheit](sicherheit.md) · [Lehrkräfte](lehrkraefte.md) · [English](en/aufgaben.md)
 
 # Aufgaben
 
@@ -279,7 +279,7 @@ richtige. Dann: `teil = teil.makeChamfer(fase, [kante])`.
 
 <details><summary>Hilfe 2: Waagerecht bohren</summary>
 
-Der fünfte Wert von `Part.makeCylinder` ist die Richtung: `App.Vector(1, 0, 0)` bohrt in x-Richtung statt nach
+Der vierte Wert von `Part.makeCylinder` ist die Richtung: `App.Vector(1, 0, 0)` bohrt in x-Richtung statt nach
 oben.
 </details>
 

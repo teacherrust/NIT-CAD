@@ -4,12 +4,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGroupBox,
-                               QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget)
+                               QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QVBoxLayout,
+                               QWidget)
 
 import theme
 from config import CHAT_PRESETS, IS_MAC, IS_WIN, ToolInfo
 from fenster_basis import APP
 from version import VERSION
+from sprache import t
 
 if TYPE_CHECKING:
     from main import MainWindow
@@ -20,46 +22,66 @@ class SettingsDialog(QDialog):
         super().__init__(win)
         self.win = win
         cfg = win.cfg
-        self.setWindowTitle("Einstellungen")
+        self.setWindowTitle(t("Einstellungen", "Settings"))
         self.setMinimumWidth(680)
-        lay = QVBoxLayout(self)
+        aussen = QVBoxLayout(self)
+        rollen = QScrollArea()                 # auf kleinen Bildschirmen scrollen statt Texte abzuschneiden
+        rollen.setWidgetResizable(True)
+        rollen.setFrameShape(QFrame.Shape.NoFrame)
+        inhalt = QWidget()
+        rollen.setWidget(inhalt)
+        aussen.addWidget(rollen, 1)
+        lay = QVBoxLayout(inhalt)
+        lay.setContentsMargins(0, 0, 6, 0)
 
         form = QFormLayout()
         chat_row = QWidget()
         cl = QHBoxLayout(chat_row)
         cl.setContentsMargins(0, 0, 0, 0)
         self.url = QLineEdit(cfg.get("chat_url", ""))
-        self.url.setPlaceholderText("https://… (Adresse des KI-Chats)")
+        self.url.setPlaceholderText(t("https://… (Adresse des KI-Chats)", "https://… (address of the AI chat)"))
         cl.addWidget(self.url, 1)
         for name, url, tip in CHAT_PRESETS:   # ein Klick trägt die fertige Adresse ein
             b = QPushButton(name)
-            b.setToolTip(f"{tip}\n{url}")
+            b.setToolTip(f"{t(*tip)}\n{url}")
             b.clicked.connect(lambda _=False, u=url: self.url.setText(u))
             cl.addWidget(b)
-        form.addRow("KI-Chat-Adresse:", chat_row)
+        form.addRow(t("KI-Chat-Adresse:", "AI chat address:"), chat_row)
         o, p, f, sc = win.tools
         self.scad = self._path_row(form, "OpenSCAD:", cfg.get("openscad_path", ""), o)
         self.pyscad = self._path_row(form, "PythonSCAD:", cfg.get("pythonscad_path", ""), p)
         self.freecad = self._path_row(form, "FreeCAD:", cfg.get("freecad_path", ""), f)
         self.solidcraft = self._path_row(form, "SolidCraft:", cfg.get("solidcraft_path", ""), sc)
         self.work = QLineEdit(cfg.get("work_dir", ""))
-        self.work.setPlaceholderText("leer = Dokumente\\NIT-CAD")
-        form.addRow("Arbeitsordner:", self.work)
+        self.work.setPlaceholderText(t("leer = Dokumente\\NIT-CAD", "empty = Documents\\NIT-CAD"))
+        form.addRow(t("Arbeitsordner:", "Working folder:"), self.work)
         lay.addLayout(form)
 
         # --- Darstellung
-        look = QGroupBox("Darstellung")
+        look = QGroupBox(t("Darstellung", "Appearance"))
         ll = QFormLayout(look)
+        system = "Windows" if IS_WIN else ("macOS" if IS_MAC else t("das System", "the system"))
+        self.sprache = QComboBox()
+        for key, text in (("auto", t(f"Automatisch (wie {system})", f"Automatic (like {system})")),
+                          ("de", "Deutsch"), ("en", "English")):
+            self.sprache.addItem(text, key)
+        self.sprache.setCurrentIndex(max(0, self.sprache.findData(cfg.get("language", "auto"))))
+        self.sprache.setToolTip(t("Nach dem Umstellen startet NIT-CAD neu.",
+                                  "NIT-CAD restarts after you change the language."))
+        ll.addRow("Sprache / Language:", self.sprache)
         self.theme = QComboBox()
-        system = "Windows" if IS_WIN else ("macOS" if IS_MAC else "das System")
-        for key, text in (("auto", f"Automatisch (wie {system})"), ("light", "Hell"), ("dark", "Dunkel")):
+        for key, text in (("auto", t(f"Automatisch (wie {system})", f"Automatic (like {system})")),
+                          ("light", t("Hell", "Light")), ("dark", t("Dunkel", "Dark"))):
             self.theme.addItem(text, key)
         self.theme.setCurrentIndex(max(0, self.theme.findData(cfg.get("theme", "auto"))))
-        ll.addRow("Farben:", self.theme)
-        self.web_dark = QCheckBox("Im Dunkelmodus auch KI-Chat und Webseiten abdunkeln")
+        ll.addRow(t("Farben:", "Colours:"), self.theme)
+        self.web_dark = QCheckBox(t("Im Dunkelmodus auch KI-Chat und Webseiten abdunkeln",
+                                    "In dark mode, also darken the AI chat and web pages"))
         self.web_dark.setChecked(bool(cfg.get("web_dark", True)))
-        self.web_dark.setToolTip("Der eingebaute Browser dunkelt Webseiten ohne eigenen Dunkelmodus selbst ab. "
-                                 "Ist dabei etwas schlecht lesbar, den Haken entfernen.")
+        self.web_dark.setToolTip(t("Der eingebaute Browser dunkelt Webseiten ohne eigenen Dunkelmodus selbst ab. "
+                                   "Ist dabei etwas schlecht lesbar, den Haken entfernen.",
+                                   "The built-in browser darkens web pages that have no dark mode of their own. If "
+                                   "something becomes hard to read, remove the tick."))
         ll.addRow(self.web_dark)
         lay.addWidget(look)
 
@@ -67,13 +89,16 @@ class SettingsDialog(QDialog):
         upd = QGroupBox("Updates")
         ul = QHBoxLayout(upd)
         self.updates = QComboBox()
-        for key, text in (("fragen", "Neue Version melden und fragen (empfohlen)"),
-                          ("automatisch", "Automatisch laden und beim Schließen einspielen"),
-                          ("aus", "Nicht nach Updates suchen")):
+        for key, text in (("fragen", t("Neue Version melden und fragen (empfohlen)",
+                                       "Tell me about new versions and ask (recommended)")),
+                          ("automatisch", t("Automatisch laden und beim Schließen einspielen",
+                                            "Download automatically and install on closing")),
+                          ("aus", t("Nicht nach Updates suchen", "Do not check for updates"))):
             self.updates.addItem(text, key)
         self.updates.setCurrentIndex(max(0, self.updates.findData(cfg.get("updates", "fragen"))))
-        self.updates.setToolTip("NIT-CAD schaut höchstens einmal am Tag auf GitHub nach einer neuen Version.")
-        b_now = QPushButton("Jetzt suchen")
+        self.updates.setToolTip(t("NIT-CAD schaut höchstens einmal am Tag auf GitHub nach einer neuen Version.",
+                                  "NIT-CAD checks GitHub for a new version once a day at most."))
+        b_now = QPushButton(t("Jetzt suchen", "Check now"))
         b_now.clicked.connect(win.check_updates_now)
         ul.addWidget(QLabel(f"Version {VERSION}:"))
         ul.addWidget(self.updates, 1)
@@ -81,57 +106,80 @@ class SettingsDialog(QDialog):
         lay.addWidget(upd)
 
         # --- Sicherheit (für Lehrkräfte)
-        sec = QGroupBox("Sicherheit (für Lehrkräfte – die Voreinstellung ist die sichere)")
+        sec = QGroupBox(t("Sicherheit (für Lehrkräfte – die Voreinstellung ist die sichere)",
+                          "Security (for teachers – the default setting is the safe one)"))
         sl = QVBoxLayout(sec)
         warum = QLabel(
-            "<b>Empfehlung: beide Kästchen leer lassen.</b> PythonSCAD- und FreeCAD-Skripte sind echtes Python. "
-            "Sie dürfen auf diesem Rechner alles, was das angemeldete Konto darf: Dateien löschen, Programme "
-            "starten, Daten ins Internet schicken. Eine KI kann sich irren, und ein eingefügter Text oder eine "
-            "Webseite kann ihr schädlichen Code unterschieben. Der Klick auf „▶ Ausführen“ gibt den Lernenden einen "
-            "Moment zum Hinschauen, und die Prüfung markiert auffällige Befehle rot. Die SolidCraft-Datei-Befehle "
-            "braucht eine Konstruktion nie, denn Speichern und Exportieren erledigt NIT-CAD selbst.")
+            t("<b>Empfehlung: beide Kästchen leer lassen.</b> PythonSCAD- und FreeCAD-Skripte sind echtes Python. "
+              "Sie dürfen auf diesem Rechner alles, was das angemeldete Konto darf: Dateien löschen, Programme "
+              "starten, Daten ins Internet schicken. Eine KI kann sich irren, und ein eingefügter Text oder eine "
+              "Webseite kann ihr schädlichen Code unterschieben. Der Klick auf „▶ Ausführen“ gibt den Lernenden einen "
+              "Moment zum Hinschauen, und die Prüfung markiert auffällige Befehle rot. Die SolidCraft-Datei-Befehle "
+              "braucht eine Konstruktion nie, denn Speichern und Exportieren erledigt NIT-CAD selbst.",
+              "<b>Recommendation: leave both boxes empty.</b> PythonSCAD and FreeCAD scripts are real Python. On "
+              "this computer they may do anything the logged-in account may do: delete files, start programs, send "
+              "data to the internet. An AI can make mistakes, and pasted text or a web page can slip harmful code "
+              "past it. Clicking “▶ Run” gives learners a moment to look, and the check marks suspicious commands "
+              "in red. A design never needs the SolidCraft file commands, because NIT-CAD takes care of saving and "
+              "exporting itself."))
         warum.setWordWrap(True)
         theme.style(warum, "color:$muted;")
         sl.addWidget(warum)
-        self.py_auto = QCheckBox("PythonSCAD und FreeCAD: Code aus Chat und Browser sofort ausführen "
-                                 "(sonst erst nach Klick auf ▶ Ausführen)")
+        self.py_auto = QCheckBox(t("PythonSCAD und FreeCAD: Code aus Chat und Browser sofort ausführen "
+                                   "(sonst erst nach Klick auf ▶ Ausführen)",
+                                   "PythonSCAD and FreeCAD: run code from chat and browser straight away "
+                                   "(otherwise only after clicking ▶ Run)"))
         self.py_auto.setChecked(bool(cfg.get("python_auto_run", False)))
-        self.py_auto.setToolTip("Python-Code kann alles, was das angemeldete Konto darf (Dateien löschen, Programme "
-                                "starten). Auffälliger Code wird auch mit diesem Haken nie automatisch ausgeführt.")
-        self.sc_files = QCheckBox("SolidCraft: Datei-Befehle erlauben (file.…, doc.…, settings.…, plugin.…)")
+        self.py_auto.setToolTip(t("Python-Code kann alles, was das angemeldete Konto darf (Dateien löschen, Programme "
+                                  "starten). Auffälliger Code wird auch mit diesem Haken nie automatisch ausgeführt.",
+                                  "Python code can do anything the logged-in account may do (delete files, start "
+                                  "programs). Suspicious code is never run automatically, even with this box "
+                                  "ticked."))
+        self.sc_files = QCheckBox(t("SolidCraft: Datei-Befehle erlauben (file.…, doc.…, settings.…, plugin.…)",
+                                    "SolidCraft: allow file commands (file.…, doc.…, settings.…, plugin.…)"))
         self.sc_files.setChecked(bool(cfg.get("solidcraft_allow_files", False)))
-        self.sc_files.setToolTip("Gesperrt, weil ein KI-Skript damit Dateien überschreiben oder SolidCraft "
-                                 "dauerhaft verstellen könnte. Speichern und Exportieren erledigt NIT-CAD selbst.")
+        self.sc_files.setToolTip(t("Gesperrt, weil ein KI-Skript damit Dateien überschreiben oder SolidCraft "
+                                   "dauerhaft verstellen könnte. Speichern und Exportieren erledigt NIT-CAD selbst.",
+                                   "Blocked because an AI script could use them to overwrite files or change "
+                                   "SolidCraft permanently. NIT-CAD takes care of saving and exporting itself."))
         sl.addWidget(self.py_auto)
         sl.addWidget(self.sc_files)
         lay.addWidget(sec)
 
         # --- Onshape
-        box = QGroupBox("Onshape (API-Schlüssel des angemeldeten Benutzers)")
+        box = QGroupBox(t("Onshape (API-Schlüssel des angemeldeten Benutzers)",
+                          "Onshape (API key of the logged-in user)"))
         bl = QFormLayout(box)
-        info = QLabel('Schlüssel erzeugen: in Onshape anmelden → <a href="https://dev-portal.onshape.com/keys">'
-                      'dev-portal.onshape.com/keys</a> → „Create new API key“ (Rechte: Lesen, Schreiben, Löschen). '
-                      f'Die Schlüssel werden {win.onshape_store.storage_note()}.')
+        info = QLabel(t('Schlüssel erzeugen: in Onshape anmelden → <a href="https://dev-portal.onshape.com/keys">'
+                        'dev-portal.onshape.com/keys</a> → „Create new API key“ (Rechte: Lesen, Schreiben, Löschen). '
+                        f'Die Schlüssel werden {win.onshape_store.storage_note()}.',
+                        'To create a key: log in to Onshape → <a href="https://dev-portal.onshape.com/keys">'
+                        'dev-portal.onshape.com/keys</a> → “Create new API key” (permissions: read, write, '
+                        'delete). '
+                        f'The keys are {win.onshape_store.storage_note()}.'))
         info.setWordWrap(True)
         info.setOpenExternalLinks(True)
         bl.addRow(info)
         has = win.onshape_store.keys() is not None
         self.access = QLineEdit()
-        self.access.setPlaceholderText("gespeichert – leer lassen = unverändert" if has else "Access Key")
+        self.access.setPlaceholderText(t("gespeichert – leer lassen = unverändert",
+                                         "saved – leave empty = unchanged") if has else "Access Key")
         self.secret = QLineEdit()
         self.secret.setEchoMode(QLineEdit.EchoMode.Password)
-        self.secret.setPlaceholderText("gespeichert – leer lassen = unverändert" if has else "Secret Key")
+        self.secret.setPlaceholderText(t("gespeichert – leer lassen = unverändert",
+                                         "saved – leave empty = unchanged") if has else "Secret Key")
         bl.addRow("Access Key:", self.access)
         bl.addRow("Secret Key:", self.secret)
         row = QWidget()
         rl = QHBoxLayout(row)
         rl.setContentsMargins(0, 0, 0, 0)
-        b_test = QPushButton("Verbindung testen (1 Aufruf)")
+        b_test = QPushButton(t("Verbindung testen (1 Aufruf)", "Test connection (1 call)"))
         b_test.clicked.connect(self._test)
-        b_del = QPushButton("Schlüssel löschen")
+        b_del = QPushButton(t("Schlüssel löschen", "Delete keys"))
         b_del.clicked.connect(self._delete)
-        b_reset = QPushButton("Neues Onshape-Dokument anlegen")
-        b_reset.setToolTip("Beim nächsten Berechnen wird ein neues Onshape-Dokument angelegt.")
+        b_reset = QPushButton(t("Neues Onshape-Dokument anlegen", "Create new Onshape document"))
+        b_reset.setToolTip(t("Beim nächsten Berechnen wird ein neues Onshape-Dokument angelegt.",
+                             "A new Onshape document will be created at the next build."))
         b_reset.clicked.connect(self._reset)
         rl.addWidget(b_test)
         rl.addWidget(b_del)
@@ -139,8 +187,10 @@ class SettingsDialog(QDialog):
         rl.addStretch(1)
         bl.addRow(row)
         today, total = win.onshape_store.counts()
-        self.status = QLabel(f"API-Aufrufe von NIT-CAD: heute {today}, insgesamt {total} "
-                             f"(Kontingent Education: 2.500 pro Jahr und Benutzer).")
+        self.status = QLabel(t(f"API-Aufrufe von NIT-CAD: heute {today}, insgesamt {total} "
+                               f"(Kontingent Education: 2.500 pro Jahr und Benutzer).",
+                               f"API calls made by NIT-CAD: {today} today, {total} in total (Education quota: "
+                               "2,500 per year and user)."))
         self.status.setWordWrap(True)
         bl.addRow(self.status)
         lay.addWidget(box)
@@ -148,15 +198,21 @@ class SettingsDialog(QDialog):
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
-        lay.addWidget(bb)
+        aussen.addWidget(bb)
         win.onshape.checked.connect(self._checked)
+        breite = 720
+        rand = aussen.contentsMargins()
+        hoehe = lay.totalHeightForWidth(breite) + bb.sizeHint().height() + aussen.spacing() + rand.top() + rand.bottom()
+        self.resize(breite + 40, min(hoehe + 8, int(self.screen().availableGeometry().height() * 0.9)))
 
     def _path_row(self, form, label, value, info: ToolInfo):
         row = QWidget()
         hl = QHBoxLayout(row)
         hl.setContentsMargins(0, 0, 0, 0)
         le = QLineEdit(value)
-        le.setPlaceholderText(f"automatisch – gefunden: {info.path}" if info.ok else "automatisch – nicht gefunden")
+        le.setPlaceholderText(t(f"automatisch – gefunden: {info.path}",
+                                f"automatic – found: {info.path}") if info.ok else t("automatisch – nicht gefunden",
+                                                                                       "automatic – not found"))
         b = QPushButton("…")
         b.setFixedWidth(30)
         b.clicked.connect(lambda: self._browse(le))
@@ -166,9 +222,11 @@ class SettingsDialog(QDialog):
         return le
 
     def _browse(self, le):
-        filt = "Programme (*.exe *.com)" if IS_WIN else ("Programme (*.app);;Alle Dateien (*)" if IS_MAC
-                                                         else "Alle Dateien (*)")
-        path, _ = QFileDialog.getOpenFileName(self, "Programm wählen", "", filt)
+        filt = t("Programme (*.exe *.com)",
+                 "Programs (*.exe *.com)") if IS_WIN else (t("Programme (*.app);;Alle Dateien (*)",
+                                                           "Programs (*.app);;All files (*)") if IS_MAC
+                                                         else t("Alle Dateien (*)", "All files (*)"))
+        path, _ = QFileDialog.getOpenFileName(self, t("Programm wählen", "Choose program"), "", filt)
         if path:
             le.setText(path)
 
@@ -180,20 +238,22 @@ class SettingsDialog(QDialog):
             self.secret.clear()
             return True
         if a or s:
-            QMessageBox.warning(self, APP, "Bitte beide Schlüssel eintragen (Access Key und Secret Key).")
+            QMessageBox.warning(self, APP, t("Bitte beide Schlüssel eintragen (Access Key und Secret Key).",
+                                             "Please enter both keys (Access Key and Secret Key)."))
         return False
 
     def _test(self):
         self.store_keys()
         if self.win.onshape_store.keys() is None:
-            self.status.setText("Noch kein Schlüssel gespeichert.")
+            self.status.setText(t("Noch kein Schlüssel gespeichert.", "No key saved yet."))
             return
-        self.status.setText("Teste Verbindung …")
+        self.status.setText(t("Teste Verbindung …", "Testing connection …"))
         self.win.onshape.check()
 
     def _checked(self, r: dict):
         try:
-            self.status.setText(f"✔ Verbunden als {r['name']}." if r.get("ok") else f"✖ {r.get('error')}")
+            self.status.setText(t(f"✔ Verbunden als {r['name']}.",
+                                  f"✔ Connected as {r['name']}.") if r.get("ok") else f"✖ {r.get('error')}")
         except RuntimeError:
             pass  # Dialog bereits geschlossen
 
@@ -201,11 +261,12 @@ class SettingsDialog(QDialog):
         self.win.onshape_store.clear_keys()
         self.access.setPlaceholderText("Access Key")
         self.secret.setPlaceholderText("Secret Key")
-        self.status.setText("Schlüssel gelöscht.")
+        self.status.setText(t("Schlüssel gelöscht.", "Keys deleted."))
 
     def _reset(self):
         self.win.onshape_store.reset_workspace()
-        self.status.setText("Beim nächsten Berechnen wird ein neues Onshape-Dokument angelegt.")
+        self.status.setText(t("Beim nächsten Berechnen wird ein neues Onshape-Dokument angelegt.",
+                              "A new Onshape document will be created at the next build."))
 
     def done(self, r):
         try:
