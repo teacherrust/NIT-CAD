@@ -35,7 +35,8 @@ MELDUNG = """Feature KI-Bauteil hat einen Fehler
 """
 
 
-def _warten(qt_app, bedingung, ms=8000):
+def _warten(qt_app, bedingung, ms=60000):
+    # Obergrenze, keine feste Pause: Der erste Start von Chromium dauert auf den Macs von GitHub mal 1, mal 9 s.
     from PySide6.QtCore import QDeadlineTimer, QEventLoop
     ende = QDeadlineTimer(ms)
     while not bedingung() and not ende.hasExpired():
