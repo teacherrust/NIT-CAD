@@ -47,6 +47,22 @@ def test_art_der_installation(tmp_path):
     assert updater.install_kind(tmp_path) == "git"
 
 
+def test_von_der_schul_it_verteilt(tmp_path, monkeypatch):
+    """verteilung.txt neben NIT-CAD.exe (MSI, opsi): keine eigene Suche nach Updates."""
+    monkeypatch.setattr(updater, "FROZEN", True)
+    assert updater.install_kind(tmp_path) == "installer"
+    (tmp_path / "verteilung.txt").write_text("x")
+    assert updater.install_kind(tmp_path) == "verteilt"
+
+    from fenster_updates import UpdateMixin
+
+    class Fenster(UpdateMixin):
+        cfg = {"updates": "fragen"}
+        updater = None                    # ein Zugriff darauf wäre ein Fehler
+    monkeypatch.setattr(updater, "install_kind", lambda *_a: "verteilt")
+    Fenster()._auto_update_check()
+
+
 def test_adressen():
     u = Update("v1.2.0", "installer")
     assert u.version == "1.2.0"

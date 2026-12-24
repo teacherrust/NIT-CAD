@@ -7,25 +7,29 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import QPoint, Qt, QUrl
 from PySide6.QtGui import QActionGroup, QDesktopServices
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
+import druckcheck
 import laser
 import slicer
 import solidcraft
 import zeichnung
 from config import IS_MAC, IS_WIN, NO_WINDOW, save_config
+from druck_dialog import DruckDialog
 from fenster_basis import APP
 from laser_dialog import LaserDialog
 from zeichnung_dialog import ZeichnungDialog
 from sprache import t
 
 SLICER_ORDNER = t("3D-Druck", "3D-Print")     # Unterordner des Arbeitsordners
+DRUCKCHECK_MAX = 30_000_000                   # größere STL-Dateien (Bytes) nicht ungefragt prüfen: dauert Sekunden
 
 
 class WeitergebenMixin:
@@ -166,6 +170,8 @@ class WeitergebenMixin:
             group.addAction(a)
         m.addAction(t("Anderes Programm wählen …", "Choose another program …"), self.choose_slicer_program)
         m.addSeparator()
+        m.addAction(t("🔎 Druck-Check: Passt das Teil auf den Drucker? …", "🔎 Print check: will the part print well? …"),
+                    lambda: self.open_druckcheck())
         m.addAction(t("Ordner „3D-Druck“ öffnen",
                       "Open folder “3D-Print”"), lambda: self._open_folder(self.work_dir / SLICER_ORDNER))
         m.addAction(t("Slicer neu suchen", "Search for slicers again"), self._detect_slicers)
@@ -233,6 +239,87 @@ class WeitergebenMixin:
             return
         if not self._model_is_current(t("an den Slicer übergeben", "Pass it to the slicer")):
             return
+        if self.cfg.get("druckcheck", True) and not self.selbsttest:
+            verbrauch = self._pruefe_vor_slicer()
+            if verbrauch is None:                 # Das Fenster Druck-Check ist offen; dort geht es weiter
+                return
+            self._open_in_slicer(verbrauch)
+        else:
+            self._open_in_slicer()
+
+    # -- Druck-Check
+    def _druck_geometrie(self) -> druckcheck.Geometrie:
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            return druckcheck.untersuche(laser.lade_stl(self.st.last_ok.stl_path))
+        finally:
+            QApplication.restoreOverrideCursor()
+
+    def _pruefe_vor_slicer(self) -> str | None:
+        """Gewicht und Filament als Text, wenn alles passt. None: Es gibt Warnungen (oder der Drucker ist noch nicht
+        eingestellt), das Fenster ist offen. Ein Fehler im Check hält den Slicer nie auf."""
+        try:
+            if self.st.last_ok.stl_path.stat().st_size > DRUCKCHECK_MAX:
+                return t("Druck-Check ausgelassen: sehr großes Modell", "print check skipped: very large model")
+            g = self._druck_geometrie()
+            e = druckcheck.Einstellung.aus_config(self.cfg)
+            r = druckcheck.bewerte(g, e)
+        except (OSError, laser.LaserFehler):
+            return ""
+        except Exception:                         # Fehler im Programm: melden wie immer, aber den Slicer öffnen
+            sys.excepthook(*sys.exc_info())
+            return ""
+        if r.warnungen or not self.cfg.get("druckbett"):
+            self._zeige_druckcheck(g)
+            return None
+        return druckcheck.verbrauch_text(r, e)
+
+    def open_druckcheck(self) -> DruckDialog | None:
+        """Menü: Datei → Druck-Check und Pfeil am Knopf 🖨."""
+        if not self._has_model():
+            QMessageBox.information(self, APP, t("Es gibt noch kein berechnetes Modell.\n\n"
+                                                 "Erst mit ▶ Berechnen ein Modell erzeugen.",
+                                                 "No model has been built yet.\n\nCreate a model with ▶ Build "
+                                                 "first."))
+            return None
+        if not self._model_is_current(t("prüfen", "Check it")):
+            return None
+        try:
+            return self._zeige_druckcheck(self._druck_geometrie())
+        except (OSError, laser.LaserFehler) as exc:
+            QMessageBox.warning(self, APP, t(f"Das Modell konnte nicht gelesen werden:\n\n{exc}",
+                                             f"The model could not be read:\n\n{exc}"))
+            return None
+
+    def _zeige_druckcheck(self, g: druckcheck.Geometrie) -> DruckDialog:
+        self.close_druckcheck()
+        self.viewer.show_model()                  # nicht das FEM-Ergebnis: Dort sieht man die Markierung nicht
+        s = self.current_slicer()
+        dlg = self._druck_dlg = DruckDialog(self, self.st.file.stem if self.st.file else "", g, self.cfg, s.name if s else "", self.viewer)
+        dlg.an_slicer.connect(self._open_in_slicer)
+        dlg.finished.connect(self._druckcheck_zu)
+        dlg.show()
+        # Neben die 3D-Ansicht stellen: über den Code, damit das Modell zu sehen bleibt
+        ecke = self.tabs.mapToGlobal(QPoint(0, 0))
+        platz = self.screen().availableGeometry()
+        dlg.move(max(platz.left(), min(ecke.x(), platz.right() - dlg.frameGeometry().width())),
+                 max(platz.top(), min(ecke.y(), platz.bottom() - dlg.frameGeometry().height())))
+        return dlg
+
+    def close_druckcheck(self):
+        """Neues Modell oder anderer Reiter: Die Hinweise gelten nicht mehr."""
+        if self._druck_dlg is not None:
+            self._druck_dlg.close()
+
+    def _druckcheck_zu(self):
+        self._druck_dlg = None
+        if "_config_error" not in self.cfg:
+            save_config(self.cfg)
+
+    def _open_in_slicer(self, verbrauch: str = ""):
+        if not self._has_model():
+            return
+        zusatz = f"  ·  {verbrauch}" if verbrauch else ""
         target = self._copy_for(self.st.last_ok.stl_path, SLICER_ORDNER, ".stl")
         if target is None:
             return
@@ -249,7 +336,7 @@ class WeitergebenMixin:
                                                  "the button: “Choose another program …”."))
                 return
             self._status(t(f"Mit dem Standardprogramm geöffnet: {target}",
-                           f"Opened with the default program: {target}"), 10000)
+                           f"Opened with the default program: {target}") + zusatz, 10000)
             return
         try:
             slicer.oeffne(s, target)
@@ -257,7 +344,7 @@ class WeitergebenMixin:
             QMessageBox.warning(self, APP, t(f"{s.name} konnte nicht gestartet werden:\n{s.pfad}\n\n{exc}",
                                              f"{s.name} could not be started:\n{s.pfad}\n\n{exc}"))
             return
-        self._status(t(f"{s.name} wird geöffnet: {target}", f"Opening {s.name}: {target}"), 10000)
+        self._status(t(f"{s.name} wird geöffnet: {target}", f"Opening {s.name}: {target}") + zusatz, 10000)
 
     def choose_slicer_program(self):
         if IS_WIN:

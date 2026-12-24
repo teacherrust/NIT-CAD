@@ -125,6 +125,9 @@ Under **⚙ Options** (bottom left):
 - **Appearance**: *Automatic* follows the light or dark mode of Windows (or macOS and Linux), *Light* and *Dark* set the
   colours. In dark mode, NIT-CAD also darkens the AI chat and other web pages. If something becomes hard to read, remove
   the tick for this.
+- **Font in the code**: for the projector, 16 to 20 pt are easy to read. It is quicker with Ctrl + mouse wheel over the code.
+- **FEM colours**: *Rainbow* (blue to red) or *Viridis* (purple to yellow), which is also clear for people with red-green
+  colour blindness.
 - **Updates**: see [Updates](#updates).
 - **Security**: see [Security](sicherheit.md).
 - **Onshape**: see below.
@@ -146,12 +149,24 @@ How the update is installed depends on how NIT-CAD got onto the computer:
 - **Installer, for all users:** This needs administrator rights. In schools, school IT takes care of it.
 - **ZIP folder:** The program files are replaced. Settings, history, `tools` and the Python environment
   stay. Before that, the old version is backed up in the user folder (`update-sicherung`, meaning “update backup”).
+- **MSI or opsi:** NIT-CAD does not check for updates itself. School IT distributes new versions.
 - **Fetched with git:** NIT-CAD only tells you about the new version. Update with `git pull`, so that your own changes
   are not lost.
 
 ## Installer for school IT
 
-The installer knows the usual switches of Inno Setup and can be rolled out silently:
+Under [Releases](https://github.com/teacherrust/NIT-CAD/releases), every version from 1.6 on comes with three packages for
+Windows, each with a checksum (`.sha256`). The content is the same:
+
+| File | For whom? |
+|---|---|
+| `NIT-CAD-Setup-<version>.exe` | single computers, with or without administrator rights, also silently |
+| `NIT-CAD-<version>.msi` | software deployment with MSI, for example group policies, Intune or baramundi |
+| `nit-cad_<version>-1.opsi` | schools that use [opsi](https://opsi.org) |
+
+### Setup file
+
+The setup file knows the usual switches of Inno Setup and can be rolled out silently:
 
 ```
 NIT-CAD-Setup-<version>.exe /VERYSILENT /ALLUSERS /NORESTART
@@ -163,9 +178,35 @@ NIT-CAD-Setup-<version>.exe /VERYSILENT /ALLUSERS /NORESTART
 | `/CURRENTUSER` | only for the logged-in account, to `%LOCALAPPDATA%\Programs\NIT-CAD`, without administrator rights |
 | `/DIR="…"` | a different program folder |
 | `/TASKS="desktopicon"` | also an icon on the desktop |
+| `/VERTEILT=1` | NIT-CAD does not check for updates itself, because school IT distributes them |
 
 To uninstall: use *Apps* in the Windows settings, or silently with
 `"C:\Program Files\NIT-CAD\unins000.exe" /VERYSILENT`. A new installer replaces the old version.
+
+### MSI
+
+```
+msiexec /i NIT-CAD-<version>.msi /qn /norestart
+```
+
+The MSI always installs for all users, to `C:\Program Files\NIT-CAD`. `DESKTOPICON=1` puts an icon on the desktop (give it
+again with every update), `INSTALLFOLDER="…"` chooses a different folder. A new version replaces the old one. To uninstall:
+`msiexec /x NIT-CAD-<version>.msi /qn`.
+
+The setup file and the MSI do not work together on the same computer: if NIT-CAD has already been installed for all users
+with the setup file, the MSI stops (error 1603). In this case, remove the old installation first.
+
+### opsi
+
+Install the package on the opsi server, for example with `opsi-cli package install nit-cad_<version>-1.opsi` (older:
+`opsi-package-manager -i …`). After that you can install and remove the product `nit-cad` on the clients. The property
+`desktopicon` (`ja` = yes, `nein` = no) controls the icon on the desktop. If there is a `config.json` in the product’s folder
+on the server (`/var/lib/opsi/depot/nit-cad/`), it is copied to the computer as the default settings with every installation.
+
+> The opsi package is new and has not been tried out at a school yet. Please send feedback as an
+> [issue](https://github.com/teacherrust/NIT-CAD/issues).
+
+### Default settings of the school
 
 **Default settings for all users:** A file `config.json` next to `NIT-CAD.exe` sets the defaults for all users of the
 computer. Anything a user changes under ⚙ Options takes priority. Example:
@@ -180,9 +221,13 @@ computer. Anything a user changes under ⚙ Options takes priority. Example:
 ```
 
 Possible entries (as under [Options](#options)): `language` (`auto`, `de`, `en`), `chat_url`, `pythonscad_path`,
-`freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`), `updates` (`fragen` = ask, `automatisch` = automatic, `aus` = off), `python_auto_run`, `solidcraft_allow_files`,
+`freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`), `updates` (`fragen` = ask, `automatisch` = automatic, `aus` = off), `code_schrift` (font size in pt), `fem_farben` (`regenbogen` = rainbow, `viridis`), `python_auto_run`, `solidcraft_allow_files`,
 `software_webgl`. The environment variable `NITCAD_LANG` (`de` or `en`) takes priority over `language`.
 School IT then distributes updates itself with each new installer.
+
+**The school’s 3D printer:** `"druckbett": [250, 210, 220]` sets the width, depth and height in mm for the print check. Then
+nobody has to choose the printer. `druck_material` (`PLA`, `PETG`, `ABS`, `ASA`, `TPU`) and `druck_fuellung` (infill in per
+cent) go with it. `"druckcheck": false` switches off the check before the slicer.
 
 **Slicer for the school’s 3D printer:** `slicer` sets the default slicer for the 🖨 button. Empty
 means: the first one found. Possible values are `prusaslicer`, `cura`, `bambustudio`, `orcaslicer`, `crealityprint`,
@@ -225,6 +270,8 @@ The keys are stored in a protected way:
 | Ctrl+Z / Ctrl+Y | in the code: undo / redo (like ↶ Undo and ↷ Redo above the code) |
 | Ctrl+L | in the browser: jump to the address bar |
 | Ctrl+S / Ctrl+O / Ctrl+N | save / open / new |
+| Ctrl + mouse wheel (over the code), Ctrl+plus / Ctrl+minus | larger / smaller font in the code |
+| Ctrl+0 | normal font size in the code |
 
 On macOS, use ⌘ instead of Ctrl.
 
@@ -249,6 +296,9 @@ the Onshape data and the folder `Documents\CAD-Werkbank` once. The old program d
 backup.
 
 ## If something does not work
+
+**❓ Help → 🐞 Report a problem** puts together the version, the system and the error message, to copy or as a completed issue
+on GitHub. NIT-CAD removes names, folders and keys first. Nothing is sent automatically.
 
 | Problem | Solution |
 |---|---|

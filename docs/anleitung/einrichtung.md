@@ -124,6 +124,9 @@ Unter **⚙ Optionen** (links unten):
 - **Programmpfade**: Leer lassen heißt, NIT-CAD sucht selbst.
 - **Arbeitsordner**: Leer bedeutet `Dokumente\NIT-CAD`.
 - **Darstellung**: *Automatisch* folgt dem Hell- oder Dunkelmodus von Windows (bzw. macOS und Linux), *Hell* und *Dunkel* legen die Farben fest. Im Dunkelmodus dunkelt NIT-CAD auch den KI-Chat und andere Webseiten ab. Ist dabei etwas schlecht lesbar, das Häkchen dafür entfernen.
+- **Schrift im Code**: für den Beamer sind 16 bis 20 Punkt gut lesbar. Schneller geht es mit Strg + Mausrad über dem Code.
+- **FEM-Farben**: *Regenbogen* (blau bis rot) oder *Viridis* (violett bis gelb), das auch bei Rot-Grün-Schwäche eindeutig
+  ist.
 - **Updates**: siehe [Updates](#updates).
 - **Sicherheit**: siehe [Sicherheit](sicherheit.md).
 - **Onshape**: siehe unten.
@@ -145,12 +148,24 @@ Wie das Update eingespielt wird, hängt davon ab, wie NIT-CAD auf den Rechner ka
 - **Installer, für alle Benutzer:** Das braucht Administratorrechte. In Schulen übernimmt das die Schul-IT.
 - **ZIP-Ordner:** Die Programmdateien werden ersetzt. Einstellungen, Verlauf, `tools` und die Python-Umgebung
   bleiben. Der alte Stand wird vorher in den Benutzerordner gesichert (`update-sicherung`).
+- **MSI oder opsi:** NIT-CAD sucht nicht selbst nach Updates. Neue Versionen verteilt die Schul-IT.
 - **Mit git geholt:** NIT-CAD meldet die neue Version nur. Aktualisieren mit `git pull`, damit eigene Änderungen
   nicht verloren gehen.
 
 ## Installer für die Schul-IT
 
-Der Installer kennt die üblichen Schalter von Inno Setup und lässt sich still verteilen:
+Unter [Releases](https://github.com/teacherrust/NIT-CAD/releases) hängen ab Version 1.6 an jeder Version drei Pakete für
+Windows, jeweils mit Prüfsumme (`.sha256`). Der Inhalt ist derselbe:
+
+| Datei | Für wen? |
+|---|---|
+| `NIT-CAD-Setup-<version>.exe` | einzelne Rechner, mit oder ohne Administratorrechte, auch still |
+| `NIT-CAD-<version>.msi` | Softwareverteilung mit MSI, zum Beispiel Gruppenrichtlinien, Intune oder baramundi |
+| `nit-cad_<version>-1.opsi` | Schulen mit [opsi](https://opsi.org) |
+
+### Setup-Datei
+
+Die Setup-Datei kennt die üblichen Schalter von Inno Setup und lässt sich still verteilen:
 
 ```
 NIT-CAD-Setup-<version>.exe /VERYSILENT /ALLUSERS /NORESTART
@@ -162,9 +177,35 @@ NIT-CAD-Setup-<version>.exe /VERYSILENT /ALLUSERS /NORESTART
 | `/CURRENTUSER` | nur für das angemeldete Konto nach `%LOCALAPPDATA%\Programs\NIT-CAD`, ohne Administratorrechte |
 | `/DIR="…"` | anderer Programmordner |
 | `/TASKS="desktopicon"` | zusätzlich ein Symbol auf dem Desktop |
+| `/VERTEILT=1` | NIT-CAD sucht nicht selbst nach Updates, weil die Schul-IT sie verteilt |
 
 Deinstallieren: über *Apps* in den Windows-Einstellungen oder still mit
 `"C:\Program Files\NIT-CAD\unins000.exe" /VERYSILENT`. Ein neuer Installer ersetzt die alte Version.
+
+### MSI
+
+```
+msiexec /i NIT-CAD-<version>.msi /qn /norestart
+```
+
+Das MSI installiert immer für alle Benutzer nach `C:\Program Files\NIT-CAD`. `DESKTOPICON=1` legt ein Symbol auf den
+Desktop (bei jedem Update wieder angeben), `INSTALLFOLDER="…"` wählt einen anderen Ordner. Eine neue Version ersetzt die
+alte. Entfernen: `msiexec /x NIT-CAD-<version>.msi /qn`.
+
+Setup-Datei und MSI vertragen sich nicht auf demselben Rechner: Ist NIT-CAD schon mit der Setup-Datei für alle Benutzer
+installiert, bricht das MSI ab (Fehler 1603). Dann zuerst die alte Installation entfernen.
+
+### opsi
+
+Das Paket auf dem opsi-Server einspielen, zum Beispiel mit `opsi-cli package install nit-cad_<version>-1.opsi` (älter:
+`opsi-package-manager -i …`). Danach lässt sich das Produkt `nit-cad` auf den Clients installieren und entfernen. Die
+Eigenschaft `desktopicon` (`ja` oder `nein`) steuert das Symbol auf dem Desktop. Liegt im Ordner des Produkts auf dem Server
+(`/var/lib/opsi/depot/nit-cad/`) eine `config.json`, kommt sie bei jeder Installation als Vorgabe mit auf den Rechner.
+
+> Das opsi-Paket ist neu und noch nicht an einer Schule erprobt. Rückmeldungen bitte als
+> [Issue](https://github.com/teacherrust/NIT-CAD/issues).
+
+### Vorgaben der Schule
 
 **Vorgaben für alle Benutzer:** Eine Datei `config.json` neben `NIT-CAD.exe` legt die Voreinstellungen für alle
 Benutzer des Rechners fest. Was jemand selbst unter ⚙ Optionen ändert, geht vor. Beispiel:
@@ -179,9 +220,13 @@ Benutzer des Rechners fest. Was jemand selbst unter ⚙ Optionen ändert, geht v
 ```
 
 Mögliche Einträge (wie unter [Optionen](#optionen)): `language` (`auto`, `de`, `en`), `chat_url`, `pythonscad_path`,
-`freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`), `updates` (`fragen`, `automatisch`, `aus`), `python_auto_run`, `solidcraft_allow_files`, `software_webgl`.
+`freecad_path`, `solidcraft_path`, `work_dir`, `theme` (`auto`, `light`, `dark`), `updates` (`fragen`, `automatisch`, `aus`), `code_schrift` (Punkt), `fem_farben` (`regenbogen`, `viridis`), `python_auto_run`, `solidcraft_allow_files`, `software_webgl`.
 Die Umgebungsvariable `NITCAD_LANG` (`de` oder `en`) geht vor `language`.
 Updates verteilt die Schul-IT dann selbst mit dem jeweils neuen Installer.
+
+**3D-Drucker der Schule:** `"druckbett": [250, 210, 220]` gibt Breite, Tiefe und Höhe in mm für den Druck-Check vor. Dann
+muss niemand den Drucker auswählen. Dazu passen `druck_material` (`PLA`, `PETG`, `ABS`, `ASA`, `TPU`) und `druck_fuellung`
+(Prozent). `"druckcheck": false` schaltet die Prüfung vor dem Slicer ab.
 
 **Slicer für den 3D-Drucker der Schule:** `slicer` legt fest, welcher Slicer am Knopf 🖨 voreingestellt ist. Leer
 heißt: der erste gefundene. Möglich sind `prusaslicer`, `cura`, `bambustudio`, `orcaslicer`, `crealityprint`,
@@ -224,6 +269,8 @@ Die Schlüssel werden geschützt gespeichert:
 | Strg+Z / Strg+Y | im Code: zurück / vor (wie ↶ Zurück und ↷ Vor über dem Code) |
 | Strg+L | im Browser: in die Adresszeile |
 | Strg+S / Strg+O / Strg+N | speichern / öffnen / neu |
+| Strg + Mausrad (über dem Code), Strg+Plus / Strg+Minus | Schrift im Code größer / kleiner |
+| Strg+0 | Schrift im Code wieder normal |
 
 Unter macOS gilt ⌘ statt Strg.
 
@@ -248,6 +295,9 @@ Einstellungen, die Chat-Anmeldung, die Onshape-Daten und den Ordner `Dokumente\C
 Programmdaten bleiben als Sicherung liegen.
 
 ## Wenn etwas nicht geht
+
+**❓ Hilfe → 🐞 Problem melden** stellt Version, System und Fehlermeldung zusammen, zum Kopieren oder als ausgefülltes Issue
+auf GitHub. Namen, Ordner und Schlüssel entfernt NIT-CAD vorher. Verschickt wird nichts von selbst.
 
 | Problem | Lösung |
 |---|---|

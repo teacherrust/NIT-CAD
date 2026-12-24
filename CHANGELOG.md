@@ -6,6 +6,29 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Druck-Check vor dem Slicer.** Ein Klick auf 🖨 prüft zuerst das Modell: Passt es aufs Druckbett? Liegt es flach auf?
+  Schwebt ein Teil in der Luft? Braucht es Stützen? Dazu Gewicht und Filament. Ist alles in Ordnung, öffnet sich der Slicer
+  wie bisher. Sonst zeigt ein Fenster Hinweise, und die Überhänge sind im 3D-Bild orange. Beim ersten Mal wählt man den
+  Drucker aus. Auch unter 📁 Datei → 🔎 Druck-Check.
+- **Zeigen, was die KI geändert hat.** Kommt neuer Code aus dem Chat, sind die geänderten Zeilen blau markiert, gelöschte
+  Stellen mit einem roten Dreieck am Rand. „Vorher / Nachher“ stellt beide Fassungen untereinander. Im Verlauf zeigt ein
+  Rechtsklick den Unterschied zur Fassung davor oder zum Code im Editor.
+- **Problem melden** (❓ Hilfe): NIT-CAD stellt Version, System und Fehlermeldung zusammen, zum Kopieren oder als ausgefülltes
+  Issue auf GitHub. Namen, Ordner und Schlüssel werden vorher entfernt. Verschickt wird nichts von selbst.
+- **Größere Schrift im Code** für den Beamer: Strg + Mausrad, Strg+Plus und Strg+Minus oder unter ⚙ Optionen. Strg+0 stellt
+  die normale Größe her.
+- **FEM-Farben für Rot-Grün-Schwäche:** Unter ⚙ Optionen → FEM-Farben gibt es die Skala „Viridis“ (violett bis gelb).
+- **MSI und opsi-Paket für die Schul-IT.** An jeder Version hängen jetzt neben der Setup-Datei ein MSI und ein Paket für
+  opsi. So verteiltes NIT-CAD sucht nicht selbst nach Updates. Für die Setup-Datei gibt es dafür den Schalter `/VERTEILT=1`.
+- Neue Vorgaben für die `config.json` der Schule: `druckbett`, `druck_material`, `druck_fuellung`, `druckcheck`,
+  `code_schrift`, `fem_farben`.
+
+### Behoben
+
+- Auf Englisch steht in der Titelzeile jetzt „untitled“ statt „unbenannt“, solange der Code nicht gespeichert ist.
+
 ## [1.5.0] – 2026-12-23
 
 ### Neu

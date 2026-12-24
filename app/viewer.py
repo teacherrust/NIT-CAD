@@ -188,6 +188,15 @@ class Viewer(QWebEngineView):
     def set_fem(self, **opts):
         self._js(f"viewer.setFem({json.dumps(opts)})")
 
+    def set_fem_colors(self, name: str):
+        """Farbskala: regenbogen oder viridis."""
+        self._js(f"viewer.setFemColors({json.dumps(name)})")
+
+    # -- Druck-Check
+    def mark_triangles(self, ids: list[int]):
+        """Dreiecke des Modells (Nummern in der STL-Datei) orange hervorheben; [] = wieder weg."""
+        self._js(f"viewer.markTriangles({json.dumps(ids)})")
+
     # -- Messen (sonst nur über den Knopf 📏 Messen in der Ansicht)
     def set_measure(self, on: bool):
         self._js(f"viewer.setMeasure({str(bool(on)).lower()})")

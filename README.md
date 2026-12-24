@@ -39,12 +39,15 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
   Sprache am Code.
 - **Parameter-Regler** entstehen aus Kommentaren im Code. Jede Fassung landet mit Vorschaubild im **Verlauf**.
 - **Fehlermeldungen** gehen per Klick an den Chat. Die KI verbessert dann ihren Code.
+- **Was hat die KI geändert?** Neue und geänderte Zeilen sind im Code blau markiert, auf Wunsch mit Vorher und Nachher.
 - **💬 Erklär mir das:** Rechtsklick auf eine Codezeile, und die KI erklärt genau diese Zeile. Verstehen statt nur
   kopieren.
 - **Klare Leisten:** Oben 📁 Datei und die vier Reiter, darunter nur die Knöpfe des gewählten Reiters. Direkt über
   dem Code: ↶ Zurück, ↷ Vor, 📋 Einfügen, 📄 Kopieren und 💬 Erklär mir das.
 - **🖨 Direkt in den Slicer:** Ein Klick öffnet das Modell im Slicer des 3D-Druckers. NIT-CAD findet PrusaSlicer,
   UltiMaker Cura, Bambu Studio, OrcaSlicer, Creality Print, FlashPrint und viele weitere von selbst.
+- **🔎 Druck-Check:** Vorher prüft NIT-CAD, ob das Teil aufs Druckbett passt, flach aufliegt und ohne Stützen auskommt, und
+  schätzt Gewicht und Filament.
 - **📏 Messen:** Zwei Punkte im Modell anklicken, Abstand ablesen. Ecken rasten ein.
 - **✂ Lasercutter:** Schnitt an einer Stelle oder der ganze Umriss (Schatten) als SVG oder DXF, Schrift und
   Vertiefungen auf Wunsch als blaue Gravur (Maße in mm, Gravur und Löcher zuerst). Für flache Teile aus Sperrholz,
@@ -65,7 +68,8 @@ weitergeben oder in der Oberstufe mit der **Finite-Elemente-Methode (FEM)** auf 
 - **Deutsch und Englisch:** Oberfläche, Anleitung, Beispiele, Aufgaben, Start-Anweisungen und Dialogpartner gibt es in
   beiden Sprachen. NIT-CAD folgt der Sprache des Betriebssystems oder der Wahl unter ⚙ Optionen.
 - **Hell oder dunkel:** NIT-CAD folgt dem Farbschema des Betriebssystems oder bleibt fest hell bzw. dunkel.
-- **Installer und Updates:** Für Windows gibt es einen Installer, auch für die stille Verteilung durch die Schul-IT.
+- **Für alle gut zu sehen:** größere Schrift für den Beamer (Strg + Mausrad) und FEM-Farben für Rot-Grün-Schwäche.
+- **Installer und Updates:** Für Windows gibt es einen Installer, für die Schul-IT auch als MSI und opsi-Paket.
   NIT-CAD meldet neue Versionen und spielt sie auf Wunsch selbst ein.
 
 ## Schnellstart
@@ -179,6 +183,7 @@ app/
   main.py              Hauptfenster: Aufbau, Reiter, Berechnen, Sicherheitsfreigabe, Verlauf, Sitzung, Start
   fenster_leisten.py   Leisten oben (📁 Datei, Reiter, Knöpfe des Reiters) und die Leiste über dem Code
   fenster_chat.py      alles an den KI-Chat (Fehler, Code, Bild, Erklär mir das, Vorlagen)
+  fenster_code.py      Schriftgröße, „Das ist neu im Code“, Unterschied zwischen zwei Fassungen
   fenster_weitergeben.py  FreeCAD, SolidCraft, Onshape, Slicer (🖨), Lasercutter, technische Zeichnung
   fenster_datei.py     Neu, Öffnen, Speichern, Exportieren, Abgabe-Paket
   fenster_updates.py   Updates nachsehen, fragen, laden, einspielen
@@ -188,6 +193,9 @@ app/
   updater.py           neue Version finden, laden, einspielen (Installer, ZIP-Ordner, git)
   abgabe.py            Abgabe-Paket (ZIP mit Übersichtsseite und Lernprotokoll-PDF); abgabe_dialog.py das Fenster
   slicer.py            Slicer finden (Registry, Programmordner, /Applications, Flatpak, AppImage) und starten
+  druckcheck.py        Druck-Check (Druckbett, Auflage, Einzelteile, Überhänge, Gewicht); druck_dialog.py das Fenster
+  aenderungen.py       zwei Fassungen vergleichen; unterschied_dialog.py das Fenster „Vorher / Nachher“
+  problem.py           Bericht für „Problem melden“, ohne Namen, Ordner und Schlüssel; problem_dialog.py das Fenster
   laser.py             Lasercutter: Schnitt, Schatten, Gravur als SVG/DXF; laser_dialog.py das Fenster dazu
   zeichnung.py         technische Zeichnung: Ansichten, verdeckte Kanten, Kreise, Maße, Blatt, PDF;
                        zeichnung_merkmale.py (Rundungen, Fasen, Winkel), zeichnung_schilder.py (Platz für die

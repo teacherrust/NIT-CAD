@@ -32,11 +32,12 @@ class DateiMixin:
 
     def _update_title(self, modified=False):
         f = self.st.file
-        name = f.name if f else "unbenannt"
+        name = f.name if f else t("unbenannt", "untitled")
         self.setWindowTitle(f"{APP} – {self.mode.title} – {name}{' *' if modified and f else ''}")
 
     def new_file(self):
         self.editor.set_code("")
+        self._show_change_bar()
         st = self.st
         st.file, st.last_result, st.last_ok = None, None, None
         st.unconfirmed, st.findings = False, []
@@ -69,6 +70,7 @@ class DateiMixin:
             return
         self.set_mode(key)
         self.editor.set_code(code)
+        self._show_change_bar()
         self.st.file = path
         self._update_title()
         if self._accept_code(key, code, "Datei") and self.mode.live:

@@ -6,7 +6,11 @@ Schritte:
   1. Tests (python -m pytest)
   2. PyInstaller: dist/NIT-CAD/NIT-CAD.exe mit Python und allen Paketen
   3. Selbsttest der fertigen NIT-CAD.exe (--selbsttest)
-  4. Inno Setup: dist/NIT-CAD-Setup-<version>.exe und die Prüfsumme dazu (.sha256)
+  4. Inno Setup: dist/NIT-CAD-Setup-<version>.exe
+  5. WiX: dist/NIT-CAD-<version>.msi für die Schul-IT (braucht das .NET SDK und einmal
+     dotnet tool install --global wix --version 5.0.2 ; ohne WiX entfällt das MSI)
+  6. opsi: dist/nit-cad_<version>-1.opsi für Schulen mit opsi
+Zu jeder Datei kommt die Prüfsumme (.sha256).
 
 Optionen: --ohne-tests  --ohne-installer (nur Schritt 2 und 3)
 Die Version kommt aus app/version.py. Auf GitHub baut .github/workflows/installer.yml dasselbe für jede
@@ -22,6 +26,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import opsi_paket
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -77,6 +83,25 @@ def find_iscc() -> str:
              "oder den Pfad in der Umgebungsvariablen ISCC angeben.")
 
 
+def find_wix() -> str | None:
+    """wix.exe oder None. Auf GitHub muss es da sein, sonst fehlte das MSI an der Version, ohne dass es jemand merkt."""
+    wix = os.environ.get("WIX_EXE") or shutil.which("wix")
+    zuhause = Path.home() / ".dotnet" / "tools" / "wix.exe"
+    if not wix and zuhause.exists():
+        wix = str(zuhause)
+    if not wix and os.environ.get("GITHUB_ACTIONS"):
+        sys.exit("WiX wurde nicht gefunden: dotnet tool install --global wix --version 5.0.2")
+    return wix
+
+
+def fertig(datei: Path):
+    """Prüfsumme neben die Datei legen."""
+    with datei.open("rb") as f:
+        sha = hashlib.file_digest(f, "sha256").hexdigest()
+    (datei.parent / (datei.name + ".sha256")).write_text(f"{sha}  {datei.name}\n", encoding="ascii")
+    print(f"\nFertig: {datei} ({datei.stat().st_size / 2**20:.0f} MB)\nSHA-256: {sha}")
+
+
 def main():
     if sys.platform != "win32":
         sys.exit("Der Installer wird unter Windows gebaut.")
@@ -112,9 +137,21 @@ def main():
     run([find_iscc(), f"/DVersion={v}", f"/DSourceDir={DIST / 'NIT-CAD'}", f"/DOutputDir={DIST}",
          str(ROOT / "installer" / "nitcad.iss")])
     setup = DIST / f"NIT-CAD-Setup-{v}.exe"
-    sha = hashlib.sha256(setup.read_bytes()).hexdigest()
-    (DIST / (setup.name + ".sha256")).write_text(f"{sha}  {setup.name}\n", encoding="ascii")
-    print(f"\nFertig: {setup} ({setup.stat().st_size / 2**20:.0f} MB)\nSHA-256: {sha}")
+    fertig(setup)
+
+    step("MSI (WiX)")
+    wix = find_wix()
+    if wix:
+        msi = DIST / f"NIT-CAD-{v}.msi"
+        run([wix, "build", "-arch", "x64", "-d", f"Version={v}", "-d", f"Quelle={DIST / 'NIT-CAD'}",
+             "-d", f"Installer={ROOT / 'installer'}", "-intermediatefolder", str(BUILD / "wix"), "-pdbtype", "none",
+             "-o", str(msi), str(ROOT / "installer" / "nitcad.wxs")])
+        fertig(msi)
+    else:
+        print("  WiX ist nicht installiert, das MSI entfällt. Einrichten: dotnet tool install --global wix --version 5.0.2")
+
+    step("opsi-Paket")
+    fertig(opsi_paket.baue(setup, v, DIST))
 
 
 if __name__ == "__main__":

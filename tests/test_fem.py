@@ -73,12 +73,19 @@ class _Ansicht(QObject):
 @pytest.fixture
 def panel(qt_app, tmp_path):
     import fem_panel
-    win = SimpleNamespace(viewer=_Ansicht(), tool_map=lambda: {"freecad": SimpleNamespace(ok=False, gui="")},
+    win = SimpleNamespace(cfg={}, viewer=_Ansicht(), tool_map=lambda: {"freecad": SimpleNamespace(ok=False, gui="")},
                           states={k: SimpleNamespace(last_ok=None) for k in fem.FEM_MODES}, _status=lambda *a: None)
     p = fem_panel.FemPanel(win, tmp_path)
     p.set_mode("freecad")
     p.st.faces = [{"t": "Plane", "c": [x, 0, 0], "n": [1, 0, 0], "a": 100} for x in (0, 50, 100)]
     return p
+
+
+def test_beschriftung_passt_zur_farbskala(panel):
+    assert panel.cb_limit.text() == "rot = Festigkeit erreicht"
+    panel.win.cfg["fem_farben"] = "viridis"
+    panel.apply_colors()
+    assert panel.cb_limit.text() == "gelb = Festigkeit erreicht"
 
 
 def test_gleiche_eigenfrequenzen():

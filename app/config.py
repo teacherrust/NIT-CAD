@@ -88,6 +88,11 @@ DEFAULTS: dict = {
     "theme": "auto",
     # im Dunkelmodus auch KI-Chat und Webseiten abdunkeln
     "web_dark": True,
+    # Schriftgröße im Code (Punkt); am Beamer sind 16 bis 20 gut lesbar. Auch mit Strg + Mausrad über dem Code
+    "code_schrift": 11,
+    # FEM-Farbskala: "regenbogen" (blau bis rot, wie in FEM-Programmen üblich) oder "viridis" (auch bei
+    # Rot-Grün-Schwäche gut zu unterscheiden)
+    "fem_farben": "regenbogen",
     # Abbruch einer Berechnung nach x Sekunden
     "render_timeout_s": 120,
     # Zusätzliche Kommandozeilen-Argumente
@@ -101,6 +106,13 @@ DEFAULTS: dict = {
     # für STL-Dateien) oder "eigenes" (das Programm aus slicer_path)
     "slicer": "",
     "slicer_path": "",
+    # Druck-Check: vor dem Öffnen im Slicer prüfen, ob das Teil auf den Drucker passt
+    "druckcheck": True,
+    # Druckbett [Breite, Tiefe, Höhe] in mm. Leer = noch nicht eingestellt (NIT-CAD fragt beim ersten Mal)
+    "druckbett": [],
+    # Material (PLA, PETG, ABS, ASA, TPU) und Füllung in Prozent: für Gewicht und Filament
+    "druck_material": "PLA",
+    "druck_fuellung": 20,
 }
 
 

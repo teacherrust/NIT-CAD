@@ -112,7 +112,7 @@ are in [`app/beispiele/en`](../../../app/beispiele/en) (`aufgabe1_…` to `aufga
 ## Setting up school computers
 
 - **Windows:** The easiest way is the installer `NIT-CAD-Setup-<version>.exe` from the Releases page. It can also
-  be rolled out silently to many computers, see [Installer for school IT](einrichtung.md#installer-for-school-it).
+  be rolled out silently to many computers; there is also an MSI and an opsi package, see [Installer for school IT](einrichtung.md#installer-for-school-it).
 - Or copy the NIT-CAD folder to a network drive or to every computer. See [Setup](einrichtung.md).
 - Fill the folder `tools` once with the portable CAD programs (❓ Help → CAD programs) and copy it along.
   Then nothing has to be downloaded during the lesson.
@@ -122,6 +122,7 @@ are in [`app/beispiele/en`](../../../app/beispiele/en) (`aufgabe1_…` to `aufga
 - 3D printers: NIT-CAD finds the usual slicers by itself (PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, Creality Print,
   FlashPrint and more). School IT sets the default slicer for the 🖨 button with `"slicer"` in
   `config.json`, see [Slicer for the school’s 3D printer](einrichtung.md#installer-for-school-it).
+- Projector: Ctrl + mouse wheel over the code makes the font larger.
 - Updates: NIT-CAD tells you about new versions. On managed computers, school IT can switch off the check with a
   default setting, see [Updates](einrichtung.md#updates).
 

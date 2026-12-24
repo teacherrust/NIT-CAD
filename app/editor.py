@@ -1,15 +1,16 @@
-"""Code-Editor mit Zeilennummern, Syntaxfarben und Fehlermarkierung."""
+"""Code-Editor mit Zeilennummern, Syntaxfarben, Fehlermarkierung und den Änderungen der KI."""
 from __future__ import annotations
 
 import re
 
-from PySide6.QtCore import QRect, QSize, Qt, Signal
-from PySide6.QtGui import (QAction, QColor, QFont, QFontDatabase, QPainter, QSyntaxHighlighter,
+from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt, Signal
+from PySide6.QtGui import (QAction, QColor, QFont, QFontDatabase, QPainter, QPolygon, QSyntaxHighlighter,
                            QTextCharFormat, QTextCursor, QTextDocument, QTextFormat)
-from PySide6.QtWidgets import QPlainTextDocumentLayout, QPlainTextEdit, QTextEdit, QWidget
+from PySide6.QtWidgets import QPlainTextDocumentLayout, QPlainTextEdit, QTextEdit, QToolTip, QWidget
 from shiboken6 import isValid
 
 import theme
+from aenderungen import Vergleich
 from sprache import t
 
 
@@ -146,9 +147,31 @@ class _LineArea(QWidget):
         self.editor.paint_line_area(event)
 
 
+class _Aenderungen:
+    """Markierungen „das ist neu“ eines Dokuments. Als QTextCursor wandern sie mit, wenn davor getippt wird."""
+
+    def __init__(self, doc: QTextDocument, vergleich: Vergleich, alt: str):
+        self.alt, self.zahlen = alt, (vergleich.geaendert, vergleich.neu, vergleich.weg)
+        self.zeilen: list[tuple[QTextCursor, str | None]] = []      # (Zeile, so stand sie vorher da)
+        self.teile: list[QTextCursor] = []                          # geänderte Stellen innerhalb einer Zeile
+        self.weg: list[tuple[QTextCursor, list[str]]] = []          # (hinter dieser Zeile, gelöschte Zeilen)
+        for z in vergleich.zeilen:
+            block = doc.findBlockByNumber(z.nr)
+            self.zeilen.append((QTextCursor(block), z.alt))
+            for von, bis in z.teile:
+                c = QTextCursor(block)
+                c.setPosition(block.position() + von)
+                c.setPosition(block.position() + min(bis, block.length() - 1), QTextCursor.MoveMode.KeepAnchor)
+                self.teile.append(c)
+        for nr, texte in vergleich.geloescht:
+            self.weg.append((QTextCursor(doc.findBlockByNumber(min(nr, doc.blockCount() - 1))), texte))
+
+
 class CodeEditor(QPlainTextEdit):
     # „Erklär mir das“: Zeilen, erste und letzte Zeilennummer (ab 1), markierter Teil einer Zeile
     explain = Signal(str, int, int, str)
+    font_size_changed = Signal(int)        # Strg + Mausrad, Strg + Plus/Minus
+    SCHRIFT, SCHRIFT_MIN, SCHRIFT_MAX = 11, 7, 40
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -158,14 +181,16 @@ class CodeEditor(QPlainTextEdit):
             if fam in families:
                 font.setFamily(fam)
                 break
-        font.setPointSize(11)
+        font.setPointSize(self.SCHRIFT)
         self.setFont(font)
+        self._rad = 0                       # gesammelte Mausrad-Schritte (Touchpads liefern viele kleine)
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * 4)
         self.highlighter = Highlighter(self.document())
         self._highlighters = {id(self.document()): self.highlighter}
         self.error_lines: set[int] = set()
         self.warning_lines: set[int] = set()
+        self._changes: dict[int, _Aenderungen] = {}        # je Dokument (Reiter)
         self._area = _LineArea(self)
         self.blockCountChanged.connect(lambda _: self._update_margin())
         self.updateRequest.connect(self._update_area)
@@ -206,6 +231,88 @@ class CodeEditor(QPlainTextEdit):
         self._update_selections()
         self._area.update()
 
+    # -- Schriftgröße
+    def set_font_size(self, punkt: int):
+        """Gilt für alle Reiter."""
+        punkt = max(self.SCHRIFT_MIN, min(self.SCHRIFT_MAX, int(punkt)))
+        if punkt == self.font().pointSize():
+            return
+        font = QFont(self.font())
+        font.setPointSize(punkt)
+        self.setFont(font)
+        for hl in self._highlighters.values():
+            if isValid(hl) and hl.document() is not None:
+                hl.document().setDefaultFont(font)
+        self.setTabStopDistance(self.fontMetrics().horizontalAdvance(" ") * 4)
+        self._update_margin()
+        cr = self.contentsRect()
+        self._area.setGeometry(QRect(cr.left(), cr.top(), self.line_area_width(), cr.height()))
+        self._area.update()
+        self.font_size_changed.emit(punkt)
+
+    def wheelEvent(self, e):
+        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            self._rad += e.angleDelta().y()
+            schritte = int(self._rad / 120)
+            self._rad -= schritte * 120
+            if schritte:
+                self.set_font_size(self.font().pointSize() + schritte)
+            e.accept()
+            return
+        super().wheelEvent(e)
+
+    # -- „Das hat die KI geändert“
+    def set_changes(self, vergleich: Vergleich | None, alt: str = ""):
+        """Änderungen gegenüber der Fassung alt markieren (None: keine)."""
+        doc = self.document()
+        if vergleich is None:
+            self._changes.pop(id(doc), None)
+        else:
+            self._changes[id(doc)] = _Aenderungen(doc, vergleich, alt)
+        self._update_selections()
+        self._area.update()
+
+    @property
+    def changes(self) -> _Aenderungen | None:
+        return self._changes.get(id(self.document()))
+
+    def changed_lines(self) -> list[int]:
+        """Nummern (ab 0) der Zeilen mit einer Änderung, auch die Stellen, an denen etwas gelöscht wurde."""
+        ae = self.changes
+        return sorted({c.blockNumber() for c, _x in [*ae.zeilen, *ae.weg]}) if ae else []
+
+    def next_change(self):
+        """Zur nächsten geänderten Stelle hinter dem Cursor, danach wieder von vorn. Zusammenhängende Zeilen sind eine."""
+        zeilen = self.changed_lines()
+        anfang = [n for n in zeilen if n - 1 not in zeilen]
+        if anfang:
+            hier = self.textCursor().blockNumber()
+            self.goto_line(next((n for n in anfang if n > hier), anfang[0]) + 1)
+
+    def _change_tip(self, block) -> str:
+        ae, nr = self.changes, block.blockNumber()
+        if not ae:
+            return ""
+        tips = []
+        for c, alt in ae.zeilen:
+            if c.blockNumber() == nr:
+                tips.append(t("Neue Zeile", "New line") if alt is None else t("Vorher: ", "Before: ") + alt.strip())
+        for c, texte in ae.weg:
+            if c.blockNumber() == nr:
+                mehr = ["…"] if len(texte) > 8 else []
+                tips.append("\n".join([t("Hier gelöscht:", "Deleted here:"), *(x.strip() for x in texte[:8]), *mehr]))
+        return "\n".join(tips)
+
+    def viewportEvent(self, e):
+        if e.type() == QEvent.Type.ToolTip and self.changes:
+            tip = self._change_tip(self.cursorForPosition(e.pos()).block())
+            if tip:
+                QToolTip.showText(e.globalPos(), tip, self.viewport())
+            else:
+                QToolTip.hideText()
+            return True
+        return super().viewportEvent(e)
+
     # -- Zeilennummern
     def line_area_width(self) -> int:
         digits = max(3, len(str(self.blockCount())))
@@ -233,6 +340,9 @@ class CodeEditor(QPlainTextEdit):
         top = round(self.blockBoundingGeometry(block).translated(self.contentOffset()).top())
         bottom = top + round(self.blockBoundingRect(block).height())
         h = self.fontMetrics().height()
+        ae = self.changes
+        neu = {c.blockNumber() for c, _x in ae.zeilen} if ae else set()
+        weg = {c.blockNumber() for c, _x in ae.weg} if ae else set()
         while block.isValid() and top <= event.rect().bottom():
             if block.isVisible() and bottom >= event.rect().top():
                 line = num + 1
@@ -245,6 +355,12 @@ class CodeEditor(QPlainTextEdit):
                 else:
                     p.setPen(theme.qc("gutter_text"))
                 p.drawText(0, top, self._area.width() - 6, h, Qt.AlignmentFlag.AlignRight, str(line))
+                if num in neu:                                  # blauer Balken: geändert oder neu
+                    p.fillRect(0, top, 4, bottom - top, theme.qc("chg_bar"))
+                if num in weg:                                  # rotes Dreieck: hier wurde etwas gelöscht
+                    p.setPen(Qt.PenStyle.NoPen)
+                    p.setBrush(theme.qc("red2"))
+                    p.drawPolygon(QPolygon([QPoint(0, top - 5), QPoint(8, top), QPoint(0, top + 5)]))
             block = block.next()
             top = bottom
             bottom = top + round(self.blockBoundingRect(block).height())
@@ -265,6 +381,13 @@ class CodeEditor(QPlainTextEdit):
         cur.cursor = self.textCursor()
         cur.cursor.clearSelection()
         sels.append(cur)
+        ae = self.changes
+        for c in ([c for c, _x in ae.zeilen] if ae else []):
+            s = QTextEdit.ExtraSelection()
+            s.format.setBackground(theme.qc("line_chg"))
+            s.format.setProperty(QTextFormat.Property.FullWidthSelection, True)
+            s.cursor = QTextCursor(c.block())
+            sels.append(s)
         for lines, color in ((self.warning_lines, theme.c("line_warn")), (self.error_lines, theme.c("line_err"))):
             for ln in lines:
                 block = self.document().findBlockByNumber(ln - 1)
@@ -275,6 +398,11 @@ class CodeEditor(QPlainTextEdit):
                 s.format.setProperty(QTextFormat.Property.FullWidthSelection, True)
                 s.cursor = QTextCursor(block)
                 sels.append(s)
+        for c in (ae.teile if ae else []):
+            s = QTextEdit.ExtraSelection()
+            s.format.setBackground(theme.qc("line_chg2"))
+            s.cursor = c
+            sels.append(s)
         self.setExtraSelections(sels)
 
     def goto_line(self, line: int):
@@ -286,7 +414,8 @@ class CodeEditor(QPlainTextEdit):
             self.setFocus()
 
     def set_code(self, code: str):
-        """Ersetzt den Text, ohne den Rückgängig-Verlauf zu verlieren."""
+        """Ersetzt den Text, ohne den Rückgängig-Verlauf zu verlieren. Markierte Änderungen gelten dann nicht mehr."""
+        self._changes.pop(id(self.document()), None)
         c = QTextCursor(self.document())
         c.beginEditBlock()
         c.select(QTextCursor.SelectionType.Document)

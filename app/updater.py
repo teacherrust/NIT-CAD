@@ -5,6 +5,8 @@ Wie NIT-CAD auf dem Rechner liegt, bestimmt die Art des Updates:
                kontrolliert) und still ausgeführt. Liegt NIT-CAD für alle Benutzer in C:\\Program Files, braucht
                das Administratorrechte – in Schulen übernimmt das meist die Schul-IT. Sie kann die Suche in den
                Vorgaben (config.json neben NIT-CAD.exe) mit "updates": "aus" abschalten.
+  "verteilt"   von der Schul-IT verteilt (MSI, opsi oder Setup mit /VERTEILT=1; erkennbar an verteilung.txt neben
+               NIT-CAD.exe): keine eigene Suche. Wer von Hand nachsieht, erfährt nur, dass es etwas Neues gibt.
   "quelltext"  entpacktes ZIP mit start.bat/start.sh: Die Dateien der neuen Version werden über die alten
                kopiert. Vorher kommt eine Sicherung des alten Stands in den Benutzerordner. Einstellungen,
                tools/ und die Python-Umgebung bleiben, wie sie sind; neue Python-Pakete richtet der Starter ein.
@@ -67,7 +69,7 @@ def is_newer(remote: str, local: str = VERSION) -> bool:
 
 def install_kind(root: Path = ROOT) -> str:
     if FROZEN:
-        return "installer"
+        return "verteilt" if (root / "verteilung.txt").exists() else "installer"
     if (root / ".git").exists():
         return "git"
     return "quelltext"
@@ -80,7 +82,7 @@ def setup_name(version: str) -> str:
 @dataclass
 class Update:
     tag: str           # z. B. "v1.2.0"
-    kind: str          # "installer" | "quelltext" | "git"
+    kind: str          # "installer" | "verteilt" | "quelltext" | "git"
 
     @property
     def version(self) -> str:

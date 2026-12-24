@@ -225,9 +225,8 @@ class FemPanel(QWidget):
         for b in (self.rb_t, self.rb_vm, self.rb_u):
             grp.addButton(b)
             b.toggled.connect(lambda on: on and self._display_changed())
-        self.cb_limit = QCheckBox(t("rot = Festigkeit erreicht", "red = strength reached"))
-        self.cb_limit.setToolTip(t("Farbskala endet bei der Festigkeit des Werkstoffs: rote Stellen würden versagen.",
-                                   "The colour scale ends at the strength of the material: red areas would fail."))
+        self.cb_limit = QCheckBox()
+        self.apply_colors()
         self.cb_limit.toggled.connect(self._display_changed)
         self.scale = QSlider(Qt.Orientation.Horizontal)
         self.scale.setRange(0, len(UEBERHOEHUNG) - 1)
@@ -544,6 +543,17 @@ class FemPanel(QWidget):
             self._show_current()        # statt des alten Farbbilds wieder die Flächen mit den Pfeilen
         else:
             self._update_marks()
+
+    def apply_colors(self):
+        """Farbskala gewechselt (Optionen → FEM-Farben): Was heißt jetzt „Festigkeit erreicht“?"""
+        gelb = self.win.cfg.get("fem_farben") == "viridis"
+        self.cb_limit.setText(t("gelb = Festigkeit erreicht", "yellow = strength reached") if gelb else
+                              t("rot = Festigkeit erreicht", "red = strength reached"))
+        self.cb_limit.setToolTip(
+            t("Farbskala endet bei der Festigkeit des Werkstoffs: gelbe Stellen würden versagen.",
+              "The colour scale ends at the strength of the material: yellow areas would fail.") if gelb else
+            t("Farbskala endet bei der Festigkeit des Werkstoffs: rote Stellen würden versagen.",
+              "The colour scale ends at the strength of the material: red areas would fail."))
 
     def apply_theme(self):
         """Hell/Dunkel umgeschaltet: die farbigen Texte neu schreiben."""

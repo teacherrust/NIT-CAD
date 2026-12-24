@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MSI für die Schul-IT (WiX 5). Aufruf über  python installer/build.py  (setzt Version und Quelle).
+
+     Still installieren, immer für alle Benutzer (Administratorrechte nötig):
+       msiexec /i NIT-CAD-<version>.msi /qn /norestart
+     Mit Symbol auf dem Desktop:     … DESKTOPICON=1       (bei jedem Update wieder angeben)
+     Anderer Ordner:                 … INSTALLFOLDER="D:\Programme\NIT-CAD"
+     Entfernen:                      msiexec /x NIT-CAD-<version>.msi /qn
+     Eine neue Version ersetzt die alte von selbst. config.json (Vorgaben der Schule) und tools\ im
+     Programmordner gehören nicht zum MSI und bleiben deshalb bei Updates und beim Entfernen liegen.
+
+     Bewusst WiX 5: Ab Version 6 verlangt das Projekt von Firmen eine Gebühr für die Nutzung. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- UpgradeCode nie ändern: Daran erkennt Windows die ältere Version. -->
+  <Package Name="NIT-CAD" Manufacturer="Volker Rust" Version="$(Version)" UpgradeCode="{C2763CB8-0A43-4DCA-83B1-BD4CDBE4A75D}"
+           Language="1031" Codepage="1252" Scope="perMachine" InstallerVersion="500">
+    <SummaryInformation Description="NIT-CAD $(Version) – Konstruieren mit KI" Manufacturer="Volker Rust" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="Auf diesem Rechner ist schon eine neuere Version von NIT-CAD installiert." />
+
+    <!-- Setup-Datei und MSI teilen sich C:\Program Files\NIT-CAD: beide gleichzeitig geht nicht -->
+    <Property Id="NITCADSETUP">
+      <RegistrySearch Id="SucheSetup" Root="HKLM" Bitness="always64" Name="UninstallString" Type="raw"
+                      Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{8E0B7C52-4F6A-4C1E-9A57-2D1F3B6C9E41}_is1" />
+    </Property>
+    <Launch Condition="Installed OR NOT NITCADSETUP"
+            Message="NIT-CAD wurde auf diesem Rechner schon mit der Setup-Datei (.exe) für alle Benutzer installiert. Bitte zuerst dort deinstallieren, dann das MSI verwenden." />
+
+    <Property Id="DESKTOPICON" Secure="yes" />
+    <Icon Id="nitcad.ico" SourceFile="$(Quelle)\_internal\icons\nitcad.ico" />
+    <Property Id="ARPPRODUCTICON" Value="nitcad.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/teacherrust/NIT-CAD" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/teacherrust/NIT-CAD/issues" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="NIT-CAD" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="NITCAD" Title="NIT-CAD" AllowAbsent="no">
+      <ComponentGroupRef Id="Programmdateien" />
+      <Component Id="Programm" Directory="INSTALLFOLDER">
+        <File Id="NitCadExe" Source="$(Quelle)\NIT-CAD.exe" KeyPath="yes">
+          <Shortcut Id="Startmenue" Directory="ProgramMenuFolder" Name="NIT-CAD" WorkingDirectory="INSTALLFOLDER"
+                    Description="Konstruieren mit KI" Icon="nitcad.ico" />
+        </File>
+      </Component>
+      <!-- NIT-CAD meldet dann keine Updates: Die verteilt die Schul-IT (app/updater.py, install_kind) -->
+      <Component Id="Verteilung" Directory="INSTALLFOLDER">
+        <File Id="VerteilungTxt" Source="$(Installer)\verteilung.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="Desktopsymbol" Directory="INSTALLFOLDER" Condition="DESKTOPICON = &quot;1&quot;" Guid="{FA2712B7-74DE-42C0-8875-C5FE612A2A73}">
+        <Shortcut Id="Desktop" Directory="DesktopFolder" Name="NIT-CAD" Target="[#NitCadExe]"
+                  WorkingDirectory="INSTALLFOLDER" Icon="nitcad.ico" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\NIT-CAD" Name="Desktopsymbol" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="Programmdateien" Directory="INSTALLFOLDER">
+      <Files Include="$(Quelle)\**">
+        <Exclude Files="$(Quelle)\NIT-CAD.exe" />
+      </Files>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

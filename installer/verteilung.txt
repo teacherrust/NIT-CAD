@@ -1,0 +1,5 @@
+Diese Datei zeigt NIT-CAD, dass es von der Schul-IT verteilt wurde (MSI, opsi oder Setup mit /VERTEILT=1).
+NIT-CAD sucht dann nicht selbst nach Updates, denn neue Versionen kommen über die Softwareverteilung.
+
+This file tells NIT-CAD that it was deployed by the school's IT team (MSI, opsi or setup with /VERTEILT=1).
+NIT-CAD then does not look for updates itself, because new versions arrive through software deployment.

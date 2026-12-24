@@ -39,6 +39,7 @@ LIGHT = {
     "code_com": "#6b7280",
     "gutter_bg": "#f3f4f6", "gutter_text": "#9ca3af", "cur_line": "#f1f5f9",
     "line_err": "#fee2e2", "line_warn": "#fef9c3",
+    "line_chg": "#e0edff", "line_chg2": "#a9cbfb", "chg_bar": "#2563eb",       # von der KI geändert
     "gutter_err_bg": "#fecaca", "gutter_err_text": "#b91c1c",
     "gutter_warn_bg": "#fef08a", "gutter_warn_text": "#854d0e",
     "viewer_bg": "#eef1f5",
@@ -64,6 +65,7 @@ DARK = {
     "code_com": "#8b97a8",
     "gutter_bg": "#172133", "gutter_text": "#64748b", "cur_line": "#1c2940",
     "line_err": "#4a1818", "line_warn": "#3d3410",
+    "line_chg": "#1b3157", "line_chg2": "#2f5aa6", "chg_bar": "#60a5fa",
     "gutter_err_bg": "#7f1d1d", "gutter_err_text": "#fecaca",
     "gutter_warn_bg": "#713f12", "gutter_warn_text": "#fde68a",
     "viewer_bg": "#1a2232",

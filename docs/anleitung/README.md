@@ -50,11 +50,16 @@ Danach änderst du Maße mit Schiebereglern, druckst das Teil aus oder prüfst m
    - **Nachmessen:** Oben rechts in der 3D-Ansicht auf **📏 Messen** klicken, dann auf zwei Punkte des Körpers.
      NIT-CAD zeigt den Abstand und seine Anteile in X, Y und Z. Ecken rasten ein, so misst du genau von Kante zu
      Kante.
+   - **Was ist neu im Code?** Schickt die KI eine verbesserte Fassung, sind die geänderten Zeilen **blau** markiert; ein
+     rotes Dreieck am Rand zeigt, wo etwas gelöscht wurde. **▼ Nächste** springt zur nächsten Stelle, **Vorher / Nachher**
+     stellt beide Fassungen untereinander. Im **Verlauf** zeigt ein Rechtsklick den Unterschied zwischen zwei Fassungen.
    - **Verstehen statt nur kopieren:** Zeilen im Code markieren und über dem Code auf **💬 Erklär mir das**
      klicken (oder Rechtsklick auf die Zeile). Die KI erklärt genau diese Zeilen, ohne neuen Code zu schreiben.
    - **Chat hängt?** Zeigt der Chat nur noch „Es ist leider ein Fehler aufgetreten“, hilft Neuladen nicht. Oben
      im Chat auf **🧹** (Chat zurücksetzen) klicken und neu anmelden, zum Beispiel mit dem Code deiner Klasse.
      Dann hast du einen neuen Chat. Dein Code links bleibt erhalten.
+   - **Etwas geht nicht?** **❓ Hilfe → 🐞 Problem melden** stellt Version, System und Fehlermeldung zusammen, ohne deinen
+     Namen. Kopiere den Bericht und gib ihn deiner Lehrkraft.
 6. **Drucken, lasern, weitergeben.**
    - **🖨 An Cura** (oder ein anderer Slicer) unten rechts in der 3D-Ansicht öffnet das Modell direkt im Slicer
      deines 3D-Druckers ([mehr](#3d-drucker-und-lasercutter)).
@@ -99,6 +104,12 @@ NIT-CAD findet diese Slicer von selbst:
 
 Sind mehrere installiert, wählst du über den **Pfeil ▾** am Knopf, welcher es sein soll. NIT-CAD merkt sich die
 Wahl. Fehlt dein Slicer, nimm **Anderes Programm wählen …** oder **Standardprogramm für STL-Dateien**.
+
+**🔎 Druck-Check:** Vor dem Slicer prüft NIT-CAD das Modell. Passt es aufs Druckbett? Liegt es flach auf? Schwebt ein Teil in
+der Luft? Gibt es **Überhänge**, also Flächen, die ohne Stützen in der Luft hängen? Dazu schätzt NIT-CAD Gewicht und
+Filament. Ist alles in Ordnung, öffnet sich gleich der Slicer. Sonst erscheint ein Fenster mit Hinweisen, und die Überhänge
+sind im 3D-Bild orange. Drucken darfst du trotzdem. Beim ersten Mal wählst du deinen Drucker aus; ist er nicht dabei, trägst
+du die Größe des Druckbetts ein. Von Hand startest du die Prüfung mit **📁 Datei → 🔎 Druck-Check**.
 
 > **Tipp:** Die Maße bleiben erhalten: 1 mm im Modell ist 1 mm im Slicer. Liegt das Teil im Slicer ungünstig,
 > drehe es dort auf seine größte flache Seite.

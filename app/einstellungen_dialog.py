@@ -4,10 +4,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGroupBox,
-                               QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QVBoxLayout,
-                               QWidget)
+                               QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSpinBox,
+                               QVBoxLayout, QWidget)
 
 import theme
+import updater
 from config import CHAT_PRESETS, IS_MAC, IS_WIN, ToolInfo
 from fenster_basis import APP
 from version import VERSION
@@ -82,6 +83,23 @@ class SettingsDialog(QDialog):
                                    "The built-in browser darkens web pages that have no dark mode of their own. If "
                                    "something becomes hard to read, remove the tick."))
         ll.addRow(self.web_dark)
+        ed = win.editor
+        self.schrift = QSpinBox()
+        self.schrift.setRange(ed.SCHRIFT_MIN, ed.SCHRIFT_MAX)
+        self.schrift.setValue(ed.font().pointSize())
+        self.schrift.setSuffix(t(" Punkt", " pt"))
+        self.schrift.setToolTip(t("Für den Beamer sind 16 bis 20 Punkt gut lesbar. Schneller geht es mit Strg + Mausrad über "
+                                  "dem Code; Strg+0 stellt die normale Größe her.",
+                                  "For the projector, 16 to 20 pt are easy to read. It is quicker with Ctrl + mouse wheel "
+                                  "over the code; Ctrl+0 restores the normal size."))
+        ll.addRow(t("Schrift im Code:", "Font in the code:"), self.schrift)
+        self.fem_farben = QComboBox()
+        for key, text in (("regenbogen", t("Regenbogen: blau bis rot (üblich)", "Rainbow: blue to red (usual)")),
+                          ("viridis", t("Viridis: violett bis gelb (gut bei Rot-Grün-Schwäche)",
+                                        "Viridis: purple to yellow (good for red-green colour blindness)"))):
+            self.fem_farben.addItem(text, key)
+        self.fem_farben.setCurrentIndex(max(0, self.fem_farben.findData(cfg.get("fem_farben", "regenbogen"))))
+        ll.addRow(t("FEM-Farben:", "FEM colours:"), self.fem_farben)
         lay.addWidget(look)
 
         # --- Updates
@@ -97,6 +115,10 @@ class SettingsDialog(QDialog):
         self.updates.setCurrentIndex(max(0, self.updates.findData(cfg.get("updates", "fragen"))))
         self.updates.setToolTip(t("NIT-CAD schaut höchstens einmal am Tag auf GitHub nach einer neuen Version.",
                                   "NIT-CAD checks GitHub for a new version once a day at most."))
+        if updater.install_kind() == "verteilt":
+            self.updates.setEnabled(False)
+            self.updates.setToolTip(t("Auf diesem Rechner verteilt die Schul-IT neue Versionen.",
+                                      "On this computer, the school’s IT team distributes new versions."))
         b_now = QPushButton(t("Jetzt suchen", "Check now"))
         b_now.clicked.connect(win.check_updates_now)
         ul.addWidget(QLabel(f"Version {VERSION}:"))

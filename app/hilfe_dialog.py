@@ -85,6 +85,10 @@ class HilfeDialog(QDialog):
         self.tabs.addTab(self._about_tab(), t("Über NIT-CAD", "About NIT-CAD"))
         lay.addWidget(self.tabs)
         bb = QDialogButtonBox()
+        b_problem = bb.addButton(t("🐞 Problem melden …", "🐞 Report a problem …"), QDialogButtonBox.ButtonRole.HelpRole)
+        b_problem.setToolTip(t("Version, System und Fehlermeldung zusammenstellen – zum Kopieren oder für GitHub",
+                               "Put together version, system and error message – to copy or for GitHub"))
+        b_problem.clicked.connect(win.report_problem)
         bb.addButton(t("Schließen", "Close"), QDialogButtonBox.ButtonRole.RejectRole)
         bb.rejected.connect(self.close)
         lay.addWidget(bb)

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QList
                                QSplitter, QStackedWidget, QTabBar, QTabWidget, QToolButton, QVBoxLayout, QWidget)
 
 import lehrer_vorlagen
+import problem
 import prompts
 import sicherheit
 import slicer
@@ -32,8 +33,10 @@ from chat_panel import ChatPanel
 from codeutil import detect_mode, extract_code
 from config import (APP_DIR, IS_WIN, TOOL_KINDS, TOOL_NAMES, ToolInfo, find_tool, load_config, portable_dirs,
                     save_config)
+from druck_dialog import DruckDialog
 from hilfe_dialog import DownloadOfferDialog, HilfeDialog
 from portable import RELEASE_PAGES, PortableInstaller, asset_pattern
+from problem_dialog import ProblemDialog
 from editor import CodeEditor
 from fem_panel import FemPanel
 from guide_panel import GuidePanel
@@ -48,6 +51,7 @@ from viewer import Viewer
 from einstellungen_dialog import SettingsDialog
 from fenster_basis import APP, BEISPIELE, ICON, PY_MODES, TRUSTED_SOURCES, ModeState, emoji_icon, png_bytes
 from fenster_chat import ChatMixin
+from fenster_code import CodeMixin
 from fenster_datei import DateiMixin
 from fenster_leisten import LeistenMixin
 from fenster_updates import UpdateMixin
@@ -58,8 +62,8 @@ from sprache import bestimme, datei, dezimal, kuerzel, t, zahlenformat
 
 # ====================================================================== Hauptfenster
 
-class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMixin, QMainWindow):
-    """Das Hauptfenster. Die Mixins davor bringen je einen Teil der Methoden mit (Leisten, Chat, Weitergeben,
+class MainWindow(LeistenMixin, CodeMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMixin, QMainWindow):
+    """Das Hauptfenster. Die Mixins davor bringen je einen Teil der Methoden mit (Leisten, Code, Chat, Weitergeben,
     Datei, Updates); sie arbeiten mit denselben Attributen (self.editor, self.cfg, …)."""
     tools_found = Signal(object, object, object)
     slicers_found = Signal(object)
@@ -92,6 +96,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self._update_progress: QProgressDialog | None = None
         self.neustart = False                # nach dem Schließen neu starten (Sprache gewechselt)
         self._help: HilfeDialog | None = None
+        self._druck_dlg: DruckDialog | None = None       # offenes Fenster Druck-Check
         self._renders: dict[str, RenderResult] = {}
         self._ignore_clip = ""
         self._param_edit = False
@@ -103,6 +108,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         theme.T.changed.connect(self._on_theme)
         self.states = {m.key: ModeState(self.editor.new_document(m.syntax)) for m in MODES}
         self.mode_key = MODES[0].key
+        self._setup_font_size()              # erst jetzt: gilt für die Dokumente aller Reiter
+        self.viewer.set_fem_colors(cfg.get("fem_farben", "regenbogen"))
         self.editor.use_document(self.states[self.mode_key].doc)
         self._connect()
         self._restore()
@@ -181,7 +188,6 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.history_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setFont(self.editor.font())
 
         self.fem = FemPanel(self, self.render_dir)
         self.tabs = QTabWidget()
@@ -191,6 +197,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         cpl.setSpacing(0)
         self.code_bar = self._build_code_bar()
         cpl.addWidget(self.code_bar)
+        cpl.addWidget(self._build_change_bar())
         cpl.addWidget(self.editor, 1)
         self.tabs.addTab(self.code_page, "Code")
         self.tabs.addTab(self.params, t("Parameter", "Parameters"))
@@ -407,6 +414,8 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self.tabs.setCurrentWidget(self.fem)
         elif what == "hilfe":
             self.show_help(programs=True)
+        elif what == "problem":
+            self.report_problem()
         elif what == "lehrer":      # Nummer oder Reiter (nitcad:lehrer/freecad)
             if value.isdigit():
                 idx = int(value)
@@ -539,6 +548,11 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
             self._help.show()
             self._help.raise_()
 
+    def report_problem(self):
+        dlg = ProblemDialog(self)
+        dlg.exec()
+        dlg.deleteLater()
+
     def _on_portable_progress(self, kind: str, pct: int, text: str):
         self._status(f"{TOOL_NAMES[kind]}: {pct} % – {text}", 0)
 
@@ -605,7 +619,9 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
     def _show_mode_state(self, initial: bool = False):
         """Editor, Ansicht, Meldungen und Knöpfe an den aktuellen Reiter anpassen."""
         m, st = self.mode, self.st
+        self.close_druckcheck()
         self._after_text_change()
+        self._show_change_bar()
         self._refresh_history()
         self._update_title()
         self._update_undo()
@@ -691,7 +707,9 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         st = self.st
         same = code.strip() == self.editor.toPlainText().strip()
         if not same:
+            vorher = self.editor.toPlainText()
             self.editor.set_code(code)
+            self._mark_changes(vorher, source)
             st.file = None
             self._update_title()
         self.tabs.setCurrentWidget(self.code_page)
@@ -896,6 +914,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
                                   "Messages ⚠") if (res.errors or res.warnings) else t("Meldungen", "Messages"))
 
     def _on_model_loaded(self, msg: dict):
+        self.close_druckcheck()
         self.st.stats = msg
         res = self._renders.pop(msg.get("url"), None)
         size = msg.get("size") or []
@@ -926,6 +945,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self._update_title(modified=True)
 
     def _after_text_change(self):
+        self._check_changes()
         self.params.update_from_code(self.editor.toPlainText(), self.mode_key)
         n = len(self.params.params)
         self.tabs.setTabText(1, t(f"Parameter ({n})", f"Parameters ({n})") if n else t("Parameter", "Parameters"))
@@ -980,6 +1000,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         if v.lang != self.mode_key:
             self.set_mode(v.lang)
         self.editor.set_code(self.history.code_of(v))
+        self._show_change_bar()
         self.st.file = None
         self._accept_code(self.mode_key, "", "Verlauf")
         self.tabs.setCurrentWidget(self.code_page)
@@ -996,6 +1017,12 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         v = self._version_of(item)
         m = QMenu(self)
         m.addAction(t("Wiederherstellen", "Restore"), lambda: self._restore_version(item))
+        davor = self._version_before(v)
+        if davor:
+            m.addAction(t(f"Unterschied zu v{davor.nr} (Fassung davor) …", f"Difference from v{davor.nr} (version before) …"),
+                        lambda: self.compare_version(v))
+        m.addAction(t("Unterschied zum Code im Editor …", "Difference from the code in the editor …"),
+                    lambda: self.compare_version(v, mit_editor=True))
         m.addAction(t("Als Datei speichern …",
                       "Save as file …"), lambda: self._save_text_as(self.history.code_of(v), v.lang))
         m.exec(self.history_list.mapToGlobal(pos))
@@ -1033,6 +1060,10 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
         self.cfg["theme"] = dlg.theme.currentData()
         self.cfg["web_dark"] = dlg.web_dark.isChecked()
         self.cfg["updates"] = dlg.updates.currentData()
+        self.cfg["fem_farben"] = dlg.fem_farben.currentData()
+        self.viewer.set_fem_colors(self.cfg["fem_farben"])
+        self.fem.apply_colors()
+        self.editor.set_font_size(dlg.schrift.value())      # meldet sich und merkt sich die Größe in cfg
         self.cfg["language"] = dlg.sprache.currentData()
         theme.T.set_mode(self.cfg["theme"], self.cfg["web_dark"])
         self.renderer.solidcraft_allow_files = self.cfg["solidcraft_allow_files"]
@@ -1138,6 +1169,7 @@ class MainWindow(LeistenMixin, ChatMixin, WeitergebenMixin, DateiMixin, UpdateMi
 
 
 def main():
+    problem.fehler_merken()          # für ❓ Hilfe → Problem melden
     for stream in (sys.stdout, sys.stderr):
         if stream is not None and hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")

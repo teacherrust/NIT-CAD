@@ -63,6 +63,8 @@ Weitere Anzeigen:
 
 - **Verschiebung**: Die Verformung wird überhöht dargestellt (Regler „Überhöhung“).
 - **rot = Festigkeit erreicht**: Die Farbskala endet bei der Festigkeit R. Rote Stellen würden versagen.
+- **Andere Farben**: Rot und Grün sind für manche schwer zu unterscheiden. Unter **⚙ Optionen → FEM-Farben** gibt es die
+  Skala **Viridis**: violett heißt kaum belastet, gelb stark belastet.
 - **💬 Ergebnis an den Chat**: Die KI bekommt alle Zahlen und kann erklären oder Verbesserungen vorschlagen.
 - **🧩 FEM in FreeCAD öffnen**: Öffnet die vollständige Analyse im FEM-Arbeitsbereich von FreeCAD.
 

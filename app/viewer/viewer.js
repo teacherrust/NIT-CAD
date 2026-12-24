@@ -147,6 +147,7 @@ const VIEWS = {
   front: new THREE.Vector3(0, -1, 0.0001),
   right: new THREE.Vector3(1, 0, 0.0001),
   top: new THREE.Vector3(0, -0.0001, 1),
+  unten: new THREE.Vector3(1, -1.4, -0.9),    // schräg von unten: Druck-Check, Überhänge
 };
 
 function setView(name, rand = 1.15) {       // rand: so viel Luft bleibt um das Teil
@@ -208,6 +209,7 @@ async function loadModel(url, opts = {}) {
     }
     modelGroup = group;
     scene.add(group);
+    markTriangles([]);                        // gehörten zum alten Modell
     setDisplay('model');
     measurePts = [];                          // alte Messpunkte passen nicht mehr zum neuen Modell
     setMeasureHover(null);
@@ -247,6 +249,7 @@ function setDisplay(name) {
   if (modelGroup) modelGroup.visible = name === 'model';
   if (faceGroup) faceGroup.visible = name === 'faces';
   if (femGroup) femGroup.visible = name === 'fem';
+  if (markMesh) markMesh.visible = name === 'model';
   document.getElementById('legend').style.display = name === 'fem' && femGroup ? 'block' : 'none';
   if (name !== 'model' && measureOn) setMeasure(false);
   renderer.domElement.style.cursor = (name === 'faces' && pickMode) || (name === 'model' && measureOn) ? 'crosshair' : '';
@@ -611,8 +614,26 @@ renderer.domElement.addEventListener('pointerleave', () => { if (measureOn) setM
 // q: vm (Spannung) | u (Verschiebung) | t (Temperatur) | mode (Eigenform Nummer „mode“, mit play bewegt)
 let femGroup = null, femData = null, femMesh = null, femOpts = { q: 'vm', scale: 1 }, femPlay = false;
 
-function colormap(t) {   // blau → cyan → grün → gelb → rot (übliche FEM-Farben)
-  const stops = [[0.05, 0.19, 0.84], [0.0, 0.75, 0.95], [0.1, 0.8, 0.25], [0.98, 0.86, 0.1], [0.86, 0.1, 0.1]];
+// Farbskalen: regenbogen (blau → cyan → grün → gelb → rot, wie in FEM-Programmen üblich) und viridis
+// (dunkelviolett → blaugrün → gelb): wird gleichmäßig heller und ist auch bei Rot-Grün-Schwäche eindeutig
+const FEM_COLORS = {
+  regenbogen: [[0.05, 0.19, 0.84], [0.0, 0.75, 0.95], [0.1, 0.8, 0.25], [0.98, 0.86, 0.1], [0.86, 0.1, 0.1]],
+  viridis: [[0.267, 0.005, 0.329], [0.283, 0.141, 0.458], [0.254, 0.265, 0.530], [0.207, 0.372, 0.553],
+    [0.164, 0.471, 0.558], [0.128, 0.567, 0.551], [0.135, 0.659, 0.518], [0.267, 0.749, 0.441],
+    [0.478, 0.821, 0.318], [0.741, 0.873, 0.150], [0.993, 0.906, 0.144]],
+};
+let femStops = FEM_COLORS[DBG.get('fem')] || FEM_COLORS.regenbogen;
+
+function setFemColors(name) {
+  femStops = FEM_COLORS[name] || FEM_COLORS.regenbogen;
+  if (femData && femMesh) updateFem();
+}
+
+const gradient = () => 'linear-gradient(to top, ' +
+  femStops.map(c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`).join(', ') + ')';
+
+function colormap(t) {
+  const stops = femStops;
   t = Math.min(1, Math.max(0, t)) * (stops.length - 1);
   const i = Math.min(Math.floor(t), stops.length - 2), f = t - i;
   return stops[i].map((a, k) => a + (stops[i + 1][k] - a) * f);
@@ -707,7 +728,7 @@ function updateFem() {
   const ticks = [];
   for (let k = 4; k >= 0; k--) ticks.push(`<div>${fmt(lo + span * k / 4)}${k === 4 && femOpts.q === 'vm' && femOpts.max > 0 ? ' +' : ''}</div>`);
   document.getElementById('legend').innerHTML =
-    `<b>${title}</b><div class="lg"><div class="grad"></div><div class="ticks">${ticks.join('')}</div></div>` +
+    `<b>${title}</b><div class="lg"><div class="grad" style="background:${gradient()}"></div><div class="ticks">${ticks.join('')}</div></div>` +
     (sc > 1.0001 && !form && d.U ? `<div class="sc">${txt(`Verformung ${sc.toLocaleString(LOCALE)}-fach überhöht`,
       `Deformation exaggerated ${sc.toLocaleString(LOCALE)}×`)}</div>` : '') +
     (femOpts.q === 'vm' ? `<div class="sc">● ${txt('größte Spannung', 'largest stress')}</div>` : '');
@@ -729,6 +750,21 @@ function snapshot() {
   return renderer.domElement.toDataURL('image/png');
 }
 
+// Druck-Check: Dreiecke mit Überhang orange hervorheben (Nummern in der STL-Datei; leer = wieder weg)
+let markMesh = null;
+function markTriangles(ids) {
+  if (markMesh) { scene.remove(markMesh); markMesh.geometry.dispose(); markMesh = null; }
+  const mesh = modelMesh();
+  if (!mesh || !ids || !ids.length) return;
+  const src = mesh.geometry.getAttribute('position').array, out = new Float32Array(ids.length * 9);
+  ids.forEach((id, i) => out.set(src.subarray(id * 9, id * 9 + 9), i * 9));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(out, 3));
+  markMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xea580c, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  scene.add(markMesh);
+}
+
 function showModel() {
   if (modelGroup) {
     modelGroup.traverse(o => { if (o.geometry && !o.geometry.boundingBox) o.geometry.computeBoundingBox(); });
@@ -740,6 +776,7 @@ function showModel() {
 
 function clear() {
   setMeasure(false);
+  markTriangles([]);
   for (const g of [modelGroup, faceGroup, femGroup]) if (g) scene.remove(g);
   modelGroup = faceGroup = femGroup = faceMesh = femMesh = null;
   faceLoadSeq++;                       // laufendes Laden der Flächen verwerfen
@@ -792,5 +829,6 @@ renderer.setAnimationLoop(() => {
 });
 
 window.viewer = { loadModel, setView, setBanner, snapshot, clear, showModel, loadFaces, setFaceStates, setPick,
-  loadFem, setFem, setTheme, setMeasure, addMeasurePoint, _scene: scene };
+  loadFem, setFem, setTheme, setMeasure, addMeasurePoint, setFemColors, markTriangles,
+  _scene: scene };
 post('ready');

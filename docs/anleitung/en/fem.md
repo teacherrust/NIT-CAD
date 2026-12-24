@@ -62,6 +62,8 @@ More ways to look at the result:
 
 - **Displacement**: The deformation is shown exaggerated (slider “Exaggeration”).
 - **red = strength reached**: The colour scale ends at the strength R. Red areas would fail.
+- **Other colours**: Some people find it hard to tell red from green. Under **⚙ Options → FEM colours** there is the
+  **Viridis** scale: purple means hardly any stress, yellow means high stress.
 - **💬 Result to chat**: The AI gets all the numbers and can explain them or suggest improvements.
 - **🧩 Open FEM in FreeCAD**: Opens the complete analysis in the FEM workbench of FreeCAD.
 

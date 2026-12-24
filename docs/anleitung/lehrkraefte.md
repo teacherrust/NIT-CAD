@@ -110,7 +110,7 @@ in [`app/beispiele`](../../app/beispiele) (`aufgabe1_…` bis `aufgabe9_…`).
 ## Schulrechner einrichten
 
 - **Windows:** Am einfachsten mit dem Installer `NIT-CAD-Setup-<version>.exe` von der Releases-Seite. Er lässt
-  sich auch still auf viele Rechner verteilen, siehe [Installer für die Schul-IT](einrichtung.md#installer-für-die-schul-it).
+  sich auch still auf viele Rechner verteilen; dazu gibt es ein MSI und ein opsi-Paket, siehe [Installer für die Schul-IT](einrichtung.md#installer-für-die-schul-it).
 - Alternativ den NIT-CAD-Ordner auf ein Netzlaufwerk oder auf jeden Rechner kopieren. Siehe [Einrichtung](einrichtung.md).
 - Den Ordner `tools` einmal mit den portablen CAD-Programmen füllen (❓ Hilfe → CAD-Programme) und mitkopieren.
   Dann muss im Unterricht nichts geladen werden.
@@ -120,6 +120,7 @@ in [`app/beispiele`](../../app/beispiele) (`aufgabe1_…` bis `aufgabe9_…`).
 - 3D-Drucker: NIT-CAD findet die üblichen Slicer selbst (PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, Creality Print,
   FlashPrint und weitere). Welcher am Knopf 🖨 voreingestellt ist, legt die Schul-IT mit `"slicer"` in der
   `config.json` fest, siehe [Slicer für den 3D-Drucker der Schule](einrichtung.md#installer-für-die-schul-it).
+- Beamer: Strg + Mausrad über dem Code macht die Schrift größer.
 - Updates: NIT-CAD meldet neue Versionen. Auf verwalteten Rechnern stellt die Schul-IT die Suche mit einer
   Vorgabe ab, siehe [Updates](einrichtung.md#updates).
 

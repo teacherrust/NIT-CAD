@@ -88,12 +88,18 @@ ob es hält.</p>
   <p><b>Nachmessen:</b> Klicke oben rechts in der 3D-Ansicht auf <b>📏 Messen</b> und dann auf zwei Punkte des
   Körpers. NIT-CAD zeigt den Abstand und seine Anteile in X, Y und Z. Ecken rasten ein, so misst du genau von Kante
   zu Kante.</p>
+  <p><b>Was ist neu im Code?</b> Schickt die KI eine verbesserte Fassung, markiert NIT-CAD die geänderten Zeilen
+  <b>blau</b>; ein rotes Dreieck am Rand zeigt, wo etwas gelöscht wurde. Fährst du mit der Maus über eine Zeile, siehst du,
+  was vorher da stand. <b>▼ Nächste</b> springt zur nächsten Stelle, <b>Vorher / Nachher</b> stellt beide Fassungen
+  untereinander. Im <b>Verlauf</b> zeigt ein Rechtsklick den Unterschied zwischen zwei Fassungen.</p>
   <p><b>Verstehen statt nur kopieren:</b> Markiere im Code eine oder mehrere Zeilen und klicke über dem Code auf
   <b>💬 Erklär mir das</b> (oder Rechtsklick auf die Zeile). Die KI erklärt dir dann genau diese Zeilen, ohne neuen Code zu
   schreiben.</p>
   <p><b>Chat hängt?</b> Zeigt der Chat nur noch „Es ist leider ein Fehler aufgetreten“, hilft Neuladen nicht. Klicke
   oben im Chat auf <b>🧹</b> (Chat zurücksetzen) und melde dich neu an, zum Beispiel mit dem Code deiner Klasse.
   Dann hast du einen neuen Chat. Dein Code links bleibt erhalten.</p>
+  <p><b>Etwas geht nicht?</b> <a href="nitcad:problem/">Problem melden</a> (auch unter <b>❓ Hilfe</b>) stellt Version,
+  System und Fehlermeldung zusammen, ohne deinen Namen. Kopiere den Bericht und gib ihn deiner Lehrkraft.</p>
 </div></div>
 
 <div class="schritt"><div class="nr">6</div><div>
@@ -138,6 +144,12 @@ Orca, Snapmaker Luban, SuperSlicer, ideaMaker, Simplify3D, MatterControl sowie C
 Harzdrucker. Sind mehrere installiert, wählst du über den <b>Pfeil ▾</b> am Knopf, welcher es sein soll. NIT-CAD
 merkt sich die Wahl. Fehlt dein Slicer, nimm <b>Anderes Programm wählen …</b> oder <b>Standardprogramm für
 STL-Dateien</b>.</p>
+<p id="druckcheck"><b>🔎 Druck-Check:</b> Vor dem Slicer prüft NIT-CAD das Modell. Passt es aufs Druckbett? Liegt es flach
+auf? Schwebt ein Teil in der Luft? Gibt es <b>Überhänge</b>, also Flächen, die ohne Stützen in der Luft hängen? Dazu
+schätzt NIT-CAD Gewicht und Filament. Ist alles in Ordnung, öffnet sich gleich der Slicer. Sonst erscheint ein Fenster mit
+Hinweisen, und die Überhänge sind im 3D-Bild orange. Drucken darfst du trotzdem. Beim ersten Mal wählst du deinen Drucker
+aus; ist er nicht dabei, trägst du die Größe des Druckbetts ein. Von Hand startest du die Prüfung mit
+<b>📁 Datei → 🔎 Druck-Check</b>.</p>
 <div class="box tipp">Die Maße bleiben erhalten: 1 mm im Modell ist 1 mm im Slicer. Liegt das Teil im Slicer
 ungünstig, drehe es dort auf seine größte flache Seite.</div>
 
@@ -234,6 +246,8 @@ stimmt der Maßstab, und du kannst auf dem Papier nachmessen.</div>
   <li>Unter <b>⚙ Optionen</b> stellst du die Chat-Adresse, die Programmpfade, den Onshape-Schlüssel und die
     Sicherheit ein. Die Knöpfe <b>AIS.chat</b> und <b>fobizz</b> (Schüler-Login) tragen die Chat-Adresse mit
     einem Klick ein. Bei <b>Darstellung</b> wählst du Hell, Dunkel oder automatisch wie das Betriebssystem.</li>
+  <li><b>Beamer:</b> <b>Strg + Mausrad</b> über dem Code macht die Schrift größer oder kleiner, <b>Strg+0</b> stellt sie
+    zurück. Die Größe lässt sich auch unter ⚙ Optionen einstellen.</li>
   <li><b>Abgabe-Pakete</b> enthalten eine Seite <code>uebersicht.html</code> und ein <b>Lernprotokoll als PDF</b>
     zum Ausdrucken: Name, Aufgabe, Bild, Code und alle Fassungen aus dem Verlauf mit den geänderten Zeilen. So sieht
     man, wie die Konstruktion entstanden ist. Auf Wunsch liegt die technische Zeichnung als PDF dabei.</li>
@@ -242,7 +256,8 @@ stimmt der Maßstab, und du kannst auf dem Papier nachmessen.</div>
     <code>config.json</code> festlegen, zum Beispiel <code>"slicer": "flashprint"</code> (siehe Einrichtung auf
     GitHub).</li>
   <li><b>Updates:</b> NIT-CAD meldet neue Versionen (⚙ Optionen → Updates). Für Schulrechner gibt es einen
-    Installer für Windows, der sich auch still verteilen lässt (siehe Einrichtung auf GitHub).</li>
+    Installer für Windows, der sich auch still verteilen lässt, dazu ein MSI und ein opsi-Paket (siehe Einrichtung auf
+    GitHub).</li>
 </ul>
 
 <p class="klein">Das Beispiel „Einkaufswagenchip“ geht auf den Lernbaustein <i>CAD 1 – Einfache Körper erstellen</i>

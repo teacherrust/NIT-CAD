@@ -79,6 +79,8 @@ class LeistenMixin:
                                       "Export STL (3D printing) …"), lambda: self.export("stl"))
         self.act_slicer = fm.addAction(t("🖨 An den Slicer übergeben (3D-Druck)",
                                          "🖨 Pass to the slicer (3D printing)"), lambda: self.send_to_slicer())
+        fm.addAction(t("🔎 Druck-Check (Größe, Überhänge, Gewicht) …",
+                       "🔎 Print check (size, overhangs, weight) …"), lambda: self.open_druckcheck())
         self.act_3mf = fm.addAction(t("3MF exportieren …", "Export 3MF …"), lambda: self.export("3mf"))
         self.act_step = fm.addAction(t("STEP exportieren (für andere CAD-Programme) …",
                                        "Export STEP (for other CAD programs) …"), lambda: self.export("step"))

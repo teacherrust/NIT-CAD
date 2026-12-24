@@ -1,57 +1,97 @@
 # Aufgabenliste
 
-Ideen und offene Aufgaben für NIT-CAD. Wer etwas übernehmen möchte: bitte zuerst ein
-[Issue](https://github.com/teacherrust/NIT-CAD/issues) mit dem Titel der Aufgabe anlegen (oder ein vorhandenes
+Was bei NIT-CAD als Nächstes ansteht (Stand: Version 1.5.0, Dezember 2026). Wer etwas übernehmen möchte: bitte zuerst
+ein [Issue](https://github.com/teacherrust/NIT-CAD/issues) mit dem Titel der Aufgabe anlegen (oder ein vorhandenes
 kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 
 **Aufwand:** klein = ein Nachmittag · mittel = einige Tage · groß = Wochen
 
-## Absichern
+## Als Nächstes
 
-- [ ] **Linux und macOS wirklich ausprobieren.** Die Starter `start.sh`/`start.command` und die portablen
-  Downloads sind vorbereitet, aber kaum erprobt. Auf GitHub laufen die Tests ohne CAD-Programme, und
-  `start.sh` wird dort ohne Internet eingerichtet und gestartet (ohne Bildschirm). Offen: Start per Klick aus
-  dem App-Menü auf echten Desktops (GNOME/Wayland, KDE, Xfce), auch ohne `libxcb-cursor0`. *(mittel)*
-- [ ] **Onshape: Übersetzungsfehler mit Zeilennummer zeigen.** Bisher meldet NIT-CAD nur „Onshape kann den Code
-  nicht übersetzen“, weil die Antwort des Feature Studios keine Meldung enthält. Ausprobiert: Den Rumpf des
-  Features als `function(context is Context, queries is map) { … }` an `POST /partstudios/…/featurescript`
-  schicken (1 Aufruf). Die Antwort nennt unter `notices` Meldung und Zeile. *(klein bis mittel)*
-- [ ] **MSI-Paket** zusätzlich zur EXE, falls die Softwareverteilung einer Schule nur MSI annimmt (z. B. mit WiX
-  aus `dist/NIT-CAD`). Vorher bei Schul-IT-Betreuern nachfragen, ob das gebraucht wird. *(mittel)*
+- [ ] **Aufgaben selbst kontrollieren.** Ein Knopf **✔ Prüfen** bei jeder Aufgabe vergleicht Größe und Volumen mit den
+  Kontrollwerten und meldet zum Beispiel „2 mm zu breit“. Die Werte liefert das `loaded`-Signal der 3D-Ansicht (`size`,
+  `volume`). Zu beachten: Das Teil darf gedreht liegen, und beim Namensschild ändert der eigene Name das Volumen.
+  Bohrungen (Anzahl, Durchmesser, Lage) in einem zweiten Schritt. *(mittel)*
+- [ ] **Tests mit echten CAD-Programmen.** Ein wöchentlicher Lauf auf GitHub installiert FreeCAD und PythonSCAD, rechnet
+  alle Beispiele und Musterlösungen und vergleicht Maße und Volumen. Anlass: Die FEM scheiterte zweimal an FreeCAD 26.3
+  (behoben in 1.3.1 und 1.5.0). So ein Lauf soll neue Programmversionen prüfen, bevor es die Klasse tut.
+  *(klein bis mittel)*
+- [ ] **Installer signieren,** damit Windows seltener warnt. Bedingungen geprüft am 24.12.2026: Die
+  [SignPath Foundation](https://signpath.org/terms) signiert Open-Source-Projekte kostenlos. MIT-Lizenz und Bau auf GitHub
+  passen; verlangt wird aber ein „nachweisbarer Ruf“ ohne feste Zahl. Als Herausgeber steht dann SignPath Foundation da, und
+  jede Version muss jemand von Hand freigeben. Nötig sind außerdem: Zwei-Faktor-Anmeldung für alle im Team, ein Abschnitt
+  „Code signing policy“ in der README und eine Datenschutzerklärung. **Die Warnung verschwindet nicht sofort:** Laut
+  [Microsoft](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) kann es Wochen und
+  Hunderte Installationen dauern. Mit Signatur bleibt der erworbene Ruf aber über Updates hinweg erhalten.
+  *(klein bis mittel, dazu Wartezeit)*
 
 ## Für Schülerinnen und Schüler
 
-- [ ] **Laser-Export an einem echten Lasercutter der Schule ausprobieren** und die Anleitung ergänzen. Bisher
-  geprüft mit Inkscape 1.4; LightBurn, Trotec Ruby, xTool Creative Space und RDWorks nur nach deren
-  Handbüchern. *(klein)*
-- [ ] **Slicer unter macOS und Linux ausprobieren** (Namen der `.app`-Pakete, Flatpak-Kennungen, AppImages).
-  Unter Windows geprüft mit Cura, Creality Print und FlashPrint. *(klein)*
-- [ ] **Hilfe für den 3D-Druck:** Gewicht und Filamentverbrauch aus dem Volumen (Dichte je Material, Füllung),
-  Warnung, wenn das Teil nicht aufs Druckbett passt (Druckbettgröße als Einstellung). *(klein bis mittel)*
-- [ ] **In ein anderes Werkzeug übersetzen:** Ein Menüpunkt unter 💬 An Chat bittet die KI, den Code z. B. von
-  PythonSCAD nach FreeCAD zu übertragen. Gut zum Vergleichen der CAD-Sprachen. Ansatz: `translate_openscad` in
-  `app/prompts.py` macht das schon für alte OpenSCAD-Dateien. *(klein)*
-- [ ] **Soll-Ist-Vergleich:** Die Lehrkraft gibt Zielmaße oder ein Zielmodell (STL) vor, NIT-CAD vergleicht
-  Größe und Volumen mit dem eigenen Modell und gibt eine Rückmeldung („2 mm zu breit“). Daten liefert schon das
-  `loaded`-Signal der 3D-Ansicht (`size`, `volume`). *(mittel)*
+- [ ] **Nachbauen nach Zeichnung.** Eine neue Aufgabenart: NIT-CAD zeigt nur die technische Zeichnung, die Klasse baut das
+  Teil nach, und **✔ Prüfen** vergleicht. So lernt man, Zeichnungen zu lesen. Die Zeichnung erzeugt `app/zeichnung.py`;
+  braucht die Kontrolle von oben. *(klein bis mittel)*
+- [ ] **In ein anderes Werkzeug übersetzen.** Ein Menüpunkt unter 💬 An Chat bittet die KI, den Code zum Beispiel von
+  PythonSCAD nach FreeCAD zu übertragen. Ansatz: `translate_openscad` in `app/prompts.py`. *(klein)*
+- [ ] **Onshape: Übersetzungsfehler mit Zeilennummer.** Bisher heißt es nur „Onshape kann den Code nicht übersetzen“.
+  Ausprobiert: den Rumpf des Features als `function(context is Context, queries is map) { … }` an
+  `POST /partstudios/…/featurescript` schicken (1 Aufruf), die Antwort nennt unter `notices` Meldung und Zeile.
+  *(klein bis mittel)*
 
 ## Für Lehrkräfte
 
-- [ ] **Aufgabensammlung erweitern:** weitere Aufgaben für SolidCraft und Onshape, und Arbeitsblätter zum
-  Ausdrucken. *(klein)*
+- [ ] **Eigene Aufgaben als Datei.** Die Lehrkraft gibt Text, Maße, Startcode und Kontrollwerte ein oder nimmt sie aus
+  ihrem fertigen Modell. NIT-CAD speichert daraus eine Datei für Moodle, die Klasse öffnet sie in NIT-CAD. Braucht die
+  Kontrolle von oben. *(mittel)*
+- [ ] **Abgaben auf einen Blick.** Ein Fenster liest einen Ordner mit Abgabe-Paketen und zeigt eine Tabelle: Name, Bild,
+  Maße, Anzahl der Fassungen, Anteil aus dem Chat, Abweichung von den Kontrollwerten. Dazu braucht das Paket eine
+  Datei mit den Angaben in fester Form (bisher nur `info.txt`). Alles bleibt auf dem Rechner, und fremder Code wird nur
+  angezeigt, nie von selbst ausgeführt. *(mittel)*
+- [ ] **Aufgabensammlung erweitern.** Für SolidCraft und Onshape gibt es noch keine Aufgabe (bisher sechsmal PythonSCAD,
+  dreimal FreeCAD). Außerdem: eine Steckverbindung für den Lasercutter und Arbeitsblätter zum Ausdrucken. *(klein je
+  Aufgabe)*
 
 ## FEM und Oberstufe
 
-- [ ] **Wettbewerb „Leicht, aber fest“:** Eine Brücke oder ein Haken soll eine Last halten und dabei möglichst
-  leicht sein. NIT-CAD sammelt die Varianten mit Masse und Sicherheit in einer Rangliste. Masse und Sicherheit
-  rechnet `app/fem_panel.py` schon aus. *(klein bis mittel)*
-- [ ] **Zwei Varianten nebeneinander vergleichen:** Spannung, Verformung und Masse zweier Fassungen aus dem
-  Verlauf. *(mittel)*
+- [ ] **FEM-Ergebnisse bei der Fassung speichern** (Lastfall, Werkstoff, größte Spannung, Sicherheit, Masse, Bild).
+  Grundlage für die drei nächsten Punkte. `app/history.py` kennt bisher nur Größe und Volumen. *(klein bis mittel)*
+- [ ] **FEM ins Abgabe-Paket:** eine Seite im Lernprotokoll mit Lastfall, Werkstoff, Ergebnisbild und Platz für die
+  Rechnung von Hand. Bisher fehlt die FEM im Paket ganz. *(klein)*
+- [ ] **Zwei Fassungen vergleichen:** Spannung, Verformung und Masse nebeneinander. *(mittel)*
+- [ ] **Wettbewerb „Leicht, aber fest“:** Eine Brücke oder ein Haken soll eine Last halten und möglichst leicht sein.
+  NIT-CAD führt die eigenen Fassungen in einer Rangliste nach Masse und Sicherheit. *(klein)*
 
-## Größere Projekte
+## Ausprobieren und verteilen
 
-- [ ] **Browser-Version für iPads und Chromebooks**, ohne Installation. Kommt ganz zum Schluss. Die 3D-Ansicht gibt es
+- [ ] **Linux und macOS auf echten Rechnern.** Start per Klick aus dem App-Menü (GNOME/Wayland, KDE, Xfce), auch ohne
+  `libxcb-cursor0`, portable CAD-Programme und Slicer (`.app`, Flatpak, AppImage). Auf GitHub laufen nur Tests ohne
+  Bildschirm und ohne CAD-Programme. *(mittel)*
+- [ ] **Lasercutter der Schule:** einen Export wirklich schneiden und die Anleitung ergänzen. Geprüft ist bisher nur
+  Inkscape 1.4; LightBurn, Trotec Ruby, xTool Creative Space und RDWorks nur nach deren Handbüchern. *(klein)*
+- [ ] **Schwingung, Wärme und mehrere Kräfte mit FreeCAD 1.0 und 1.1** nachrechnen (`tests/test_fem_rechnet.py`). Geprüft
+  ist bisher nur 26.3. *(klein)*
+- [ ] **MSI und opsi-Paket an einer Schule ausprobieren.** Auf GitHub wird das MSI installiert, gestartet und entfernt. Das
+  opsi-Paket lief noch auf keinem opsi-Server. Gesucht ist eine Schule mit opsi, zum Beispiel über die paedML des
+  Landesmedienzentrums. *(klein)*
+- [ ] **Druck-Check: dünne Wände.** Wände unter etwa 0,8 mm druckt die übliche Düse nicht sauber. Bisher prüft NIT-CAD das
+  nicht. *(mittel)*
+
+## Aufräumen im Code
+
+- [ ] **Eine Quelle für beide Anleitungen.** Die meisten Seiten gibt es viermal (App und GitHub, Deutsch und Englisch),
+  und alle werden von Hand gleich gehalten. Ziel: Markdown schreiben, ein Skript in `dev/` erzeugt daraus die Seiten in
+  der App samt Knöpfen. *(mittel)*
+- [ ] **Große Dateien teilen:** `app/zeichnung.py` (1750 Zeilen) in Geometrie, Maße und Blatt, danach `app/main.py` und
+  `app/fem_panel.py`. Am besten dann, wenn dort ohnehin etwas geändert wird. *(klein bis mittel)*
+
+## Später
+
+- [ ] **Mehrere Teile in Farbe:** Box und Deckel getrennt anzeigen, färben und einzeln exportieren. Bisher wird alles zu
+  einem einfarbigen STL. *(mittel bis groß)*
+- [ ] **Browser-Version für iPads und Chromebooks,** ohne Installation. Kommt ganz zum Schluss. Die 3D-Ansicht gibt es
   schon in three.js. *(sehr groß)*
+
+**Bewusst nicht geplant:** OpenSCAD (seit 1.5.0 durch PythonSCAD ersetzt), build123d und CadQuery (an den Schulen in
+Baden-Württemberg nicht im Einsatz).
 
 ## So arbeiten wir
 
@@ -72,35 +112,16 @@ kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 
 ## Erledigt
 
-<sub>Zum Nachlesen, was schon umgesetzt ist. Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).</sub>
+<sub>Kurzfassung, Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).</sub>
 
-- [x] <sub>**Probelauf mit einer Klasse:** eine Doppelstunde mit echten Aufgaben.</sub>
-- [x] <sub>**Aufgaben-Test für die Dialogpartner:** typische Schüleraufgaben je Werkzeug mit den
-  AIS.chat-Sprachmodellen durchgespielt, Instruktionen (`app/dialogpartner/*.txt`) und Start-Anweisungen
-  (`app/prompts.py`) danach verbessert.</sub>
-- [x] <sub>**Installer auf einem frischen Rechner geprüft:** *nur für mich*, *für alle Benutzer*, still mit
-  `/VERYSILENT /ALLUSERS`, Vorgaben über `config.json` neben `NIT-CAD.exe`, Deinstallation, Update mit *fragen*
-  und *automatisch*.</sub>
-- [x] <sub>**Onshape live geprüft** (12.12.2026): alle Bausteine aus `app/dialogpartner/onshape.txt` und
-  `app/prompts.py` mit Maßen und Volumen; `onshape_ergebnis.png` neu (`dev/anleitung_bilder.py --onshape`).
-  Gefunden: `fSphere` mit Vektor scheitert, und `box`, `map`, `array`, `string`, `number`, `boolean`, `case`,
-  `default`, `type` sind als Namen verboten. Onshape übernimmt Code nur als Änderung gegenüber der zuletzt
-  bekannten Fassung (`sourceMicroversion`); NIT-CAD prüft jetzt, ob der Code angekommen ist
-  (`tests/test_onshape.py`).</sub>
-- [x] <sub>**Messen in der 3D-Ansicht** (Knopf 📏 Messen, `app/viewer/viewer.js`, Signal `measured`).</sub>
-- [x] <sub>**Technische Zeichnung** (`app/zeichnung.py`, `app/zeichnung_runner.py` für FreeCAD TechDraw,
-  `app/zeichnung_dialog.py`), mit Lagemaßen der Bohrungen und Stufen (`massplan`): Maßketten, Teilungen,
-  Sacklochtiefe, kurze Maße neben dem Pfeil. Dazu Rundungen, Fasen und Winkel (`app/zeichnung_merkmale.py`, Platz für
-  die Beschriftung in `app/zeichnung_schilder.py`) und der Schnitt A–A (`app/zeichnung_schnitt.py`).</sub>
-- [x] <sub>**Laserschneider-Export (DXF/SVG)** (`app/laser.py`): Schnitt an einer Stelle, Schatten und Gravur;
-  mit Inkscape 1.4 geprüft.</sub>
-- [x] <sub>**Modell mit einem Klick im Slicer öffnen** (`app/slicer.py`, Knopf 🖨 in der 3D-Ansicht).</sub>
-- [x] <sub>**Lernprotokoll als PDF** (`lernprotokoll.pdf` im Abgabe-Paket, `abgabe.protokoll_pdf`).</sub>
-- [x] <sub>**Aufgabensammlung** (`app/anleitung/aufgaben.html`, `docs/anleitung/aufgaben.md`, Lösungen
-  `app/beispiele/aufgabe*`, Tests in `tests/test_aufgaben.py`).</sub>
-- [x] <sub>**Englische Oberfläche** (1.4.0): `app/sprache.py`, Unterordner `en/`, Prüfung in `tests/test_sprache.py`.</sub>
-- [x] <sub>**Mehr FEM:** mehrere Kräfte, Eigenfrequenzen und Wärme (`app/fem_runner.py`, `app/fem_panel.py`), mit den
-  Formeln verglichen in `tests/test_fem_rechnet.py`.</sub>
-- [x] <sub>**main.py aufgeteilt:** Die Teile des Hauptfensters liegen in `app/fenster_*.py`,
-  `app/einstellungen_dialog.py` und `app/selbsttest.py` (Übersicht im README unter „Für Entwickler“). Neue
-  Methoden kommen in die passende Datei; `MainWindow` erbt sie über die Mixin-Klassen.</sub>
+- [x] <sub>**Noch nicht veröffentlicht:** Druck-Check vor dem Slicer · Änderungen der KI im Code markiert · Problem melden ·
+  größere Schrift im Code · FEM-Farben für Rot-Grün-Schwäche · MSI und opsi-Paket</sub>
+- [x] <sub>**1.5.0:** mehrere Kräfte, Eigenfrequenzen und Wärme in der FEM · Radien, Fasen, Winkel und Schnitt A–A in der
+  technischen Zeichnung · OpenSCAD entfernt</sub>
+- [x] <sub>**1.4.0:** Oberfläche, Anleitung, Beispiele und Dialogpartner auf Englisch</sub>
+- [x] <sub>**1.3.x:** Messen · technische Zeichnung · Aufgabensammlung · Lernprotokoll als PDF · Gravur und Schatten für den
+  Lasercutter · `main.py` aufgeteilt · Linux-Start ohne Internet · Chat zurücksetzen</sub>
+- [x] <sub>**1.2.x:** automatische Tests · Installer und Updates · Erklär mir das · Abgabe-Paket · Lasercutter-Export ·
+  Slicer-Knopf</sub>
+- [x] <sub>**Ausprobiert:** Doppelstunde mit einer Klasse · Aufgaben-Test für die Dialogpartner · Installer auf einem
+  frischen Rechner · Onshape live (12.12.2026)</sub>

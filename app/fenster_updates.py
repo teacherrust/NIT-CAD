@@ -19,7 +19,7 @@ class UpdateMixin:
 
     def _auto_update_check(self):
         """Beim Start höchstens einmal am Tag nachsehen (im Hintergrund, Fehler bleiben still)."""
-        if self.cfg.get("updates", "fragen") == "aus":
+        if self.cfg.get("updates", "fragen") == "aus" or updater.install_kind() == "verteilt":
             return
         s = QSettings()
         if time.time() - float(s.value("update_last_check", 0) or 0) < 20 * 3600:
@@ -41,6 +41,14 @@ class UpdateMixin:
                                                f"You have the latest version of NIT-CAD ({VERSION})."))
             return
         if not manual and QSettings().value("update_skip", "", type=str) == upd.version:
+            return
+        if upd.kind == "verteilt":
+            if manual:
+                QMessageBox.information(self, APP, t(
+                    f"NIT-CAD {upd.version} ist erschienen (du hast {VERSION}).\n\nAuf diesem Rechner verteilt die Schul-IT "
+                    "neue Versionen. Bitte dort nachfragen.",
+                    f"NIT-CAD {upd.version} has been released (you have {VERSION}).\n\nOn this computer, the school’s IT team "
+                    "distributes new versions. Please ask them."))
             return
         if upd.kind == "git":
             text = (t(f"NIT-CAD {upd.version} ist erschienen. Dieser Ordner wurde mit git geholt – "

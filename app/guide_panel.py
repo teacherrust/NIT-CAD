@@ -7,6 +7,7 @@ Links der Form  nitcad:aktion/wert  lösen Aktionen in NIT-CAD aus, z. B.
   nitcad:reiter/python      zum Reiter wechseln (freecad, solidcraft, python, onshape)
   nitcad:fem/               unten den Reiter FEM öffnen
   nitcad:hilfe/             Hilfe-Fenster (Programme)
+  nitcad:problem/           Fenster „Problem melden“
   nitcad:lehrer/0           Lehrkräfte-Vorlage Nr. 0 öffnen
 Links auf andere Seiten (href="fem.html#netz") bleiben im Panel, Webseiten öffnen sich im eingebauten Browser.
 """

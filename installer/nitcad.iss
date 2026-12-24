@@ -4,7 +4,9 @@
 ;   NIT-CAD-Setup-<version>.exe /VERYSILENT /ALLUSERS /NORESTART
 ; Ohne Administratorrechte, nur für das angemeldete Konto:
 ;   NIT-CAD-Setup-<version>.exe /VERYSILENT /CURRENTUSER
-; Optional /TASKS="desktopicon" für ein Symbol auf dem Desktop, /DIR="…" für einen anderen Ordner.
+; Optional /TASKS="desktopicon" für ein Symbol auf dem Desktop, /DIR="…" für einen anderen Ordner,
+; /VERTEILT=1 wenn die Schul-IT neue Versionen verteilt (NIT-CAD sucht dann nicht selbst nach Updates).
+; Dazu gibt es ein MSI (nitcad.wxs) und ein opsi-Paket (opsi_paket.py).
 ; Vorgaben für alle Benutzer: config.json in den Programmordner legen (siehe docs/anleitung/einrichtung.md).
 
 #ifndef Version
@@ -63,6 +65,7 @@ Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "verteilung.txt"; DestDir: "{app}"; Flags: ignoreversion; Check: IstVerteilt
 
 [Icons]
 Name: "{autoprograms}\NIT-CAD"; Filename: "{app}\NIT-CAD.exe"
@@ -74,6 +77,11 @@ Filename: "{app}\NIT-CAD.exe"; Description: "{cm:LaunchProgram,NIT-CAD}"; Flags:
 Filename: "{app}\NIT-CAD.exe"; Flags: nowait runasoriginaluser; Check: NachUpdateStarten
 
 [Code]
+function IstVerteilt: Boolean;
+begin
+  Result := ExpandConstant('{param:VERTEILT|0}') = '1';
+end;
+
 function NachUpdateStarten: Boolean;
 begin
   Result := WizardSilent and (ExpandConstant('{param:NITCADSTART|0}') = '1');

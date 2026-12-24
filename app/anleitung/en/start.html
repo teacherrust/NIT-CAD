@@ -89,12 +89,18 @@ whether it will hold.</p>
   <p><b>Measuring:</b> Click on <b>📏 Measure</b> at the top right of the 3D view and then on two points of the
   body. NIT-CAD shows the distance and its parts in X, Y and Z. Corners snap, so you can measure exactly from edge
   to edge.</p>
+  <p><b>What is new in the code?</b> When the AI sends an improved version, NIT-CAD marks the changed lines in
+  <b>blue</b>; a red triangle at the edge shows where something was deleted. Move the mouse over a line to see what was
+  there before. <b>▼ Next</b> jumps to the next change, <b>Before / after</b> shows both versions one below the
+  other. In the <b>History</b>, a right-click shows the difference between two versions.</p>
   <p><b>Understand, don’t just copy:</b> Select one or more lines in the code and click on
   <b>💬 Explain this</b> above the code (or right-click on the line). The AI then explains exactly these lines to you,
   without writing new code.</p>
   <p><b>Is the chat stuck?</b> If the chat only shows “Es ist leider ein Fehler aufgetreten” (sorry, an error has
   occurred), reloading does not help. Click on <b>🧹</b> (reset chat) at the top of the chat and log in again, for
   example with your class code. Then you have a new chat. Your code on the left is kept.</p>
+  <p><b>Something does not work?</b> <a href="nitcad:problem/">Report a problem</a> (also under <b>❓ Help</b>) puts
+  together the version, the system and the error message, without your name. Copy the report and give it to your teacher.</p>
 </div></div>
 
 <div class="schritt"><div class="nr">6</div><div>
@@ -139,6 +145,12 @@ Orca, Snapmaker Luban, SuperSlicer, ideaMaker, Simplify3D, MatterControl, and al
 resin printers. If several are installed, use the <b>arrow ▾</b> on the button to choose one. NIT-CAD
 remembers your choice. If your slicer is missing, take <b>Choose another program …</b> or <b>Default program for
 STL files</b>.</p>
+<p id="druckcheck"><b>🔎 Print check:</b> NIT-CAD checks the model before it goes to the slicer. Does it fit on the print
+bed? Does it lie flat? Is a part floating in the air? Are there <b>overhangs</b>, which means faces that hang in the air
+without supports? NIT-CAD also estimates the weight and the filament. If everything is fine, the slicer opens straight away.
+Otherwise a window with hints appears, and the overhangs are orange in the 3D view. You may still print. The first time, you
+choose your printer; if it is not in the list, you enter the size of the print bed. To start the check yourself, use
+<b>📁 File → 🔎 Print check</b>.</p>
 <div class="box tipp">The dimensions stay the same: 1 mm in the model is 1 mm in the slicer. If the part is in an
 awkward position in the slicer, turn it onto its largest flat side there.</div>
 
@@ -236,6 +248,8 @@ is the scale correct, and you can measure on the paper.</div>
   <li>Under <b>⚙ Options</b> you set the chat address, the program paths, the Onshape key and the
     security. The buttons <b>AIS.chat</b> and <b>fobizz</b> (login for students) enter the chat address with
     one click. Under <b>Appearance</b> you choose light, dark or automatic like the operating system.</li>
+  <li><b>Projector:</b> <b>Ctrl + mouse wheel</b> over the code makes the font larger or smaller, <b>Ctrl+0</b> resets
+    it. You can also set the size under ⚙ Options.</li>
   <li><b>Submission packages</b> contain a page <code>overview.html</code> and a <b>learning log as a PDF</b>
     for printing: name, task, picture, code and all versions from the history with the lines that were changed. This
     shows how the design came about. If you wish, the technical drawing is included as a PDF.</li>
@@ -244,7 +258,8 @@ is the scale correct, and you can measure on the paper.</div>
     <code>config.json</code>, for example <code>"slicer": "flashprint"</code> (see “Installation and setup” on
     GitHub).</li>
   <li><b>Updates:</b> NIT-CAD tells you about new versions (⚙ Options → Updates). For school computers there is an
-    installer for Windows that can also be rolled out silently (see “Installation and setup” on GitHub).</li>
+    installer for Windows that can also be rolled out silently, plus an MSI and an opsi package (see “Installation and
+    setup” on GitHub).</li>
 </ul>
 
 <p class="klein">The “shopping trolley token” example is based on the teaching unit

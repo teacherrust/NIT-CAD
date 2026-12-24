@@ -11,6 +11,8 @@ from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 
+import druckcheck
+import laser
 import updater
 from abgabe_dialog import AbgabeDialog
 from config import APP_DIR
@@ -18,7 +20,10 @@ from einstellungen_dialog import SettingsDialog
 from fenster_basis import BEISPIELE
 from laser_dialog import LaserDialog
 from modes import BY_KEY
+from problem_dialog import ProblemDialog
 from sprache import datei, t
+from unterschied_dialog import UnterschiedDialog
+from version import VERSION
 
 if TYPE_CHECKING:
     from main import MainWindow
@@ -88,7 +93,39 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
             check(any(t("Anderes Programm",
                         "another program") in a.text() for a in win.print_menu.actions()), "Menü am Knopf 3D-Druck")
             check(win.print_btn.text().startswith("🖨"), "Knopf 3D-Druck")
-            SettingsDialog(win).close()
+            einstellungen = SettingsDialog(win)
+            einstellungen.schrift.setValue(18)
+            einstellungen.fem_farben.setCurrentIndex(einstellungen.fem_farben.findData("viridis"))
+            einstellungen.close()
+            # Schrift für den Beamer
+            win.change_font_size(5)
+            check(win.editor.font().pointSize() == win.editor.SCHRIFT + 5 == win.cfg["code_schrift"], "Schrift größer")
+            check(win.log.font().pointSize() == win.editor.SCHRIFT + 5, "Schrift der Meldungen")
+            win.change_font_size(0)
+            # Was hat die KI geändert?
+            alt = "breite = 20\nhoehe = 10\ntiefe = 5\nshow(cube([breite, tiefe, hoehe]))\n"
+            win.editor.set_code(alt)
+            win.editor.set_code(alt.replace("20", "35") + "# fertig\n")
+            win._mark_changes(alt, "Chat")
+            check(win.editor.changed_lines() == [0, 4], "Geänderte Zeilen markiert")
+            check(not win.change_bar.isHidden(), "Leiste „Das ist neu im Code“")
+            UnterschiedDialog(win, "Test", alt, win.editor.toPlainText(), win.editor.font()).close()
+            win.editor.undo()
+            win._after_text_change()
+            check(win.change_bar.isHidden() and win.editor.changes is None, "Rückgängig nimmt die Markierung weg")
+            # Druck-Check
+            druck = win._zeige_druckcheck(druckcheck.untersuche(laser.lade_stl(tmp / "quader.stl")))
+            check(not druck.ergebnis.warnungen and 0.4 < druck.ergebnis.gewicht < 0.8, "Druck-Check: Quader")
+            druck.drucker.setCurrentIndex(1)
+            druck._drucker_gewaehlt(1)
+            druck.reject()
+            check(win.cfg["druckbett"] == list(druckcheck.DRUCKER[0][1]) and win._druck_dlg is None,
+                  "Druck-Check: Drucker gemerkt")
+            # Problem melden
+            meldung = ProblemDialog(win)
+            meldung.beschreibung.setPlainText("Selbsttest")
+            check(f"NIT-CAD: {VERSION}" in meldung.bericht() and "Selbsttest" in meldung.bericht(), "Problem melden")
+            meldung.close()
             win.show_help()
             win._help.close()
             win._on_update_checked(None, False, "")                           # nichts Neues: still
@@ -129,8 +166,11 @@ def run_selbsttest(app: QApplication, win: MainWindow, tmp: Path) -> None:
         name = next(n for m, n in BEISPIELE.values() if m == mode)
 
         def loaded(msg: dict):
-            check(len(msg.get("size") or []) == 3, f"3D-Ansicht zeigt das Beispiel {name}")
             res = win.states[mode].last_ok
+            if not (res and res.source == "Beispiel" and res.stl_path
+                    and msg.get("url") == win.viewer.model_url(res.stl_path.name)):
+                return                     # noch ein Modell aus steps(): Die Reiter rechnen beim Wechseln mit
+            check(len(msg.get("size") or []) == 3, f"3D-Ansicht zeigt das Beispiel {name}")
             check(bool(res and res.stl_path and res.stl_path.exists()), f"STL für {name}")
             if mode == "freecad":
                 check(bool(res and res.step_path and res.step_path.exists()), f"STEP für {name}")

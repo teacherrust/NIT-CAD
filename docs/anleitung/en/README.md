@@ -50,11 +50,16 @@ After that you change dimensions with sliders, print the part or use [FEM](fem.m
    - **Measuring:** Click on **📏 Measure** at the top right of the 3D view, then on two points of the body.
      NIT-CAD shows the distance and its parts in X, Y and Z. Corners snap, so you can measure exactly from edge to
      edge.
+   - **What is new in the code?** When the AI sends an improved version, the changed lines are marked in **blue**; a red
+     triangle at the edge shows where something was deleted. **▼ Next** jumps to the next change, **Before / after** shows
+     both versions one below the other. In the **History**, a right-click shows the difference between two versions.
    - **Understand, don’t just copy:** Select lines in the code and click on **💬 Explain this** above the code
      (or right-click on the line). The AI explains exactly these lines, without writing new code.
    - **Is the chat stuck?** If the chat only shows “Es ist leider ein Fehler aufgetreten” (sorry, an error has
      occurred), reloading does not help. Click on **🧹** (reset chat) at the top of the chat and log in again, for
      example with your class code. Then you have a new chat. Your code on the left is kept.
+   - **Something does not work?** **❓ Help → 🐞 Report a problem** puts together the version, the system and the error
+     message, without your name. Copy the report and give it to your teacher.
 6. **Print, laser-cut, pass on.**
    - **🖨 To Cura** (or another slicer) at the bottom right of the 3D view opens the model directly in the slicer
      of your 3D printer ([more](#3d-printers-and-laser-cutters)).
@@ -99,6 +104,12 @@ NIT-CAD finds these slicers by itself:
 
 If several are installed, use the **arrow ▾** on the button to choose one. NIT-CAD remembers your choice. If your
 slicer is missing, take **Choose another program …** or **Default program for STL files**.
+
+**🔎 Print check:** NIT-CAD checks the model before it goes to the slicer. Does it fit on the print bed? Does it lie flat? Is a
+part floating in the air? Are there **overhangs**, which means faces that hang in the air without supports? NIT-CAD also
+estimates the weight and the filament. If everything is fine, the slicer opens straight away. Otherwise a window with hints
+appears, and the overhangs are orange in the 3D view. You may still print. The first time, you choose your printer; if it is
+not in the list, you enter the size of the print bed. To start the check yourself, use **📁 File → 🔎 Print check**.
 
 > **Tip:** The dimensions stay the same: 1 mm in the model is 1 mm in the slicer. If the part is in an awkward position
 > in the slicer, turn it onto its largest flat side there.
