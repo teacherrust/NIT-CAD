@@ -1,6 +1,6 @@
 # Aufgabenliste
 
-Was bei NIT-CAD als Nächstes ansteht (Stand: Version 1.5.0, Dezember 2026). Wer etwas übernehmen möchte: bitte zuerst
+Was bei NIT-CAD als Nächstes ansteht (Stand: Version 1.6.0, Dezember 2026). Wer etwas übernehmen möchte: bitte zuerst
 ein [Issue](https://github.com/teacherrust/NIT-CAD/issues) mit dem Titel der Aufgabe anlegen (oder ein vorhandenes
 kommentieren). So arbeiten nicht zwei Leute an derselben Sache.
 
@@ -114,7 +114,7 @@ Baden-Württemberg nicht im Einsatz).
 
 <sub>Kurzfassung, Einzelheiten stehen im [CHANGELOG](CHANGELOG.md).</sub>
 
-- [x] <sub>**Noch nicht veröffentlicht:** Druck-Check vor dem Slicer · Änderungen der KI im Code markiert · Problem melden ·
+- [x] <sub>**1.6.0:** Druck-Check vor dem Slicer · Änderungen der KI im Code markiert · Problem melden ·
   größere Schrift im Code · FEM-Farben für Rot-Grün-Schwäche · MSI und opsi-Paket</sub>
 - [x] <sub>**1.5.0:** mehrere Kräfte, Eigenfrequenzen und Wärme in der FEM · Radien, Fasen, Winkel und Schnitt A–A in der
   technischen Zeichnung · OpenSCAD entfernt</sub>

@@ -49,12 +49,12 @@ einfache Tetraeder mit 4 Knoten.
 4. **▶ FEM berechnen**. Nach einigen Sekunden ist das Teil eingefärbt: blau heißt kaum belastet, rot heißt
    stark belastet. Eine Kugel markiert die höchste Spannung.
 
-![Einspannung (blau) und Kraftfläche (rot)](../../app/anleitung/img/fem_flaechen.png?v=1.5.0)
+![Einspannung (blau) und Kraftfläche (rot)](../../app/anleitung/img/fem_flaechen.png?v=1.6.0)
 
 *Einkaufswagenchip: Das Loch ist eingespannt (der Schlüsselring), am Rand des Chips wird mit 50 N nach links
 gezogen.*
 
-![Spannungsverteilung](../../app/anleitung/img/fem_ergebnis.png?v=1.5.0)
+![Spannungsverteilung](../../app/anleitung/img/fem_ergebnis.png?v=1.6.0)
 
 *Ergebnis (PLA, Netz mittel, 12.485 Knoten, etwa 10 s): Die größte Vergleichsspannung von 9,9 N/mm² liegt am
 Übergang vom Chip zum Griff. Sicherheit S = 50 / 9,9 ≈ 5 → ausreichend.*
@@ -77,7 +77,7 @@ gerade eingestellt ist. Klicke dann noch einmal auf **▶ FEM berechnen**.
 stellst du ein, welche Kraft du gerade bearbeitest. Im 3D-Bild heißen die Pfeile F1, F2 und so weiter; die
 ausgewählte Kraft ist kräftig rot.
 
-![Biegebalken mit zwei Kräften](../../app/anleitung/img/fem_kraefte.png?v=1.5.0)
+![Biegebalken mit zwei Kräften](../../app/anleitung/img/fem_kraefte.png?v=1.6.0)
 
 *Zwei Kräfte auf derselben Fläche: F1 = 60 N nach unten und F2 = 80 N nach vorne.*
 
@@ -118,7 +118,7 @@ Eigenfrequenz angeregt, schaukelt sich die Schwingung auf (**Resonanz**).
 3. **Werkstoff** „Baustahl S235“ wählen und **▶ FEM berechnen**.
 4. Bei **Anzeige** die Eigenformen der Reihe nach ansehen. Das 3D-Bild bewegt sich dabei.
 
-![Stimmgabel, Eigenform 3 bei 440 Hz](../../app/anleitung/img/fem_schwingung.png?v=1.5.0)
+![Stimmgabel, Eigenform 3 bei 440 Hz](../../app/anleitung/img/fem_schwingung.png?v=1.6.0)
 
 *Dritte Eigenform der Stimmgabel: Die Zinken schwingen gegeneinander, mit 440 Hz. Das ist der Kammerton a′.*
 
@@ -153,7 +153,7 @@ Luft. NIT-CAD berechnet, welche Temperatur sich an jeder Stelle einstellt, wenn 
    Umgebung ab.
 5. **Werkstoff** „Aluminium“ wählen und **▶ FEM berechnen**.
 
-![Temperaturverteilung im Kühlkörper](../../app/anleitung/img/fem_waerme.png?v=1.5.0)
+![Temperaturverteilung im Kühlkörper](../../app/anleitung/img/fem_waerme.png?v=1.6.0)
 
 *Kühlkörper aus Aluminium mit 5 W in ruhender Luft: Die Unterseite wird 56,5 °C warm, die Rippenspitzen sind kaum
 kühler.*
@@ -249,7 +249,7 @@ $f = 0{,}1905\ \text{mm}$.
 | fein | 60,6 N/mm² | 0,1910 mm | ≈ 3 s |
 | *von Hand* | *60,0 N/mm²* | *0,1905 mm* | |
 
-![Biegebalken](../../app/anleitung/img/fem_balken.png?v=1.5.0)
+![Biegebalken](../../app/anleitung/img/fem_balken.png?v=1.6.0)
 
 *Oben Zug, unten Druck, in der Mitte (neutrale Faser) fast keine Spannung. Verformung 20-fach überhöht.*
 

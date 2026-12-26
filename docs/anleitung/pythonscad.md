@@ -15,7 +15,7 @@ zum Beispiel für ein Namensschild für jeden Namen aus einer Liste.
 
 > **In NIT-CAD:** 📖 Anleitung → PythonSCAD → **▶ Beispiel laden und berechnen**
 
-![Reiter PythonSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/python_modell.png?v=1.5.0)
+![Reiter PythonSCAD mit dem Einkaufswagenchip](../../app/anleitung/img/python_modell.png?v=1.6.0)
 
 ## Wie das Beispiel gebaut ist
 
@@ -51,7 +51,7 @@ Dann:
 Nach **▶ In CAD übernehmen** erscheint die gelbe Leiste. PythonSCAD-Code ist echtes Python und könnte auch
 Dateien löschen oder Programme starten. Deshalb rechnet NIT-CAD ihn erst nach deiner Freigabe.
 
-![Gelbe Prüfleiste im Reiter PythonSCAD](../../app/anleitung/img/python_pruefen.png?v=1.5.0)
+![Gelbe Prüfleiste im Reiter PythonSCAD](../../app/anleitung/img/python_pruefen.png?v=1.6.0)
 
 - Ein Bauteil braucht nur `from openscad import *`, eventuell noch `import math` oder `import random`.
 - Tauchen `import os`, `subprocess`, `open(` oder `eval` auf, wird die Leiste rot. Dann lieber nachfragen.
@@ -62,7 +62,7 @@ Dateien löschen oder Programme starten. Deshalb rechnet NIT-CAD ihn erst nach d
 Aus jeder Zeile wie `dicke = 2.33  # [1.5:0.01:4] Dicke in mm` wird im Reiter **Parameter** ein Regler. Die Angaben
 in der Klammer sind kleinster Wert, Schrittweite und größter Wert, danach folgt die Beschreibung.
 
-![Schieberegler aus den Parametern im Code](../../app/anleitung/img/python_regler.png?v=1.5.0)
+![Schieberegler aus den Parametern im Code](../../app/anleitung/img/python_regler.png?v=1.6.0)
 
 Ausprobieren: Was passiert, wenn *rand* größer als der halbe Durchmesser wird? Warum?
 

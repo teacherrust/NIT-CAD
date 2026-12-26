@@ -1,6 +1,6 @@
-![NIT-CAD – Designing with AI, instantly in 3D](docs/banner.png?v=1.5.0)
+![NIT-CAD – Designing with AI, instantly in 3D](docs/banner.png?v=1.6.0)
 
-[![Version 1.5.0](https://img.shields.io/badge/Version-1.5.0-2b6cb0)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![Platform: Windows | Linux | macOS](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/en/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Version 1.6.0](https://img.shields.io/badge/Version-1.6.0-2b6cb0)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE) [![Platform: Windows | Linux | macOS](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](docs/anleitung/en/einrichtung.md) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 
 [Deutsch](README.md) · **English**
 
@@ -14,7 +14,7 @@ a 3D body. Dimensions are changed with sliders. You can print the result as STL,
 or, in upper secondary school, check its strength, vibration and heat with the
 **finite element method (FEM)**.
 
-![The NIT-CAD window: FreeCAD with the shopping trolley token on the left, the AI chat on the right](docs/bild_fenster_en.png?v=1.5.0)
+![The NIT-CAD window: FreeCAD with the shopping trolley token on the left, the AI chat on the right](docs/bild_fenster_en.png?v=1.6.0)
 
 ## Contents
 
@@ -134,7 +134,7 @@ directly. On GitHub:
 | [Security](docs/anleitung/en/sicherheit.md) | Why AI code needs approval |
 | [For teachers](docs/anleitung/en/lehrkraefte.md) | Ideas for lessons, dialogue partners, school computers, data protection |
 
-![The guide in NIT-CAD](docs/bild_anleitung_en.png?v=1.5.0)
+![The guide in NIT-CAD](docs/bild_anleitung_en.png?v=1.6.0)
 
 ## FEM for upper secondary school
 
@@ -153,7 +153,7 @@ Checked with a bending beam fixed at one end (100 × 10 × 10 mm, steel, 100 N):
 0.191 mm, the calculation by hand 60.0 N/mm² and 0.1905 mm.
 → **[FEM guide with theory and exercises](docs/anleitung/en/fem.md)**
 
-![FEM with the shopping trolley token](docs/bild_fem_en.png?v=1.5.0)
+![FEM with the shopping trolley token](docs/bild_fem_en.png?v=1.6.0)
 
 ## Security
 

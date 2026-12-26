@@ -6,6 +6,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unveröffentlicht]
 
+## [1.6.0] – 2026-12-26
+
 ### Neu
 
 - **Druck-Check vor dem Slicer.** Ein Klick auf 🖨 prüft zuerst das Modell: Passt es aufs Druckbett? Liegt es flach auf?
@@ -381,7 +383,8 @@ Erste veröffentlichte Version.
 - **Starter** für Windows, Linux und macOS.
 - **Umzug:** Einstellungen und Daten der Vorgängerversion „CAD-Werkbank“ werden übernommen.
 
-[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.5.0...HEAD
+[Unveröffentlicht]: https://github.com/teacherrust/NIT-CAD/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/teacherrust/NIT-CAD/compare/v1.3.1...v1.3.2

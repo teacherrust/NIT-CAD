@@ -11,7 +11,7 @@ After that you change dimensions with sliders, print the part or use [FEM](fem.m
 > You can find the same guide in NIT-CAD under **📖 Guide**. There, buttons load the examples directly into the
 > right tab.
 
-![The NIT-CAD window with numbered areas](../../../app/anleitung/en/img/ueberblick.png?v=1.5.0)
+![The NIT-CAD window with numbered areas](../../../app/anleitung/en/img/ueberblick.png?v=1.6.0)
 
 | No. | Area | What is it for? |
 |---|---|---|
@@ -40,7 +40,7 @@ After that you change dimensions with sliders, print the part or use [FEM](fem.m
    code you have copied. If the new code was worse, **↶ Undo** brings back the old one. FreeCAD and
    PythonSCAD code is only built after a click on **▶ Run** (see [Security](sicherheit.md)).
 
-   ![Code block in the chat with the button “Send to CAD”](../../../app/anleitung/en/img/chat_knopf.png?v=1.5.0)
+   ![Code block in the chat with the button “Send to CAD”](../../../app/anleitung/en/img/chat_knopf.png?v=1.6.0)
 
 5. **Look at it, change dimensions, improve it.**
    - In the **Parameters** tab you find sliders for all dimensions.

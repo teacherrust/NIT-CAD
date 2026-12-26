@@ -16,7 +16,7 @@ script to an Onshape document through the Onshape interface (API) and shows the 
 
 | Code loaded, not sent yet | After ▶ Build, built by Onshape |
 |---|---|
-| ![Onshape tab before sending](../../../app/anleitung/en/img/onshape_reiter.png?v=1.5.0) | ![Built by Onshape](../../../app/anleitung/img/onshape_ergebnis.png?v=1.5.0) |
+| ![Onshape tab before sending](../../../app/anleitung/en/img/onshape_reiter.png?v=1.6.0) | ![Built by Onshape](../../../app/anleitung/img/onshape_ergebnis.png?v=1.6.0) |
 
 ## Two ways to Onshape
 

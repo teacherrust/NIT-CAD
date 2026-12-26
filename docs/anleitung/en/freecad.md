@@ -12,7 +12,7 @@ export as **STEP** (for Onshape and other CAD programs) and [FEM](fem.md) all wo
 
 > **In NIT-CAD:** 📖 Guide → FreeCAD → **▶ Load and build the example**
 
-![FreeCAD tab with the trolley token](../../../app/anleitung/en/img/freecad_modell.png?v=1.5.0)
+![FreeCAD tab with the trolley token](../../../app/anleitung/en/img/freecad_modell.png?v=1.6.0)
 
 ## Step by step
 
@@ -37,7 +37,7 @@ Why 23.25 mm? The token replaces a €1 coin in the shopping trolley, so it has 
 In the chat, click **▶ Send to CAD** below the code. The code is now on the left in the **Code** tab. A FreeCAD
 script is real Python, so NIT-CAD does not build it straight away. First you see the **yellow bar**:
 
-![Yellow bar: check the code first, then run it](../../../app/anleitung/en/img/freecad_pruefen.png?v=1.5.0)
+![Yellow bar: check the code first, then run it](../../../app/anleitung/en/img/freecad_pruefen.png?v=1.6.0)
 
 - Take a quick look at the code. Are there only `import FreeCAD` and `import Part` at the top, followed by numbers
   and solids? Then click **▶ Run**.
@@ -51,7 +51,7 @@ slider for every number that has a comment like `# [20:0.05:30]` in the code. Th
 step, largest value. When you move a slider, NIT-CAD rebuilds the model straight away, and the line in the code
 changes too.
 
-![Parameters tab with sliders](../../../app/anleitung/en/img/freecad_regler.png?v=1.5.0)
+![Parameters tab with sliders](../../../app/anleitung/en/img/freecad_regler.png?v=1.6.0)
 
 ### 5. Develop it further
 

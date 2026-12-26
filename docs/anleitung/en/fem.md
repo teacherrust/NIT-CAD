@@ -49,11 +49,11 @@ NIT-CAD uses quadratic tetrahedra (10 nodes per element). They represent bending
 4. **▶ Calculate FEM**. After a few seconds the part is coloured: blue means hardly any stress, red means high stress. A
    ball marks the highest stress.
 
-![Fixed face (blue) and load face (red)](../../../app/anleitung/en/img/fem_flaechen.png?v=1.5.0)
+![Fixed face (blue) and load face (red)](../../../app/anleitung/en/img/fem_flaechen.png?v=1.6.0)
 
 *Trolley token: The hole is fixed (the key ring), and a force of 50 N pulls the edge of the token to the left.*
 
-![Stress distribution](../../../app/anleitung/en/img/fem_ergebnis.png?v=1.5.0)
+![Stress distribution](../../../app/anleitung/en/img/fem_ergebnis.png?v=1.6.0)
 
 *Result (PLA, medium mesh, 12,485 nodes, about 10 s): The largest equivalent stress of 9.9 N/mm² is where the token meets
 the handle. Safety factor S = 50 / 9.9 ≈ 5 → sufficient.*
@@ -75,7 +75,7 @@ current settings. Then click **▶ Calculate FEM** again.
 **＋** adds another force (up to six), **－** removes the one that is shown. The list next to these buttons sets which force
 you are working on. In the 3D view the arrows are called F1, F2 and so on; the selected force is bright red.
 
-![Cantilever beam with two forces](../../../app/anleitung/en/img/fem_kraefte.png?v=1.5.0)
+![Cantilever beam with two forces](../../../app/anleitung/en/img/fem_kraefte.png?v=1.6.0)
 
 *Two forces on the same face: F1 = 60 N downwards and F2 = 80 N to the front.*
 
@@ -114,7 +114,7 @@ up (**resonance**).
 3. Choose the **material** “Structural steel S235” and click **▶ Calculate FEM**.
 4. Next to **Show**, look at the mode shapes one after the other. The 3D view moves.
 
-![Tuning fork, mode shape 3 at 440 Hz](../../../app/anleitung/en/img/fem_schwingung.png?v=1.5.0)
+![Tuning fork, mode shape 3 at 440 Hz](../../../app/anleitung/en/img/fem_schwingung.png?v=1.6.0)
 
 *Third mode shape of the tuning fork: The prongs swing towards and away from each other, at 440 Hz. This is concert pitch,
 A4.*
@@ -150,7 +150,7 @@ calculates the temperature at every point once you have waited long enough.
    surroundings.
 5. Choose the **material** “Aluminium” and click **▶ Calculate FEM**.
 
-![Temperature distribution in the heat sink](../../../app/anleitung/en/img/fem_waerme.png?v=1.5.0)
+![Temperature distribution in the heat sink](../../../app/anleitung/en/img/fem_waerme.png?v=1.6.0)
 
 *Aluminium heat sink with 5 W in still air: The underside reaches 56.5 °C, and the tips of the fins are hardly any cooler.*
 
@@ -244,7 +244,7 @@ $f = 0.1905\ \text{mm}$.
 | fine | 60.6 N/mm² | 0.1910 mm | ≈ 3 s |
 | *by hand* | *60.0 N/mm²* | *0.1905 mm* | |
 
-![Cantilever beam](../../../app/anleitung/en/img/fem_balken.png?v=1.5.0)
+![Cantilever beam](../../../app/anleitung/en/img/fem_balken.png?v=1.6.0)
 
 *Tension at the top, compression at the bottom, almost no stress in the middle (neutral axis). Deformation exaggerated
 20 ×.*

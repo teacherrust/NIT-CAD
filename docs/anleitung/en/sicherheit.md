@@ -32,7 +32,7 @@ Before that, NIT-CAD checks the code for commands that a design does not need:
 If NIT-CAD finds something like this, the bar turns **red**. It names the lines, and the lines are marked in the code.
 Anyone who wants to run the code anyway has to confirm this once more.
 
-![Red check bar with suspicious lines](../../../app/anleitung/en/img/sicherheit_rot.png?v=1.5.0)
+![Red check bar with suspicious lines](../../../app/anleitung/en/img/sicherheit_rot.png?v=1.6.0)
 
 > **To be honest:** The check is a help, not a sandbox. Someone who really wants to can hide Python code in such a way
 > that no rule notices it. The real protection is that a human looks at the code and approves it. It is worth

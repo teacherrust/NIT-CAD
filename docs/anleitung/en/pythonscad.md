@@ -15,7 +15,7 @@ On top of that you get everything Python can do: loops, lists, functions, random
 
 > **In NIT-CAD:** 📖 Guide → PythonSCAD → **▶ Load and build the example**
 
-![PythonSCAD tab with the trolley token](../../../app/anleitung/en/img/python_modell.png?v=1.5.0)
+![PythonSCAD tab with the trolley token](../../../app/anleitung/en/img/python_modell.png?v=1.6.0)
 
 ## How the example is built
 
@@ -51,7 +51,7 @@ Then:
 After **▶ Send to CAD** you see the yellow bar. PythonSCAD code is real Python and could also delete files or start
 programs. That is why NIT-CAD only builds it after you have approved it.
 
-![Yellow check bar in the PythonSCAD tab](../../../app/anleitung/en/img/python_pruefen.png?v=1.5.0)
+![Yellow check bar in the PythonSCAD tab](../../../app/anleitung/en/img/python_pruefen.png?v=1.6.0)
 
 - A part only needs `from openscad import *`, and maybe `import math` or `import random`.
 - If `import os`, `subprocess`, `open(` or `eval` appears, the bar turns red. Then it is better to ask first.
@@ -63,7 +63,7 @@ programs. That is why NIT-CAD only builds it after you have approved it.
 Every line like `thickness = 2.33  # [1.5:0.01:4] Thickness in mm` becomes a slider in the **Parameters** tab. The
 numbers in the brackets are the smallest value, the step and the largest value. After that comes the description.
 
-![Sliders made from the parameters in the code](../../../app/anleitung/en/img/python_regler.png?v=1.5.0)
+![Sliders made from the parameters in the code](../../../app/anleitung/en/img/python_regler.png?v=1.6.0)
 
 Try it out: What happens if *rim* becomes larger than half the diameter? Why?
 
